@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/pdf_qr_service.dart';
+
 
 class QrGeneratorPage extends StatefulWidget {
   const QrGeneratorPage({Key? key}) : super(key: key);
@@ -10,7 +12,7 @@ class QrGeneratorPage extends StatefulWidget {
 class _QrGeneratorPageState extends State<QrGeneratorPage> {
   final TextEditingController _controller = TextEditingController();
 
-  void _onGeneratePressed() {
+  Future<void> _onGeneratePressed() async {
     final String input = _controller.text.trim();
 
     if (input.isEmpty) {
@@ -25,10 +27,7 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       return;
     }
 
-    // 👉 ICI, plus tard :
-    // appel à PdfQrService.generatePdf(numberOfQuestions);
-
-    _showMessage('Génération demandée pour $numberOfQuestions questions');
+    await exportQrPdf(numberOfQuestions);
   }
 
   void _showMessage(String message) {
