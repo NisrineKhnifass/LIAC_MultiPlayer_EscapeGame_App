@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/pdf_qr_service.dart';
+import 'add_question_page.dart';
+import '../models/question.dart';
 
 
 class QrGeneratorPage extends StatefulWidget {
@@ -11,6 +13,22 @@ class QrGeneratorPage extends StatefulWidget {
 
 class _QrGeneratorPageState extends State<QrGeneratorPage> {
   final TextEditingController _controller = TextEditingController();
+  List<Question> _questions = [];
+
+  Future<void> _ajouterQuestion() async {
+    final result = await Navigator.push<Question>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddQuestionPage(existingQuestions: _questions),
+      ),
+    );
+    
+    if (result != null) {
+      setState(() {
+        _questions.add(result);
+      });
+    }
+  }
 
   Future<void> _onGeneratePressed() async {
     final String input = _controller.text.trim();
@@ -47,6 +65,12 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ElevatedButton.icon(
+              onPressed: _ajouterQuestion,
+              icon: const Icon(Icons.add),
+              label: Text('Ajouter une question (${_questions.length})'),
+            ),
+            const SizedBox(height: 20),
             const Text(
               'Nombre de questions',
               style: TextStyle(fontSize: 16),
