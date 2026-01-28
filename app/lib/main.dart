@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'data/questions_data.dart';
+import 'data/question_data.dart';
 import 'models/question.dart';
+import 'services/QuestionLoader.dart';
 
 
 void main() {
@@ -20,37 +21,66 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("MVP1 - QR Game")),
-      body: Center(
-        child: ElevatedButton(
-          child: const Text("Scanner un QR Code"),
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const QrScanScreen()),
-            );
-          },
-        ),
-      ),
-    );
-  }
+  State<HomeScreen> createState() => _HomeScreenState();
 }
+
+class _HomeScreenState extends State<HomeScreen> {
+  List<Question> questions = [];
+
+@override
+void initState() {
+  super.initState();
+
+  print("INIT STATE");
+
+  QuestionLoader.load().then((q) {
+    print("QUESTIONS CHARGEES: ${q.length}");
+    setState(() => questions = q);
+  }).catchError((e) {
+    print("ERREUR CHARGEMENT: $e");
+  });
+}
+
+
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(title: const Text("MVP1 - QR Game")),
+    body: Center(
+      child: ElevatedButton(
+        child: const Text("Scanner un QR Code"),
+        onPressed: questions.isEmpty
+            ? null
+            : () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        QrScanScreen(questions: questions),
+                  ),
+                );
+              },
+      ),
+    ),
+  );
+}
+}
+
 
 // ----------- Écran de scan QR -----------
 class QrScanScreen extends StatefulWidget {
-  const QrScanScreen({super.key});
+  final List<Question> questions;
+  const QrScanScreen({super.key, required this.questions});
   @override
   State<QrScanScreen> createState() => _QrScanScreenState();
 }
 
 class _QrScanScreenState extends State<QrScanScreen> {
-  bool scanned = false; // flag pour éviter plusieurs scans
+  bool scanned = false;
 
   @override
   Widget build(BuildContext context) {
@@ -58,24 +88,24 @@ class _QrScanScreenState extends State<QrScanScreen> {
       appBar: AppBar(title: const Text("Scanner le QR Code")),
       body: MobileScanner(
         onDetect: (capture) {
-          if (scanned) return; // ignore si déjà scanné
+          if (scanned) return;
           final barcodes = capture.barcodes;
           if (barcodes.isEmpty) return;
 
           final code = barcodes.first.displayValue;
           if (code == null) return;
 
-          final question = questions.firstWhere(
+          final question = widget.questions.firstWhere(
             (q) => q.id == code,
             orElse: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Question inconnue")),
               );
-              return questions[0]; // question par défaut si ID inconnu
+              return widget.questions[0];
             },
           );
 
-          setState(() => scanned = true); // marque comme scanné
+          setState(() => scanned = true);
 
           Navigator.push(
             context,
@@ -88,6 +118,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
     );
   }
 }
+
 
 
 // ----------- Écran question -----------

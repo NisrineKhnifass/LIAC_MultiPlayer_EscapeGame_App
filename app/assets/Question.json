@@ -1,0 +1,14 @@
+[
+  {
+    "id": "Q1",
+    "question": "Quel est le surnom du club ?",
+    "choices": ["Les Dragons", "Les Vikings", "Les Guerriers", "Les Loups"],
+    "correctIndex": 1
+  },
+  {
+    "id": "Q2",
+    "question": "Dans quelle ville joue le club ?",
+    "choices": ["Rouen", "Caen", "Le Havre", "Amiens"],
+    "correctIndex": 1
+  }
+]
