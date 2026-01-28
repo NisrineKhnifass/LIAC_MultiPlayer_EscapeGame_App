@@ -1,0 +1,19 @@
+{
+  "name": "site_web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "serve ./frontend"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "serve": "^14.2.5"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
