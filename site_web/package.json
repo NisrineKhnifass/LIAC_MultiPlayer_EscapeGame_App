@@ -1,19 +1,23 @@
 {
   "name": "site_web",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend et Frontend pour l'application LIAC",
+  "main": "server.js",
   "scripts": {
-    "start": "serve ./frontend"
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "frontend": "serve ./frontend"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "serve": "^14.2.5"
+    "serve": "^14.2.5",
+    "nodemon": "^3.0.1"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "cors": "^2.8.5"
   }
 }
