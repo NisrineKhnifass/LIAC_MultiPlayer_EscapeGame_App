@@ -23,18 +23,38 @@ pages:
     # Créer la structure
     - mkdir -p public
     
-    # Copier le site_web (SANS server.js et node_modules)
-    - cp -r site_web/frontend/* public/ 2>/dev/null || echo "Pas de dossier frontend"
+    # AFFICHER la structure de site_web pour debug
+    - echo "=== Structure de site_web ==="
+    - ls -la site_web/
     
-    # Si les fichiers sont directement dans site_web (index.html, etc.)
-    - find site_web -maxdepth 1 -type f \( -name "*.html" -o -name "*.css" -o -name "*.js" \) -exec cp {} public/ \; 2>/dev/null || true
+    # Copier UNIQUEMENT les fichiers web (pas node_modules ni server.js)
+    - |
+      if [ -d "site_web/frontend" ]; then
+        echo "Copie depuis site_web/frontend/"
+        cp -r site_web/frontend/* public/
+      elif [ -f "site_web/index.html" ]; then
+        echo "Copie depuis site_web/"
+        cp site_web/*.html public/ 2>/dev/null || true
+        cp -r site_web/css public/ 2>/dev/null || true
+        cp -r site_web/js public/ 2>/dev/null || true
+        cp -r site_web/images public/ 2>/dev/null || true
+        cp -r site_web/assets public/ 2>/dev/null || true
+      else
+        echo "ERREUR: Pas de index.html trouvé!"
+      fi
     
-    # Copier l'app Flutter dans un sous-dossier
+    # Copier l'app Flutter
     - mkdir -p public/app
     - cp -r app/build/web/* public/app/
+    
+    # AFFICHER ce qui a été copié
+    - echo "=== Contenu de public/ ==="
+    - ls -la public/
+    - echo "=== Fichiers à la racine de public/ ==="
+    - find public/ -maxdepth 1 -type f
     
   artifacts:
     paths:
       - public
   only:
-    - main
+    - 17-gitlab-pages
