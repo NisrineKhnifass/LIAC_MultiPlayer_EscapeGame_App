@@ -1,62 +1,85 @@
 [
   {
     "id": "Q1",
-    "question": "Quelle est la capitale de la France ?",
+    "question": "Deux modules essentiels refusent de communiquer. Le système est bloqué. Qui permet de les faire dialoguer ?",
     "choices": [
-      "Paris",
-      "Lyon",
-      "Marseille",
-      "Toulouse"
+      "Adapter",
+      "Un copier-coller désespéré",
+      "Google Translate",
+      "Le stagiaire sacrifié"
     ],
     "correctIndex": 0,
-    "hint": "Indice : la prochaine question se trouve dans la salle 202."
+    "hint": "Indice : Un cheveu foncé a été retrouvé sur la zone du crime. Allez dans la zone cafétéria pour avoir le prochain indice."
   },
   {
     "id": "Q2",
-    "question": "Combien de continents y a-t-il sur Terre ?",
+    "question": "Le code est monstrueusement complexe. Tu veux l’utiliser sans y toucher. Que poses-tu devant ?",
     "choices": [
-      "5",
-      "6",
-      "7",
-      "8"
+      "Un README de 60 pages",
+      "Une incantation",
+      "Un try/catch infini",
+      "Facade"
     ],
-    "correctIndex": 2,
-    "hint": "Indice : la prochaine question se trouve dans la salle 203."
+    "correctIndex": 3,
+    "hint": "Indice : Le crime a eu lieu dans la salle 207. Allez dans la zone 206 pour avoir le prochain indice."
   },
   {
     "id": "Q3",
-    "question": "Quel est le plus grand océan du monde ?",
+    "question": "Tu appuies sur un bouton. Une action se déclenche. Personne ne sait comment. Quel pattern est à l’œuvre ?",
     "choices": [
-      "Atlantique",
-      "Indien",
-      "Pacifique",
-      "Arctique"
+      "Magie noire",
+      "Command",
+      "Du code écrit à 3h du matin",
+      "Le hasard"
     ],
-    "correctIndex": 2,
-    "hint": "Indice : la prochaine question se trouve dans la salle 204."
+    "correctIndex": 1,
+    "hint": "Indice : Le tueur ne porte pas de jeans aujourd’hui. Allez dans la zone 204 pour avoir le prochain indice."
   },
   {
     "id": "Q4",
-    "question": "Qui a peint la Joconde ?",
+    "question": "Le programme change de comportement selon son état. Les if se multiplient dangereusement. Quelle solution évite le chaos ?",
     "choices": [
-      "Picasso",
-      "Van Gogh",
-      "Léonard de Vinci",
-      "Monet"
+      "Un post-it explicatif",
+      "Un switch de 300 lignes",
+      "State",
+      "Le déni"
     ],
     "correctIndex": 2,
-    "hint": "Indice : la prochaine question se trouve dans la salle 205."
+    "hint": "Indice : Le tueur porte un pull. Allez dans la zone 203 pour avoir le prochain indice."
   },
   {
     "id": "Q5",
-    "question": "En quelle année a eu lieu la Révolution française ?",
+    "question": "Le constructeur a 12 paramètres. Personne n’ose le toucher. Quelle est l’issue raisonnable ?",
     "choices": [
-      "1789",
-      "1799",
-      "1815",
-      "1848"
+      "Ajouter 3 paramètres de plus",
+      "Fermer l’IDE",
+      "Builder",
+      "Passer null partout"
     ],
-    "correctIndex": 0,
-    "hint": "Indice : Bravo ! Vous avez terminé le jeu."
+    "correctIndex": 2,
+    "hint": "Indice : Le pull du tueur est vert. Attention, vous entrez dans la zone du meurtre. Faites attention aux objets perdus que vous pouvez trouver. Allez dans la zone 207 pour avoir le prochain indice."
+  },
+  {
+    "id": "Q6",
+    "question": "L’accès à cet objet doit être contrôlé. Impossible de le laisser librement accessible. Que places-tu devant lui ?",
+    "choices": [
+      "Une porte imaginaire",
+      "Proxy",
+      "Un mot de passe sur un post-it",
+      "Un if (trustMe)"
+    ],
+    "correctIndex": 1,
+    "hint": "Indice : Parmi les 4 personnes, l’une n’a pas présenté sa carte juste après le meurtre. Peut-être est-elle toujours dans la salle du crime ? Allez dans le couloir vers les tables afin d’élucider le meurtre."
+  },
+  {
+    "id": "Q7",
+    "question": "Avez-vous trouvé le tueur ?\n\nRécapitulatif des indices :\n- Le tueur a des cheveux foncés\n- Il porte un pull\n- Son pull est vert\n- Il porte un jeans\n- Il a égaré sa carte juste après le meurtre\n\nEt oui, c’était bien Anas, arrêtez-le !!",
+    "choices": [
+      "Anas",
+      "Houda",
+      "Nisrine",
+      "Adnane"
+    ],
+    "correctIndex": 0
   }
 ]
