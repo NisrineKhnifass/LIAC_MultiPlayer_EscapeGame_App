@@ -9,7 +9,7 @@ build_web:
   script:
     - cd app
     - flutter pub get
-    - flutter build web --release --base-href "/liac/app/"
+    - flutter build web --release --base-href "/liac/"
   artifacts:
     paths:
       - app/build/web
@@ -23,35 +23,12 @@ pages:
     # Créer la structure
     - mkdir -p public
     
-    # AFFICHER la structure de site_web pour debug
-    - echo "=== Structure de site_web ==="
-    - ls -la site_web/
+    # Copier l'app Flutter compilée à la RACINE
+    - cp -r app/build/web/* public/
     
-    # Copier UNIQUEMENT les fichiers web (pas node_modules ni server.js)
-    - |
-      if [ -d "site_web/frontend" ]; then
-        echo "Copie depuis site_web/frontend/"
-        cp -r site_web/frontend/* public/
-      elif [ -f "site_web/index.html" ]; then
-        echo "Copie depuis site_web/"
-        cp site_web/*.html public/ 2>/dev/null || true
-        cp -r site_web/css public/ 2>/dev/null || true
-        cp -r site_web/js public/ 2>/dev/null || true
-        cp -r site_web/images public/ 2>/dev/null || true
-        cp -r site_web/assets public/ 2>/dev/null || true
-      else
-        echo "ERREUR: Pas de index.html trouvé!"
-      fi
-    
-    # Copier l'app Flutter
-    - mkdir -p public/app
-    - cp -r app/build/web/* public/app/
-    
-    # AFFICHER ce qui a été copié
+    # Vérifier
     - echo "=== Contenu de public/ ==="
     - ls -la public/
-    - echo "=== Fichiers à la racine de public/ ==="
-    - find public/ -maxdepth 1 -type f
     
   artifacts:
     paths:
