@@ -7,11 +7,12 @@ stages:
 build_web:
   stage: build
   script:
+    - cd app
     - flutter pub get
     - flutter build web --release
   artifacts:
     paths:
-      - build/web
+      - app/build/web
     expire_in: 1 week
 
 pages:
@@ -19,7 +20,7 @@ pages:
   dependencies:
     - build_web
   script:
-    - mv build/web public
+    - mv app/build/web public
   artifacts:
     paths:
       - public
