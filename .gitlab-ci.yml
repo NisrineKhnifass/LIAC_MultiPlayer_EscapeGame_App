@@ -20,7 +20,13 @@ pages:
   dependencies:
     - build_web
   script:
-    - mv app/build/web public
+    # Créer la structure
+    - mkdir -p public
+    # Copier le site web
+    - cp -r site_web/* public/
+    # Copier l'app Flutter dans un sous-dossier
+    - mkdir -p public/app
+    - cp -r app/build/web/* public/app/
   artifacts:
     paths:
       - public
