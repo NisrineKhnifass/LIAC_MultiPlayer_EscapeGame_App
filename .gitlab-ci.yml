@@ -4,34 +4,45 @@ stages:
   - build
   - deploy
 
-build_web:
+# =========================
+# BUILD FLUTTER WEB
+# =========================
+build_flutter:
   stage: build
   script:
     - cd app
     - flutter pub get
-    - flutter build web --release 
+    - flutter build web --release --base-href "/app/"
   artifacts:
     paths:
       - app/build/web
     expire_in: 1 week
 
+# =========================
+# DEPLOY GITLAB PAGES
+# =========================
 pages:
   stage: deploy
   dependencies:
-    - build_web
+    - build_flutter
   script:
-    # Créer la structure
+    # Créer le dossier Pages
     - mkdir -p public
-    
-    # Copier l'app Flutter compilée à la RACINE
-    - cp -r app/build/web/* public/
-    
-    # Vérifier
+
+    # Déployer le SITE WEB à la racine (/)
+    - cp -r site_web/frontend/web/* public/
+
+    # Déployer l'APP FLUTTER dans /app
+    - mkdir -p public/app
+    - cp -r app/build/web/* public/app/
+
+    # Vérification
     - echo "=== Contenu de public/ ==="
-    - ls -la public/
-    
+    - find public -maxdepth 3 -type f
+
   artifacts:
     paths:
       - public
+
   only:
     - 17-gitlab-pages
