@@ -31,4 +31,4 @@ pages:
     paths:
       - public
   only:
-    - main
+    - 17-gitlab-pages
