@@ -9,7 +9,7 @@ build_web:
   script:
     - cd app
     - flutter pub get
-    - flutter build web --release --base-href "/liac/"
+    - flutter build web --release 
   artifacts:
     paths:
       - app/build/web
