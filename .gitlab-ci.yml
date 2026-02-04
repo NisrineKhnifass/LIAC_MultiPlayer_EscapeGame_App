@@ -1,5 +1,5 @@
 image: ghcr.io/cirruslabs/flutter:latest
-
+# This GitLab CI/CD configuration file builds and deploys a Flutter web application to GitLab Pages.
 stages:
   - build
   - deploy
@@ -26,4 +26,4 @@ pages:
     paths:
       - public
   only:
-    - 17-gitlab-pages
+    - 17-gitlab-pages 
