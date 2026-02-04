@@ -1,0 +1,29 @@
+image: ghcr.io/cirruslabs/flutter:latest
+
+stages:
+  - build
+  - deploy
+
+build_web:
+  stage: build
+  script:
+    - cd app
+    - flutter pub get
+    - flutter build web --release
+  artifacts:
+    paths:
+      - app/build/web
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  dependencies:
+    - build_web
+  script:
+    - mkdir -p public
+    - cp -r app/build/web/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - 17-gitlab-pages
