@@ -29,13 +29,15 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+
 class _HomeScreenState extends State<HomeScreen> {
   List<Question> questions = [];
+  bool scanned = false; // pour bloquer les scans multiples
 
   @override
   void initState() {
     super.initState();
-    // Récupérer les questions depuis JsonService
+    // Charger les questions depuis JsonService
     JsonService.getQuestions().then((q) {
       setState(() => questions = q);
     }).catchError((e) {
@@ -46,51 +48,76 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Escape Game QR")),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.qr_code_scanner, size: 120, color: Colors.blue),
-            const SizedBox(height: 30),
-            const Text(
-              "Escape Game",
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+      appBar: AppBar(title: const Text("Scanner le QR Code")),
+      body: Column(
+        children: [
+          // Texte d'introduction
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Text(
+              "Contexte\n\n"
+              "Hier soir, le projet a crashé.\n"
+              "Un développeur est mort (paix à son code)...\n"
+              "4 membres de l’équipe étaient encore connectés après minuit.\n"
+              "À vous de découvrir qui est le coupable grâce aux indices !",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.grey),
             ),
-            const SizedBox(height: 10),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40),
-              child: Text(
-                "Scannez le QR Code pour commencer votre aventure !",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
+          ),
+          const SizedBox(height: 10),
+          // Scanner QR code
+          Expanded(
+            child: MobileScanner(
+              onDetect: (capture) async {
+                if (scanned) return; // ignorer scans multiples
+                if (capture.barcodes.isEmpty) return;
+
+                final barcode = capture.barcodes.first.displayValue;
+                if (barcode == null || barcode.isEmpty) return;
+
+                setState(() => scanned = true);
+
+                print("QR SCANNÉ = $barcode");
+
+                try {
+                  final questions = await JsonService.getQuestions();
+
+                  final question = questions.firstWhere(
+                    (q) => q.id.trim() == barcode.trim(),
+                  );
+
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => QuestionScreen(
+                        question: question,
+                        allQuestions: questions,
+                      ),
+                    ),
+                  );
+                } catch (e) {
+                  print("ERREUR SCAN = $e");
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('QR Code non reconnu'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+
+                  setState(() => scanned = false); // réactiver le scan
+                }
+              },
             ),
-            const SizedBox(height: 50),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.qr_code_scanner, size: 30),
-              label: const Text("Scanner un QR Code"),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
-                textStyle: const TextStyle(fontSize: 20),
-              ),
-              onPressed: questions.isEmpty
-                  ? null
-                  : () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => QrScanScreen(questions: questions),
-                        ),
-                      );
-                    },
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
+
+
+
 
 // ----------- QrScanScreen -----------
 
