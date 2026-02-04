@@ -12,7 +12,7 @@ build_flutter:
   script:
     - cd app
     - flutter pub get
-    - flutter build web --release --base-href "/app/"
+    - flutter build web --release --base-href "/app/" -no-service-worker
   artifacts:
     paths:
       - app/build/web
