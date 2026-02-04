@@ -1,46 +1,45 @@
-// const express = require('express');
-// const path = require('path');
-// const cors = require('cors');
-// const app = express();
-// const PORT = 3000;
-
-// app.use(cors()); // important pour Flutter Web
-
-// app.get('/questions', (req, res) => {
-//   res.sendFile(path.join(__dirname, 'assets', 'Question.json')); // ou Question.json
-// });
-
-// app.listen(PORT, () => {
-//   console.log(`Server running at http://localhost:${PORT}`);
-// });
-
-
 const express = require('express');
+const fs = require('fs');
+const path = require('path'); // pour gérer correctement les chemins
 const cors = require('cors');
-const path = require('path');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
-// Middleware
-app.use(cors()); // Permet les requêtes depuis l'app mobile
+app.use(cors());
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-// Servir les fichiers statiques du frontend
-app.use(express.static(path.join(__dirname, 'frontend')));
+// Chemin vers questions.json dans backend/data
+const questionsPath = path.join(__dirname, 'backend', 'data', 'questions.json');
 
-// Routes API
-const questionsRouter = require('./backend/routes/questions');
-app.use('/api/questions', questionsRouter);
-
-// Route par défaut pour le frontend
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'frontend', 'index.html'));
+app.get('/questions', (req, res) => {
+    try {
+        const questions = JSON.parse(fs.readFileSync(questionsPath, 'utf-8'));
+        res.json(questions);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Impossible de lire les questions' });
+    }
 });
 
-// Démarrage du serveur
-app.listen(PORT, () => {
-  console.log(`🚀 Serveur démarré sur http://localhost:${PORT}`);
-  console.log(`📡 API disponible sur http://localhost:${PORT}/api/questions`);
+app.post("/questions", (req, res) => {
+  try {
+    const data = JSON.parse(fs.readFileSync(questionsPath, "utf-8"));
+
+    const newQuestion = req.body;
+
+    // auto ID
+    const nextId = "Q" + (data.length + 1);
+    newQuestion.id = nextId;
+
+    data.push(newQuestion);
+
+    fs.writeFileSync(questionsPath, JSON.stringify(data, null, 2));
+
+    res.status(200).json(newQuestion);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Erreur serveur" });
+  }
 });
+
+const PORT = 3000;
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

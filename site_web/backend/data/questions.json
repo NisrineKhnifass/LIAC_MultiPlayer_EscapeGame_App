@@ -1,0 +1,74 @@
+[
+  {
+    "id": "Q1",
+    "question": "Quelle est la capitale de la France ?",
+    "choices": [
+      "Paris",
+      "Lyon",
+      "Marseille",
+      "Toulouse"
+    ],
+    "correctIndex": 0,
+    "hint": "Indice : la prochaine question se trouve dans la salle 202."
+  },
+  {
+    "id": "Q2",
+    "question": "Combien de continents y a-t-il sur Terre ?",
+    "choices": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "correctIndex": 2,
+    "hint": "Indice : la prochaine question se trouve dans la salle 203."
+  },
+  {
+    "id": "Q3",
+    "question": "Quel est le plus grand océan du monde ?",
+    "choices": [
+      "Atlantique",
+      "Indien",
+      "Pacifique",
+      "Arctique"
+    ],
+    "correctIndex": 2,
+    "hint": "Indice : la prochaine question se trouve dans la salle 204."
+  },
+  {
+    "id": "Q4",
+    "question": "Qui a peint la Joconde ?",
+    "choices": [
+      "Picasso",
+      "Van Gogh",
+      "Léonard de Vinci",
+      "Monet"
+    ],
+    "correctIndex": 2,
+    "hint": "Indice : la prochaine question se trouve dans la salle 205."
+  },
+  {
+    "id": "Q5",
+    "question": "En quelle année a eu lieu la Révolution française ?",
+    "choices": [
+      "1789",
+      "1799",
+      "1815",
+      "1848"
+    ],
+    "correctIndex": 0,
+    "hint": "Indice : Bravo ! Vous avez terminé le jeu."
+  },
+  {
+    "id": "Q6",
+    "enonce": "who are you",
+    "choix": [
+      "sara",
+      "younes",
+      "fz",
+      "soukaina"
+    ],
+    "bonneReponse": 0,
+    "indice": "salle 800"
+  }
+]

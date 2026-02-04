@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'data/question_data.dart';
 import 'models/question.dart';
-import 'services/QuestionLoader.dart';
+import 'services/JsonService.dart';
 
 void main() {
   runApp(const MyApp());
@@ -23,6 +21,8 @@ class MyApp extends StatelessWidget {
   }
 }
 
+// ----------- HomeScreen -----------
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -35,7 +35,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    QuestionLoader.load().then((q) {
+    // Récupérer les questions depuis JsonService
+    JsonService.getQuestions().then((q) {
       setState(() => questions = q);
     }).catchError((e) {
       print("Erreur chargement questions : $e");
@@ -91,7 +92,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-// ----------- Écran de scan QR -----------
+// ----------- QrScanScreen -----------
+
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
   const QrScanScreen({super.key, required this.questions});
@@ -108,45 +110,60 @@ class _QrScanScreenState extends State<QrScanScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text("Scanner le QR Code")),
       body: MobileScanner(
-        onDetect: (capture) {
-          if (scanned) return;
-          final barcode = capture.barcodes.first.displayValue;
-          if (barcode == null) return;
+      onDetect: (capture) async {
+        if (scanned) return;
 
-          // Cherche la question correspondant au QR code
-          Question? question;
-          try {
-            question = widget.questions.firstWhere((q) => q.id == barcode);
-          } catch (e) {
-            // QR code non trouvé
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('QR Code non reconnu !'),
-                backgroundColor: Colors.red,
-              ),
-            );
-            setState(() => scanned = false);
-            return;
+        if (capture.barcodes.isEmpty) return;
+
+        final barcode = capture.barcodes.first.displayValue;
+        if (barcode == null || barcode.isEmpty) return;
+
+        setState(() => scanned = true);
+
+        print("QR SCANNÉ = $barcode");
+
+        try {
+          final questions = await JsonService.getQuestions();
+
+          for (var q in questions) {
+            print("QUESTION SERVEUR = ${q.id}");
           }
 
-          setState(() => scanned = true);
+          final question = questions.firstWhere(
+            (q) => q.id.trim() == barcode.trim(),
+          );
 
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
               builder: (_) => QuestionScreen(
-                question: question!,
-                allQuestions: widget.questions,
+                question: question,
+                allQuestions: questions,
               ),
             ),
           );
-        },
+        } catch (e) {
+          print("ERREUR SCAN = $e");
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('QR Code non reconnu'),
+              backgroundColor: Colors.red,
+            ),
+          );
+
+          setState(() => scanned = false);
+        }
+      },
+
+
       ),
     );
   }
 }
 
-// ----------- Écran question -----------
+// ----------- QuestionScreen -----------
+
 class QuestionScreen extends StatefulWidget {
   final Question question;
   final List<Question> allQuestions;
@@ -175,7 +192,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     });
 
     if (!isCorrect) {
-      // ❌ Mauvaise réponse
       showDialog(
         context: context,
         builder: (_) => AlertDialog(
@@ -201,7 +217,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   void _showHintAndContinue() {
-    // Vérifier si c'est la dernière question
     final isLastQuestion = widget.question.id == widget.allQuestions.last.id;
 
     showDialog(
@@ -215,45 +230,38 @@ class _QuestionScreenState extends State<QuestionScreen> {
             Text(isLastQuestion ? "🎉 Félicitations !" : "✅ Bonne réponse !"),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!isLastQuestion) ...[
-              const Text(
-                "Indice :",
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        content: isLastQuestion
+            ? const Text("Vous avez terminé l'Escape Game avec succès ! 🎉")
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Indice :",
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.blue[50],
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.blue),
+                    ),
+                    child: Text(
+                      widget.question.hint,
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue),
-                ),
-                child: Text(
-                  widget.question.hint,
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ] else ...[
-              const Text(
-                "Vous avez terminé l'Escape Game avec succès ! 🎉",
-                style: TextStyle(fontSize: 16),
-              ),
-            ],
-          ],
-        ),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.of(context).pop(); // Ferme le dialogue
+              Navigator.of(context).pop();
               if (isLastQuestion) {
-                // Retour à l'écran d'accueil
                 Navigator.of(context).popUntil((route) => route.isFirst);
               } else {
-                // Retour au scanner pour la question suivante
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
@@ -277,7 +285,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            // Retour au scanner
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
@@ -292,7 +299,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Question
             Card(
               elevation: 4,
               child: Padding(
@@ -305,16 +311,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
               ),
             ),
             const SizedBox(height: 30),
-
-            // Choix de réponses
             ...List.generate(widget.question.choices.length, (index) {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: RadioListTile<int>(
-                  title: Text(
-                    widget.question.choices[index],
-                    style: const TextStyle(fontSize: 16),
-                  ),
+                  title: Text(widget.question.choices[index]),
                   value: index,
                   groupValue: selectedIndex,
                   onChanged: validated
@@ -337,10 +338,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ),
               );
             }),
-
             const Spacer(),
-
-            // Bouton Valider ou Continuer
             if (!validated || !isCorrect)
               ElevatedButton(
                 onPressed: selectedIndex == null ? null : _validateAnswer,

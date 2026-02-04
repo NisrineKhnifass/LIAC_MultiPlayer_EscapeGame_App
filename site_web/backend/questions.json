@@ -1,0 +1,26 @@
+[
+  {
+    "id": "Q1",
+    "enonce": "OC",
+    "choix": [
+      "Z",
+      "AQ",
+      "Q",
+      "D"
+    ],
+    "bonneReponse": 0,
+    "indice": "L"
+  },
+  {
+    "id": "Q2",
+    "enonce": "Q",
+    "choix": [
+      "CC",
+      "CC",
+      "SS",
+      "M"
+    ],
+    "bonneReponse": 0,
+    "indice": "M"
+  }
+]
