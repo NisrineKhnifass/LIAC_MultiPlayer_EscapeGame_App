@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
+import '../services/json_service.dart';
 
 class AddQuestionPage extends StatefulWidget {
   final List<Question> existingQuestions;
@@ -55,19 +56,25 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
-  void _sauvegarder() {
-    if (_formKey.currentState!.validate()) {
-      final question = Question(
-        id: _generateId(),
-        enonce: _enonceController.text.trim(),
-        choix: _choixControllers.map((c) => c.text.trim()).toList(),
-        bonneReponse: _bonneReponse,
-        indice: _indiceController.text.trim(),
-      );
-      
+void _sauvegarder() async {
+  if (_formKey.currentState!.validate()) {
+    final question = Question(
+      id: '', // Laisse vide, le serveur va générer
+      enonce: _enonceController.text.trim(),
+      choix: _choixControllers.map((c) => c.text.trim()).toList(),
+      bonneReponse: _bonneReponse,
+      indice: _indiceController.text.trim(),
+    );
+
+    try {
+      await JsonService.saveQuestion(question);
       Navigator.pop(context, question);
+    } catch (e) {
+      print('Erreur : $e');
     }
   }
+}
+
 
   @override
   Widget build(BuildContext context) {

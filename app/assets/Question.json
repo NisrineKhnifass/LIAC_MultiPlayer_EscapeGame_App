@@ -1,35 +1,35 @@
 [
   {
     "id": "Q1",
-    "text": "Quelle est la capitale de la France ?",
+    "question": "Quelle est la capitale de la France ?",
     "choices": ["Paris", "Lyon", "Marseille", "Toulouse"],
     "correctIndex": 0,
     "hint": "Indice : la prochaine question se trouve dans la salle 202."
   },
   {
     "id": "Q2",
-    "text": "Combien de continents y a-t-il sur Terre ?",
+    "question": "Combien de continents y a-t-il sur Terre ?",
     "choices": ["5", "6", "7", "8"],
     "correctIndex": 2,
     "hint": "Indice : la prochaine question se trouve dans la salle 203."
   },
   {
     "id": "Q3",
-    "text": "Quel est le symbole chimique de l'eau ?",
+    "question": "Quel est le symbole chimique de l'eau ?",
     "choices": ["O2", "H2O", "CO2", "HO"],
     "correctIndex": 1,
     "hint": "Indice : la prochaine question se trouve dans la salle 204."
   },
   {
     "id": "Q4",
-    "text": "Quelle est la langue officielle du Brésil ?",
+    "question": "Quelle est la langue officielle du Brésil ?",
     "choices": ["Espagnol", "Portugais", "Français", "Anglais"],
     "correctIndex": 1,
     "hint": "Indice : la prochaine question se trouve dans la salle 205."
   },
   {
     "id": "Q5",
-    "text": "Quelle planète est connue comme la planète rouge ?",
+    "question": "Quelle planète est connue comme la planète rouge ?",
     "choices": ["Mars", "Jupiter", "Vénus", "Saturne"],
     "correctIndex": 0,
     "hint": "Bien joué ! Tu as terminé la Tezone ! 🎉"
