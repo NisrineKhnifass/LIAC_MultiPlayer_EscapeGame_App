@@ -58,17 +58,5 @@
     ],
     "correctIndex": 0,
     "hint": "Indice : Bravo ! Vous avez terminé le jeu."
-  },
-  {
-    "id": "Q6",
-    "enonce": "who are you",
-    "choix": [
-      "sara",
-      "younes",
-      "fz",
-      "soukaina"
-    ],
-    "bonneReponse": 0,
-    "indice": "salle 800"
   }
 ]
