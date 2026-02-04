@@ -1,4 +1,4 @@
-image: ghcr.io/cirruslabs/flutter:3.24.5
+image: ghcr.io/cirruslabs/flutter:latest
 
 stages:
   - build
