@@ -6,7 +6,8 @@ class JsonService {
   static const String url = 'http://127.0.0.1:3000/questions';
 
   static Future<List<Question>> getQuestions() async {
-    final response = await http.get(Uri.parse(url));
+    //final response = await http.get(Uri.parse(url));
+    final response = await http.get(Uri.parse('$url?timestamp=$now'));
     if (response.statusCode != 200) {
       throw Exception('Impossible de récupérer les questions');
     }
