@@ -1,29 +1,8 @@
-image: ghcr.io/cirruslabs/flutter:latest
-# This GitLab CI/CD configuration file builds and deploys a Flutter web application to GitLab Pages.
+include:
+  - local: '.gitlab/ci/build-app.yml'
+  - local: '.gitlab/ci/build-web-site.yml'
+  - local: '.gitlab/ci/deploy.yml'
+
 stages:
   - build
   - deploy
-
-build_web:
-  stage: build
-  script:
-    - cd app
-    - flutter pub get
-    - flutter build web --release
-  artifacts:
-    paths:
-      - app/build/web
-    expire_in: 1 week
-
-pages:
-  stage: deploy
-  dependencies:
-    - build_web
-  script:
-    - mkdir -p public
-    - cp -r app/build/web/* public/
-  artifacts:
-    paths:
-      - public
-  only:
-    - 17-gitlab-pages 

@@ -1,0 +1,15 @@
+pages:
+  stage: deploy
+  dependencies:
+    - build_app
+    - build_web_site
+  script:
+    - mkdir -p public
+    - cp -r app/build/web/* public/
+    - mkdir -p public/site_web
+    - cp -r site_web/frontend/build/web/* public/site_web/
+  artifacts:
+    paths:
+      - public
+  only:
+    - git-pages
