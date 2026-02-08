@@ -7,6 +7,7 @@ class JsonService {
 
   static Future<List<Question>> getQuestions() async {
     //final response = await http.get(Uri.parse(url));
+    final now = DateTime.now().millisecondsSinceEpoch;
     final response = await http.get(Uri.parse('$url?timestamp=$now'));
     if (response.statusCode != 200) {
       throw Exception('Impossible de récupérer les questions');
