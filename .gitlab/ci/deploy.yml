@@ -7,7 +7,7 @@ pages:
     - mkdir -p public
     - cp -r app/build/web/* public/
     - mkdir -p public/site_web
-    - cp -r site_web/build/web/* public/site_web/
+    - cp -r site_web/build/frontend/web/* public/site_web/
   artifacts:
     paths:
       - public
