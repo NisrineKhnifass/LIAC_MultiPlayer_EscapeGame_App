@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'models/question.dart';
 import 'services/JsonService.dart';
+import 'pages/splash_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,9 +15,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Escape Game QR',
+      title: 'LIAC',
       theme: ThemeData(primarySwatch: Colors.blue),
-      home: const HomeScreen(),
+      debugShowCheckedModeBanner: false,
+      home: const SplashScreen(), 
     );
   }
 }
@@ -29,15 +31,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-
 class _HomeScreenState extends State<HomeScreen> {
   List<Question> questions = [];
-  bool scanned = false; // pour bloquer les scans multiples
 
   @override
   void initState() {
     super.initState();
-    // Charger les questions depuis JsonService
     JsonService.getQuestions().then((q) {
       setState(() => questions = q);
     }).catchError((e) {
@@ -48,65 +47,64 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Scanner le QR Code")),
       body: Column(
         children: [
-          // Texte d'introduction
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Text(
-              "Contexte\n\n"
-              "Hier soir, le projet a crashé.\n"
-              "Un développeur est mort (paix à son code)...\n"
-              "4 membres de l’équipe étaient encore connectés après minuit.\n"
-              "À vous de découvrir qui est le coupable grâce aux indices !",
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+            child: Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              elevation: 5,
+              color: Colors.blueGrey[50],
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Text(
+                  "Contexte\n\n"
+                  "Hier soir, le projet a crashé et le code a été corrompu.\n"
+                  "Un développeur est malheureusement décédé (paix à son code)...\n\n"
+                  "Quatre membres de l’équipe étaient encore connectés après minuit.\n\n"
+                  "Votre mission :\n"
+                  "- Scanner les QR Codes disséminés dans le jeu.\n"
+                  "- Répondre aux énigmes et questions qui apparaissent.\n"
+                  "- Collecter les indices pour découvrir qui est le coupable.\n\n"
+                  "Faites preuve d’observation et de logique, chaque indice compte !\n"
+                  "Bonne chance, détective !",
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 18,
+                    color: Colors.black87,
+                    height: 1.5,
+                  ),
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 10),
-          // Scanner QR code
-          Expanded(
-            child: MobileScanner(
-              onDetect: (capture) async {
-                if (scanned) return; // ignorer scans multiples
-                if (capture.barcodes.isEmpty) return;
-
-                final barcode = capture.barcodes.first.displayValue;
-                if (barcode == null || barcode.isEmpty) return;
-
-                setState(() => scanned = true);
-
-                print("QR SCANNÉ = $barcode");
-
-                try {
-                  final questions = await JsonService.getQuestions();
-
-                  final question = questions.firstWhere(
-                    (q) => q.id.trim() == barcode.trim(),
-                  );
-
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => QuestionScreen(
-                        question: question,
-                        allQuestions: questions,
-                      ),
-                    ),
-                  );
-                } catch (e) {
-                  print("ERREUR SCAN = $e");
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('QR Code non reconnu'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-
-                  setState(() => scanned = false); // réactiver le scan
-                }
+          const SizedBox(height: 20),
+          Center(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(vertical: 20, horizontal: 50),
+                backgroundColor: Colors.grey[300],
+              ),
+              child: const Text(
+                "Commencer l'enquête",
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                ),
+              ),
+              onPressed: () {
+                // Navigue vers le scanner
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QrScanScreen(questions: questions),
+                  ),
+                );
               },
             ),
           ),
@@ -115,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
+
 
 
 

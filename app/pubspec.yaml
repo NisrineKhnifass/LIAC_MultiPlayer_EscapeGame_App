@@ -30,7 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-    
+  video_player: ^2.5.1
+  google_fonts: ^5.0.0
   mobile_scanner: ^7.1.4
   
   # The following adds the Cupertino Icons font to your application.
@@ -42,6 +43,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -61,6 +63,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/template.mp4
+    - assets/start.png
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:
