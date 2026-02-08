@@ -4,7 +4,7 @@ build_web_site:
   script:
     - cd site_web/frontend
     - flutter pub get
-    - flutter build web --release --base-href "/liac/site_web/"
+    - flutter build web --release --base-href "/site_web/"
   artifacts:
     paths:
       - site_web/frontend/build/web
