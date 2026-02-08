@@ -1,4 +1,4 @@
-build_site_web:
+build_web_site:
   image: ghcr.io/cirruslabs/flutter:latest
   stage: build
   script:
