@@ -1,0 +1,15 @@
+pages:
+  stage: deploy
+  dependencies:
+    - build_app
+    - build_site_web
+  script:
+    - mkdir -p public
+    - cp -r app/build/web/* public/
+    - mkdir -p public/site_web
+    - cp -r site_web/build/web/* public/site_web/
+  artifacts:
+    paths:
+      - public
+  only:
+    - gitlab-pages

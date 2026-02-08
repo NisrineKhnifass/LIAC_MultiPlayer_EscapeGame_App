@@ -1,0 +1,11 @@
+build_app:
+  image: ghcr.io/cirruslabs/flutter:latest
+  stage: build
+  script:
+    - cd app
+    - flutter pub get
+    - flutter build web --release --base-href "/liac/"
+  artifacts:
+    paths:
+      - app/build/web
+    expire_in: 1 week
