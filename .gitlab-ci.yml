@@ -1,6 +1,6 @@
 include:
   - local: '.gitlab/ci/build-app.yml'
-  - local: '.gitlab/ci/build-site-web.yml'
+  - local: '.gitlab/ci/build-web-site.yml'
   - local: '.gitlab/ci/deploy.yml'
 
 stages:
