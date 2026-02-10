@@ -1,84 +1,84 @@
 [
   {
     "id": "Q1",
-    "question": "Quelle est la plus grande planète du système solaire ?",
+    "question": "Combien de joueurs y a-t-il dans une équipe de football sur le terrain ?",
     "choices": [
-      "Jupiter",
-      "Mars",
-      "Vénus",
-      "Mercure"
+      "9",
+      "10",
+      "11",
+      "12"
     ],
-    "correctIndex": 0,
+    "correctIndex": 2,
     "hint": "Indice : Un cheveu foncé a été retrouvé sur la zone du crime. Allez dans la zone cafétéria pour avoir le prochain indice."
   },
   {
     "id": "Q2",
-    "question": "Quel est l'auteur de 'Roméo et Juliette' ?",
+    "question": "Quel pays a remporté la Coupe du Monde de football en 2018 ?",
     "choices": [
-      "Victor Hugo",
-      "William Shakespeare",
-      "J.K. Rowling",
-      "Charles Dickens"
+      "Brésil",
+      "France",
+      "Allemagne",
+      "Argentine"
     ],
     "correctIndex": 1,
     "hint": "Indice : Le crime a eu lieu dans la salle 207. Allez dans la zone 206 pour avoir le prochain indice."
   },
   {
     "id": "Q3",
-    "question": "Quelle est la capitale de l'Australie ?",
+    "question": "Combien de points vaut un panier à 3 points au basketball ?",
     "choices": [
-      "Sydney",
-      "Canberra",
-      "Melbourne",
-      "Brisbane"
+      "2 points",
+      "3 points",
+      "1 point",
+      "4 points"
     ],
     "correctIndex": 1,
     "hint": "Indice : Le tueur ne porte pas de jeans aujourd’hui. Allez dans la zone 204 pour avoir le prochain indice."
   },
   {
     "id": "Q4",
-    "question": "Quel est l'élément chimique dont le symbole est 'O' ?",
+    "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
     "choices": [
-      "Or",
-      "Oxygène",
-      "Osmium",
-      "Oganesson"
+      "Avantage",
+      "Égalité",
+      "Set",
+      "Jeu"
     ],
     "correctIndex": 1,
     "hint": "Indice : Le tueur porte un pull. Allez dans la zone 203 pour avoir le prochain indice."
   },
   {
     "id": "Q5",
-    "question": "Quel est le plus long fleuve du monde ?",
+    "question": "Quelle discipline sportive consiste à descendre une pente enneigée le plus vite possible ?",
     "choices": [
-      "Nil",
-      "Amazon",
-      "Mississippi",
-      "Yangtsé"
+      "Ski alpin",
+      "Ski de fond",
+      "Snowboard",
+      "Luge"
     ],
-    "correctIndex": 1,
+    "correctIndex": 0,
     "hint": "Indice : Le pull du tueur est vert. Attention, vous entrez dans la zone du meurtre. Faites attention aux objets perdus que vous pouvez trouver. Allez dans la zone 207 pour avoir le prochain indice."
   },
   {
     "id": "Q6",
-    "question": "Quelle langue est principalement parlée au Brésil ?",
+    "question": "Combien de sets faut-il gagner pour remporter un match de tennis en Grand Chelem (chez les hommes) ?",
     "choices": [
-      "Espagnol",
-      "Portugais",
-      "Français",
-      "Italien"
+      "2",
+      "3",
+      "4",
+      "5"
     ],
-    "correctIndex": 1,
+    "correctIndex": 3,
     "hint": "Indice : Parmi les 4 personnes, l’une n’a pas présenté sa carte juste après le meurtre. Peut-être est-elle toujours dans la salle du crime ? Allez dans le couloir vers les tables afin d’élucider le meurtre."
   },
   {
     "id": "Q7",
-    "question": "Qui a peint la Joconde ?",
+    "question": "Quel sport utilise un ballon ovale ?",
     "choices": [
-      "Leonardo da Vinci",
-      "Vincent van Gogh",
-      "Pablo Picasso",
-      "Claude Monet"
+      "Rugby",
+      "Football",
+      "Basketball",
+      "Handball"
     ],
     "correctIndex": 0
   }
