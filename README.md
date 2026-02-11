@@ -49,13 +49,15 @@ Une vidéo de démonstration complète du système est disponible :
 
 Le projet est déployé automatiquement via **GitLab Pages** avec la structure suivante :
 ```
-liac-00fb92.gitlab.io/
-├── index.html              # Application joueur (racine)
-├── assets/
+liac
+├── app/ 
+    ├── lib
+    └── ...           # Application joueur (racine)
 ├── ...
 └── site_web/              # Site administrateur
-    ├── index.html
-    └── ...
+    ├── backend
+    └── frontend
+    └── ...  
 ```
 
 ### Architecture
