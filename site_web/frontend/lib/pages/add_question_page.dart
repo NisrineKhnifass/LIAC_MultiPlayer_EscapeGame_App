@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import '../models/question.dart';
 import '../services/json_service.dart';
+import 'dart:typed_data';
 
 class AddQuestionPage extends StatefulWidget {
   final List<Question> existingQuestions;
@@ -24,6 +28,16 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   ];
   
   int _bonneReponse = 0;
+  
+  // Nouveau : support images
+  QuestionType _typeQuestion = QuestionType.texte;
+  IndiceType _typeIndice = IndiceType.texte;
+  File? _enonceImage;
+  File? _indiceImage;
+  // Pour le web
+  Uint8List? _enonceImageBytes;
+  Uint8List? _indiceImageBytes;
+  final ImagePicker _picker = ImagePicker();
 
   String _generateId() {
     if (widget.existingQuestions.isEmpty) return 'Q1';
@@ -56,25 +70,68 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
-void _sauvegarder() async {
-  if (_formKey.currentState!.validate()) {
-    final question = Question(
-      id: '', // Laisse vide, le serveur va générer
-      enonce: _enonceController.text.trim(),
-      choix: _choixControllers.map((c) => c.text.trim()).toList(),
-      bonneReponse: _bonneReponse,
-      indice: _indiceController.text.trim(),
-    );
-
-    try {
-      await JsonService.saveQuestion(question);
-      Navigator.pop(context, question);
-    } catch (e) {
-      print('Erreur : $e');
+  Future<void> _choisirImage(bool pourQuestion) async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      if (kIsWeb) {
+        // Sur le web, on stocke les bytes
+        final bytes = await image.readAsBytes();
+        setState(() {
+          if (pourQuestion) {
+            _enonceImageBytes = bytes;
+          } else {
+            _indiceImageBytes = bytes;
+          }
+        });
+      } else {
+        // Sur mobile/desktop, on stocke le fichier
+        setState(() {
+          if (pourQuestion) {
+            _enonceImage = File(image.path);
+          } else {
+            _indiceImage = File(image.path);
+          }
+        });
+      }
     }
   }
-}
 
+  void _sauvegarder() async {
+    if (_formKey.currentState!.validate()) {
+      final question = Question(
+        id: '',
+        typeQuestion: _typeQuestion,
+        enonceTexte: _typeQuestion != QuestionType.image 
+            ? _enonceController.text.trim() 
+            : null,
+        enonceImage: _enonceImage,
+        choix: _choixControllers.map((c) => c.text.trim()).toList(),
+        bonneReponse: _bonneReponse,
+        typeIndice: _typeIndice,
+        indiceTexte: _typeIndice != IndiceType.image 
+            ? _indiceController.text.trim() 
+            : null,
+        indiceImage: _indiceImage,
+      );
+
+      try {
+        await JsonService.saveQuestion(question);
+        if (!mounted) return;
+        Navigator.pop(context, question);
+      } catch (e) {
+        print('Erreur : $e');
+      }
+    }
+  }
+
+  Widget _buildImagePreview(Uint8List? bytes, File? file, double height) {
+    if (kIsWeb && bytes != null) {
+      return Image.memory(bytes, height: height, fit: BoxFit.cover);
+    } else if (!kIsWeb && file != null) {
+      return Image.file(file, height: height, fit: BoxFit.cover);
+    }
+    return const SizedBox.shrink();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,17 +150,50 @@ void _sauvegarder() async {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Énoncé
-            TextFormField(
-              controller: _enonceController,
+            // Type question
+            DropdownButtonFormField<QuestionType>(
+              value: _typeQuestion,
               decoration: const InputDecoration(
-                labelText: 'Énoncé',
+                labelText: 'Type de question',
                 border: OutlineInputBorder(),
               ),
-              maxLines: 3,
-              validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              items: const [
+                DropdownMenuItem(value: QuestionType.texte, child: Text('Texte')),
+                DropdownMenuItem(value: QuestionType.image, child: Text('Image')),
+                DropdownMenuItem(value: QuestionType.texteEtImage, child: Text('Texte + Image')),
+              ],
+              onChanged: (v) => setState(() => _typeQuestion = v!),
             ),
             const SizedBox(height: 16),
+            
+            // Énoncé texte
+            if (_typeQuestion != QuestionType.image)
+              TextFormField(
+                controller: _enonceController,
+                decoration: const InputDecoration(
+                  labelText: 'Énoncé',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 3,
+                validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              ),
+            
+            if (_typeQuestion != QuestionType.image)
+              const SizedBox(height: 16),
+            
+            // Image énoncé
+            if (_typeQuestion != QuestionType.texte) ...[
+              ElevatedButton.icon(
+                onPressed: () => _choisirImage(true),
+                icon: const Icon(Icons.image),
+                label: Text((kIsWeb ? _enonceImageBytes : _enonceImage) == null 
+                    ? 'Ajouter image' 
+                    : 'Changer image'),
+              ),
+              const SizedBox(height: 8),
+              _buildImagePreview(_enonceImageBytes, _enonceImage, 120),
+              const SizedBox(height: 16),
+            ],
             
             // Choix
             const Text('Choix de réponses:', 
@@ -148,16 +238,49 @@ void _sauvegarder() async {
             ),
             const SizedBox(height: 16),
             
-            // Indice
-            TextFormField(
-              controller: _indiceController,
+            // Type indice
+            DropdownButtonFormField<IndiceType>(
+              value: _typeIndice,
               decoration: const InputDecoration(
-                labelText: 'Indice',
+                labelText: 'Type d\'indice',
                 border: OutlineInputBorder(),
               ),
-              maxLines: 2,
-              validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              items: const [
+                DropdownMenuItem(value: IndiceType.texte, child: Text('Texte')),
+                DropdownMenuItem(value: IndiceType.image, child: Text('Image')),
+                DropdownMenuItem(value: IndiceType.texteEtImage, child: Text('Texte + Image')),
+              ],
+              onChanged: (v) => setState(() => _typeIndice = v!),
             ),
+            const SizedBox(height: 16),
+            
+            // Indice texte
+            if (_typeIndice != IndiceType.image)
+              TextFormField(
+                controller: _indiceController,
+                decoration: const InputDecoration(
+                  labelText: 'Indice',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+                validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              ),
+            
+            if (_typeIndice != IndiceType.image)
+              const SizedBox(height: 16),
+            
+            // Image indice
+            if (_typeIndice != IndiceType.texte) ...[
+              ElevatedButton.icon(
+                onPressed: () => _choisirImage(false),
+                icon: const Icon(Icons.image),
+                label: Text((kIsWeb ? _indiceImageBytes : _indiceImage) == null 
+                    ? 'Ajouter image' 
+                    : 'Changer image'),
+              ),
+              const SizedBox(height: 8),
+              _buildImagePreview(_indiceImageBytes, _indiceImage, 100),
+            ],
           ],
         ),
       ),
