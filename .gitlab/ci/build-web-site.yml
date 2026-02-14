@@ -4,7 +4,15 @@ build_web_site:
   script:
     - cd site_web/frontend
     - flutter pub get
-    - flutter build web --release --base-href "/site_web/"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "deploy-mvp1" ]; then
+        flutter build web --release --base-href "/mvp1/site_web/"
+      elif [ "$CI_COMMIT_BRANCH" = "deploy-mvp2" ]; then
+        flutter build web --release --base-href "/mvp2/site_web/"
+      else
+        flutter build web --release --base-href "/site_web/"
+      fi
+
   artifacts:
     paths:
       - site_web/frontend/build/web

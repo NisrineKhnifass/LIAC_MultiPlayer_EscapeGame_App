@@ -4,7 +4,15 @@ build_app:
   script:
     - cd app
     - flutter pub get
-    - flutter build web --release --base-href "/"
+    # Adapter base-href selon la branche
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "deploy-mvp1" ]; then
+        flutter build web --release --base-href "/mvp1/"
+      elif [ "$CI_COMMIT_BRANCH" = "deploy-mvp2" ]; then
+        flutter build web --release --base-href "/mvp2/"
+      else
+        flutter build web --release --base-href "/"
+      fi
   artifacts:
     paths:
       - app/build/web
