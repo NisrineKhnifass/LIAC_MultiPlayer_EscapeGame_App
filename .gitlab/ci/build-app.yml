@@ -3,6 +3,7 @@ build_app:
   stage: build
   script:
     - cd app
+    - flutter clean
     - flutter pub get
     # Adapter base-href selon la branche
     - |
@@ -13,6 +14,13 @@ build_app:
       else
         flutter build web --release --base-href "/"
       fi
+    # Build Flutter
+    - flutter build web --release --base-href "$BASE_HREF"
+    # FORCER le remplacement si Flutter ne l'a pas fait
+    - sed -i "s|\$FLUTTER_BASE_HREF|$BASE_HREF|g" build/web/index.html
+    # Vérifier que ça a fonctionné
+    - echo "Vérification du base-href dans index.html:"
+    - grep 'base href' build/web/index.html
   artifacts:
     paths:
       - app/build/web
