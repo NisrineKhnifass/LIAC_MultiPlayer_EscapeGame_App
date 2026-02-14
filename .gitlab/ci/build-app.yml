@@ -5,25 +5,19 @@ build_app:
     - cd app
     - flutter clean
     - flutter pub get
-    # DEBUG: Afficher le nom de la branche
-    - echo "Branch name is: $CI_COMMIT_BRANCH"
-    - echo "Ref name is: $CI_COMMIT_REF_NAME"
-    # Déterminer le base-href selon la branche
+    - echo "Branch name is:$CI_COMMIT_BRANCH"
+    - echo "Ref name is:$CI_COMMIT_REF_NAME"
     - |
       if [ "$CI_COMMIT_REF_NAME" = "deploy-mvp1" ]; then
-        BASE_HREF="/mvp1/"
+        export BASE_HREF="/mvp1/"
       elif [ "$CI_COMMIT_REF_NAME" = "deploy-mvp2" ]; then
-        BASE_HREF="/mvp2/"
+        export BASE_HREF="/mvp2/"
       else
-        BASE_HREF="/"
+        export BASE_HREF="/"
       fi
-    # DEBUG: Afficher la valeur de BASE_HREF
-    - echo "BASE_HREF is: $BASE_HREF"
-    # Build Flutter
+    - echo "BASE_HREF is:$BASE_HREF"
     - flutter build web --release --base-href "$BASE_HREF"
-    # FORCER le remplacement si Flutter ne l'a pas fait
     - sed -i "s|\$FLUTTER_BASE_HREF|$BASE_HREF|g" build/web/index.html
-    # Vérifier que ça a fonctionné
     - echo "Vérification du base-href dans index.html:"
     - grep 'base href' build/web/index.html
   artifacts:
