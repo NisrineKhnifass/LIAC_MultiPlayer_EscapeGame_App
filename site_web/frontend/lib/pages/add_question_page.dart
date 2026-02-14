@@ -29,12 +29,11 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   
   int _bonneReponse = 0;
   
-  // Nouveau : support images
+  // Support images
   QuestionType _typeQuestion = QuestionType.texte;
   IndiceType _typeIndice = IndiceType.texte;
   File? _enonceImage;
   File? _indiceImage;
-  // Pour le web
   Uint8List? _enonceImageBytes;
   Uint8List? _indiceImageBytes;
   final ImagePicker _picker = ImagePicker();
@@ -73,37 +72,72 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   Future<void> _choisirImage(bool pourQuestion) async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
     if (image != null) {
-      if (kIsWeb) {
-        // Sur le web, on stocke les bytes
-        final bytes = await image.readAsBytes();
-        setState(() {
-          if (pourQuestion) {
-            _enonceImageBytes = bytes;
-          } else {
-            _indiceImageBytes = bytes;
-          }
-        });
-      } else {
-        // Sur mobile/desktop, on stocke le fichier
-        setState(() {
-          if (pourQuestion) {
-            _enonceImage = File(image.path);
-          } else {
-            _indiceImage = File(image.path);
-          }
-        });
-      }
+      // ✅ TOUJOURS lire les bytes (pour web ET mobile)
+      final bytes = await image.readAsBytes();
+      setState(() {
+        if (pourQuestion) {
+          _enonceImageBytes = bytes; // ✅ Stocke les bytes
+          if (!kIsWeb) _enonceImage = File(image.path);
+        } else {
+          _indiceImageBytes = bytes; // ✅ Stocke les bytes
+          if (!kIsWeb) _indiceImage = File(image.path);
+        }
+      });
     }
   }
 
   void _sauvegarder() async {
     if (_formKey.currentState!.validate()) {
+      // Validation des images
+      if (_typeQuestion == QuestionType.image && _enonceImageBytes == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Veuillez choisir une image pour la question'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+      
+      if (_typeQuestion == QuestionType.texteEtImage && 
+          (_enonceController.text.trim().isEmpty || _enonceImageBytes == null)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Veuillez fournir le texte ET l\'image de la question'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      if (_typeIndice == IndiceType.image && _indiceImageBytes == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Veuillez choisir une image pour l\'indice'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+      
+      if (_typeIndice == IndiceType.texteEtImage && 
+          (_indiceController.text.trim().isEmpty || _indiceImageBytes == null)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Veuillez fournir le texte ET l\'image de l\'indice'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
       final question = Question(
         id: '',
         typeQuestion: _typeQuestion,
         enonceTexte: _typeQuestion != QuestionType.image 
             ? _enonceController.text.trim() 
             : null,
+        enonceImageBytes: _enonceImageBytes, // ✅ IMPORTANT : Passer les bytes
         enonceImage: _enonceImage,
         choix: _choixControllers.map((c) => c.text.trim()).toList(),
         bonneReponse: _bonneReponse,
@@ -111,6 +145,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         indiceTexte: _typeIndice != IndiceType.image 
             ? _indiceController.text.trim() 
             : null,
+        indiceImageBytes: _indiceImageBytes, // ✅ IMPORTANT : Passer les bytes
         indiceImage: _indiceImage,
       );
 
@@ -119,16 +154,28 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         if (!mounted) return;
         Navigator.pop(context, question);
       } catch (e) {
-        print('Erreur : $e');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Erreur : $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
 
   Widget _buildImagePreview(Uint8List? bytes, File? file, double height) {
-    if (kIsWeb && bytes != null) {
-      return Image.memory(bytes, height: height, fit: BoxFit.cover);
+    if (bytes != null) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.memory(bytes, height: height, fit: BoxFit.cover),
+      );
     } else if (!kIsWeb && file != null) {
-      return Image.file(file, height: height, fit: BoxFit.cover);
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.file(file, height: height, fit: BoxFit.cover),
+      );
     }
     return const SizedBox.shrink();
   }
@@ -186,7 +233,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               ElevatedButton.icon(
                 onPressed: () => _choisirImage(true),
                 icon: const Icon(Icons.image),
-                label: Text((kIsWeb ? _enonceImageBytes : _enonceImage) == null 
+                label: Text(_enonceImageBytes == null 
                     ? 'Ajouter image' 
                     : 'Changer image'),
               ),
@@ -274,7 +321,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               ElevatedButton.icon(
                 onPressed: () => _choisirImage(false),
                 icon: const Icon(Icons.image),
-                label: Text((kIsWeb ? _indiceImageBytes : _indiceImage) == null 
+                label: Text(_indiceImageBytes == null 
                     ? 'Ajouter image' 
                     : 'Changer image'),
               ),

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:convert';
 
 enum QuestionType { texte, image, texteEtImage }
 enum IndiceType { texte, image, texteEtImage }
@@ -9,110 +10,159 @@ class Question {
   
   // Question
   final QuestionType typeQuestion;
-  final String? enonceTexte;  // Changé de 'text' à 'enonceTexte'
-  final String? enonceImagePath;  // Changé de 'textImagePath' à 'enonceImagePath'
-  File? enonceImage;  // Changé de 'textImage' à 'enonceImage'
-  Uint8List? enonceImageBytes; // Pour le web
+  final String? text;
+  final String? textImagePath;
+  File? textImage;
+  Uint8List? textImageBytes;
   
-  final List<String> choix;  // Changé de 'choices' à 'choix'
-  final int bonneReponse;  // Changé de 'correctIndex' à 'bonneReponse'
+  final List<String> choices;
+  final int correctIndex;
   
   // Indice
   final IndiceType typeIndice;
-  final String? indiceTexte;  // Changé de 'hint' à 'indiceTexte'
-  final String? indiceImagePath;  // Changé de 'hintImagePath' à 'indiceImagePath'
-  File? indiceImage;  // Changé de 'hintImage' à 'indiceImage'
-  Uint8List? indiceImageBytes; // Pour le web
+  final String? hint;
+  final String? hintImagePath;
+  File? hintImage;
+  Uint8List? hintImageBytes;
 
   Question({
     required this.id,
     this.typeQuestion = QuestionType.texte,
-    this.enonceTexte,
-    this.enonceImagePath,
-    this.enonceImage,
-    this.enonceImageBytes,
-    required this.choix,
-    required this.bonneReponse,
+    this.text,
+    this.textImagePath,
+    this.textImage,
+    this.textImageBytes,
+    required this.choices,
+    required this.correctIndex,
     this.typeIndice = IndiceType.texte,
-    this.indiceTexte,
-    this.indiceImagePath,
-    this.indiceImage,
-    this.indiceImageBytes,
+    this.hint,
+    this.hintImagePath,
+    this.hintImage,
+    this.hintImageBytes,
   });
 
-  // Getters pour compatibilité (optionnel)
-  String? get text => enonceTexte;
-  String? get hint => indiceTexte;
-  List<String> get choices => choix;
-  int get correctIndex => bonneReponse;
-  bool get hasTextImage => enonceImage != null || enonceImageBytes != null;
-  bool get hasHintImage => indiceImage != null || indiceImageBytes != null;
 
-  factory Question.fromJson(Map<String, dynamic> json) {
-    final question = Question(
-      id: json['id'] ?? '',
-      typeQuestion: json['typeQuestion'] != null 
-          ? QuestionType.values[json['typeQuestion'] as int]
-          : QuestionType.texte,
-      // Utiliser les noms du siteweb
-      enonceTexte: json['enonceTexte'] ?? json['question'] ?? json['enonce'] ?? json['text'],
-      enonceImagePath: json['enonceImagePath'] ?? json['questionImagePath'] ?? json['textImagePath'],
-      choix: List<String>.from(json['choix'] ?? json['choices'] ?? json['choix'] ?? []),
-      bonneReponse: json['bonneReponse'] ?? json['correctIndex'] ?? 0,
-      typeIndice: json['typeIndice'] != null
-          ? IndiceType.values[json['typeIndice'] as int]
-          : IndiceType.texte,
-      indiceTexte: json['indiceTexte'] ?? json['hint'] ?? json['indice'],
-      indiceImagePath: json['indiceImagePath'] ?? json['hintImagePath'],
-    );
 
-    // Reconstruit les objets File depuis les chemins (pour mobile/desktop)
-    if (question.enonceImagePath != null) {
-      try {
-        question.enonceImage = File(question.enonceImagePath!);
-      } catch (e) {
-        // Ignore si pas sur mobile/desktop
+factory Question.fromJson(Map<String, dynamic> json) {
+  final question = Question(
+    id: json['id'] ?? '',
+    typeQuestion: json['typeQuestion'] != null 
+        ? QuestionType.values[json['typeQuestion'] as int]
+        : QuestionType.texte,
+    text: json['question'] ?? json['enonce'] ?? json['text'] ?? json['enonceTexte'],
+    textImagePath: json['questionImagePath'] ?? json['enonceImagePath'] ?? json['textImagePath'],
+    choices: List<String>.from(json['choices'] ?? json['choix'] ?? []),
+    correctIndex: json['correctIndex'] ?? json['bonneReponse'] ?? 0,
+    typeIndice: json['typeIndice'] != null
+        ? IndiceType.values[json['typeIndice'] as int]
+        : IndiceType.texte,
+    hint: json['hint'] ?? json['indice'] ?? json['indiceTexte'],
+    hintImagePath: json['hintImagePath'] ?? json['indiceImagePath'],
+  );
+
+  // Convertir base64 en bytes (priorité sur les paths)
+  if (json['enonceImageBase64'] != null && json['enonceImageBase64'] != '') {
+    try {
+      String base64String = json['enonceImageBase64'];
+      // Enlever le préfixe data:image/...;base64, si présent
+      if (base64String.contains(',')) {
+        base64String = base64String.split(',').last;
       }
+      question.textImageBytes = base64Decode(base64String);
+    } catch (e) {
+      print('Erreur décodage image question : $e');
     }
-    if (question.indiceImagePath != null) {
-      try {
-        question.indiceImage = File(question.indiceImagePath!);
-      } catch (e) {
-        // Ignore si pas sur mobile/desktop
+  }
+  
+  if (json['indiceImageBase64'] != null && json['indiceImageBase64'] != '') {
+    try {
+      String base64String = json['indiceImageBase64'];
+      if (base64String.contains(',')) {
+        base64String = base64String.split(',').last;
       }
+      question.hintImageBytes = base64Decode(base64String);
+    } catch (e) {
+      print('Erreur décodage image indice : $e');
     }
-
-    return question;
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'typeQuestion': typeQuestion.index,
-      'enonceTexte': enonceTexte,
-      'enonceImagePath': enonceImagePath ?? enonceImage?.path,
-      'choix': choix,
-      'bonneReponse': bonneReponse,
-      'typeIndice': typeIndice.index,
-      'indiceTexte': indiceTexte,
-      'indiceImagePath': indiceImagePath ?? indiceImage?.path,
-    };
+  // Fallback : Reconstruit les objets File depuis les chemins (pour mobile/desktop)
+  // Seulement si pas de base64
+  if (question.textImageBytes == null && question.textImagePath != null) {
+    try {
+      question.textImage = File(question.textImagePath!);
+    } catch (e) {
+      // Ignore si pas sur mobile/desktop
+    }
+  }
+  
+  if (question.hintImageBytes == null && question.hintImagePath != null) {
+    try {
+      question.hintImage = File(question.hintImagePath!);
+    } catch (e) {
+      // Ignore si pas sur mobile/desktop
+    }
   }
 
-  Map<String, dynamic> toJsonWithoutId() {
-    return {
-      'typeQuestion': typeQuestion.index,
-      'enonceTexte': enonceTexte,
-      'enonceImagePath': enonceImagePath ?? enonceImage?.path,
-      'choix': choix,
-      'bonneReponse': bonneReponse,
-      'typeIndice': typeIndice.index,
-      'indiceTexte': indiceTexte,
-      'indiceImagePath': indiceImagePath ?? indiceImage?.path,
-    };
+  return question;
+}
+
+Map<String, dynamic> toJson() {
+  Map<String, dynamic> json = {
+    'id': id,
+    'typeQuestion': typeQuestion.index,
+    'question': text,
+    'choices': choices,
+    'correctIndex': correctIndex,
+    'typeIndice': typeIndice.index,
+    'hint': hint,
+  };
+
+  // Ajouter base64 si disponible
+  if (textImageBytes != null) {
+    json['enonceImageBase64'] = base64Encode(textImageBytes!);
+  } else if (textImagePath != null) {
+    json['questionImagePath'] = textImagePath;
   }
 
-  // Méthodes helper pour vérifier si on a une image
-  bool get hasEnonceImage => enonceImage != null || enonceImageBytes != null;
-  bool get hasIndiceImage => indiceImage != null || indiceImageBytes != null;
+  if (hintImageBytes != null) {
+    json['indiceImageBase64'] = base64Encode(hintImageBytes!);
+  } else if (hintImagePath != null) {
+    json['hintImagePath'] = hintImagePath;
+  }
+
+  return json;
+}
+
+Map<String, dynamic> toJsonWithoutId() {
+  Map<String, dynamic> json = {
+    'typeQuestion': typeQuestion.index,
+    'question': text,
+    'choices': choices,
+    'correctIndex': correctIndex,
+    'typeIndice': typeIndice.index,
+    'hint': hint,
+  };
+
+  // Ajouter base64 si disponible
+  if (textImageBytes != null) {
+    json['enonceImageBase64'] = base64Encode(textImageBytes!);
+  } else if (textImagePath != null) {
+    json['questionImagePath'] = textImagePath;
+  }
+
+  if (hintImageBytes != null) {
+    json['indiceImageBase64'] = base64Encode(hintImageBytes!);
+  } else if (hintImagePath != null) {
+    json['hintImagePath'] = hintImagePath;
+  }
+
+  return json;
+}
+
+  // Méthode helper pour vérifier si on a une image pour la question
+  bool get hasTextImage => textImage != null || textImageBytes != null;
+  
+  // Méthode helper pour vérifier si on a une image pour l'indice
+  bool get hasHintImage => hintImage != null || hintImageBytes != null;
 }
