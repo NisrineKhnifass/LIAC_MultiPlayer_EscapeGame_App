@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String url = 'http://localhost:3000/questions';
+  static const String url = 'https://localhost:3000/questions';
 
   // Ajouter une question - adapté au format backend
   static Future<void> saveQuestion(Question question) async {
