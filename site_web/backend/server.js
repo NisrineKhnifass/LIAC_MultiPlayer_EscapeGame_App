@@ -1,22 +1,25 @@
 const express = require('express');
 const cors = require('cors');
+const https = require('https');
+const fs = require('fs');
 const questionsRouter = require('./routes/questions');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(cors());
+app.use(cors({ origin: '*' }));
 app.use(express.json());
-
-// Routes
 app.use('/questions', questionsRouter);
 
-// Health check
 app.get('/', (req, res) => {
   res.json({ message: 'Escape Game API - Running' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+const options = {
+  key: fs.readFileSync('server.key'),
+  cert: fs.readFileSync('server.cert')
+};
+
+https.createServer(options, app).listen(PORT, () => {
+  console.log(`HTTPS server running on port ${PORT}`);
 });
