@@ -1,17 +1,5 @@
 [
   {
-    "id": "Q1",
-    "question": "Combien de joueurs y a-t-il dans une équipe de football sur le terrain ?",
-    "choices": [
-      "9",
-      "10",
-      "11",
-      "12"
-    ],
-    "correctIndex": 2,
-    "hint": "Indice : Un cheveu foncé a été retrouvé sur la zone du crime. Allez dans la zone cafétéria pour avoir le prochain indice."
-  },
-  {
     "id": "Q2",
     "question": "Quel pays a remporté la Coupe du Monde de football en 2018 ?",
     "choices": [
@@ -80,6 +68,31 @@
       "Basketball",
       "Handball"
     ],
-    "correctIndex": 0
+    "correctIndex": 0,
+    "hint": "Indice : Le tueur a laissé une empreinte de chaussure. Allez dans la zone 205 pour avoir le prochain indice."
+  },
+  {
+    "id": "Q8",
+    "question": "ddd",
+    "choices": [
+      "ddd",
+      "ddd",
+      "dd",
+      "ddd"
+    ],
+    "correctIndex": 0,
+    "hint": "ddd"
+  },
+  {
+    "id": "Q9",
+    "question": "xxx",
+    "choices": [
+      "ddd",
+      "dd",
+      "bhh",
+      "hhh"
+    ],
+    "correctIndex": 0,
+    "hint": "qqq"
   }
 ]

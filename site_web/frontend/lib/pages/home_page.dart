@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'qr_generator_page.dart';
 import 'questions_page.dart';
-import 'auth_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -13,7 +12,6 @@ class HomePage extends StatelessWidget {
         title: const Text('Accueil'),
         centerTitle: true,
       ),
-
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
@@ -36,30 +34,16 @@ class HomePage extends StatelessWidget {
                 ),
               ),
             ),
-
             ListTile(
               leading: const Icon(Icons.home),
               title: const Text('Accueil'),
               onTap: () => Navigator.pop(context),
             ),
-
-            ListTile(
-              leading: const Icon(Icons.qr_code),
-              title: const Text('QR Codes'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const QrGeneratorPage(),
-                  ),
-                );
-              },
-            ),
-
             ListTile(
               leading: const Icon(Icons.question_answer),
               title: const Text('Questions'),
               onTap: () {
+                Navigator.pop(context);
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -68,15 +52,15 @@ class HomePage extends StatelessWidget {
                 );
               },
             ),
-
             ListTile(
-              leading: const Icon(Icons.lock),
-              title: const Text('Authentification'),
+              leading: const Icon(Icons.qr_code),
+              title: const Text('QR Codes'),
               onTap: () {
+                Navigator.pop(context);
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const AuthPage(),
+                    builder: (_) => const QrGeneratorPage(),
                   ),
                 );
               },
@@ -84,7 +68,6 @@ class HomePage extends StatelessWidget {
           ],
         ),
       ),
-
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

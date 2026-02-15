@@ -3,9 +3,7 @@ import '../models/question.dart';
 import '../services/json_service.dart';
 
 class AddQuestionPage extends StatefulWidget {
-  final List<Question> existingQuestions;
-  
-  const AddQuestionPage({super.key, this.existingQuestions = const []});
+  const AddQuestionPage({super.key});
 
   @override
   State<AddQuestionPage> createState() => _AddQuestionPageState();
@@ -24,19 +22,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   ];
   
   int _bonneReponse = 0;
-
-  String _generateId() {
-    if (widget.existingQuestions.isEmpty) return 'Q1';
-    
-    final ids = widget.existingQuestions
-        .map((q) => q.id)
-        .where((id) => id.startsWith('Q'))
-        .map((id) => int.tryParse(id.substring(1)) ?? 0)
-        .toList();
-    
-    final maxId = ids.isEmpty ? 0 : ids.reduce((a, b) => a > b ? a : b);
-    return 'Q${maxId + 1}';
-  }
+  bool _isLoading = false;
 
   void _ajouterChoix() {
     setState(() {
@@ -56,25 +42,43 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
-void _sauvegarder() async {
-  if (_formKey.currentState!.validate()) {
-    final question = Question(
-      id: '', // Laisse vide, le serveur va générer
-      enonce: _enonceController.text.trim(),
-      choix: _choixControllers.map((c) => c.text.trim()).toList(),
-      bonneReponse: _bonneReponse,
-      indice: _indiceController.text.trim(),
-    );
+  void _sauvegarder() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
 
-    try {
-      await JsonService.saveQuestion(question);
-      Navigator.pop(context, question);
-    } catch (e) {
-      print('Erreur : $e');
+      final question = Question(
+        id: '', // Le serveur génère l'ID
+        enonce: _enonceController.text.trim(),
+        choix: _choixControllers.map((c) => c.text.trim()).toList(),
+        bonneReponse: _bonneReponse,
+        indice: _indiceController.text.trim(),
+      );
+
+      try {
+        await JsonService.saveQuestion(question);
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Question sauvegardée avec succès'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          Navigator.pop(context, true); // true = succès
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() => _isLoading = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Erreur : $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
     }
   }
-}
-
 
   @override
   Widget build(BuildContext context) {
@@ -82,10 +86,22 @@ void _sauvegarder() async {
       appBar: AppBar(
         title: const Text('Ajouter une question'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _sauvegarder,
-          ),
+          if (_isLoading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.save),
+              onPressed: _sauvegarder,
+            ),
         ],
       ),
       body: Form(
@@ -102,6 +118,7 @@ void _sauvegarder() async {
               ),
               maxLines: 3,
               validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              enabled: !_isLoading,
             ),
             const SizedBox(height: 16),
             
@@ -119,7 +136,7 @@ void _sauvegarder() async {
                     Radio<int>(
                       value: index,
                       groupValue: _bonneReponse,
-                      onChanged: (v) => setState(() => _bonneReponse = v!),
+                      onChanged: _isLoading ? null : (v) => setState(() => _bonneReponse = v!),
                     ),
                     Expanded(
                       child: TextFormField(
@@ -129,12 +146,13 @@ void _sauvegarder() async {
                           border: const OutlineInputBorder(),
                         ),
                         validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+                        enabled: !_isLoading,
                       ),
                     ),
                     if (_choixControllers.length > 2)
                       IconButton(
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _supprimerChoix(index),
+                        onPressed: _isLoading ? null : () => _supprimerChoix(index),
                       ),
                   ],
                 ),
@@ -142,7 +160,7 @@ void _sauvegarder() async {
             }).toList(),
             
             ElevatedButton.icon(
-              onPressed: _ajouterChoix,
+              onPressed: _isLoading ? null : _ajouterChoix,
               icon: const Icon(Icons.add),
               label: const Text('Ajouter un choix'),
             ),
@@ -157,6 +175,7 @@ void _sauvegarder() async {
               ),
               maxLines: 2,
               validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+              enabled: !_isLoading,
             ),
           ],
         ),

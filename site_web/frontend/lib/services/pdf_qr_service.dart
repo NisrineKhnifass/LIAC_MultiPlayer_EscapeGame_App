@@ -1,7 +1,8 @@
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../models/question.dart';
 
-Future<void> exportQrPdf(int numberQuestions) async {
+Future<void> exportQrPdf(List<Question> questions) async {
   final pdf = pw.Document();
 
   pdf.addPage(
@@ -10,23 +11,21 @@ Future<void> exportQrPdf(int numberQuestions) async {
         return pw.Wrap(
           spacing: 20,
           runSpacing: 20,
-          children: List.generate(numberQuestions, (index) {
-            final i = index + 1;
-
+          children: questions.map((question) {
             return pw.Column(
               mainAxisSize: pw.MainAxisSize.min,
               children: [
                 pw.BarcodeWidget(
                   barcode: pw.Barcode.qrCode(),
-                  data: 'Q$i', // ou une URL
+                  data: 'QUESTION:${question.id}',
                   width: 100,
                   height: 100,
                 ),
                 pw.SizedBox(height: 5),
-                pw.Text('Q$i'),
+                pw.Text(question.id),
               ],
             );
-          }),
+          }).toList(),
         );
       },
     ),
