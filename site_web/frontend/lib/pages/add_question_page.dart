@@ -5,6 +5,8 @@ import 'dart:io';
 import '../models/question.dart';
 import '../services/json_service.dart';
 import 'dart:typed_data';
+import 'package:cloudinary_public/cloudinary_public.dart';
+
 
 class AddQuestionPage extends StatefulWidget {
   final List<Question> existingQuestions;
@@ -34,9 +36,22 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   IndiceType _typeIndice = IndiceType.texte;
   File? _enonceImage;
   File? _indiceImage;
-  Uint8List? _enonceImageBytes;
-  Uint8List? _indiceImageBytes;
+  Uint8List? _enonceImageBytes;  // ⬅️ AJOUTÉ : Pour preview local
+  Uint8List? _indiceImageBytes;  // ⬅️ AJOUTÉ : Pour preview local
+  
+  // URLs Cloudinary
+  String? _enonceImageUrl;
+  String? _indiceImageUrl;
+  bool _uploadingEnonceImage = false;
+  bool _uploadingIndiceImage = false;
+  
   final ImagePicker _picker = ImagePicker();
+  
+  final cloudinary = CloudinaryPublic(
+    'dtgbpsuua', 
+    'liac_unsigned',
+    cache: false,
+  );
 
   String _generateId() {
     if (widget.existingQuestions.isEmpty) return 'Q1';
@@ -69,27 +84,80 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
+  // Upload vers Cloudinary
   Future<void> _choisirImage(bool pourQuestion) async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null) {
-      // ✅ TOUJOURS lire les bytes (pour web ET mobile)
+    if (image == null) return;
+
+    try {
       final bytes = await image.readAsBytes();
+      final fileName = image.name;
+
       setState(() {
         if (pourQuestion) {
-          _enonceImageBytes = bytes; // ✅ Stocke les bytes
+          _uploadingEnonceImage = true;
+        } else {
+          _uploadingIndiceImage = true;
+        }
+      });
+
+      print('📤 Upload de $fileName vers Cloudinary...');
+
+      final response = await cloudinary.uploadFile(
+        CloudinaryFile.fromBytesData(
+          bytes,
+          identifier: fileName,
+          folder: 'liac_escape_game',
+        ),
+      );
+
+      final imageUrl = response.secureUrl;
+      print('✅ Image uploadée: $imageUrl');
+
+      setState(() {
+        if (pourQuestion) {
+          _enonceImageBytes = bytes; // Pour preview local
+          _enonceImageUrl = imageUrl; // URL Cloudinary
+          _uploadingEnonceImage = false;
           if (!kIsWeb) _enonceImage = File(image.path);
         } else {
-          _indiceImageBytes = bytes; // ✅ Stocke les bytes
+          _indiceImageBytes = bytes; // Pour preview local
+          _indiceImageUrl = imageUrl; // URL Cloudinary
+          _uploadingIndiceImage = false;
           if (!kIsWeb) _indiceImage = File(image.path);
         }
       });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ Image uploadée avec succès!'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      print('❌ Erreur upload Cloudinary: $e');
+      setState(() {
+        _uploadingEnonceImage = false;
+        _uploadingIndiceImage = false;
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ Erreur upload: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 3),
+        ),
+      );
     }
   }
 
   void _sauvegarder() async {
     if (_formKey.currentState!.validate()) {
       // Validation des images
-      if (_typeQuestion == QuestionType.image && _enonceImageBytes == null) {
+      if (_typeQuestion == QuestionType.image && _enonceImageUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Veuillez choisir une image pour la question'),
@@ -100,7 +168,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       }
       
       if (_typeQuestion == QuestionType.texteEtImage && 
-          (_enonceController.text.trim().isEmpty || _enonceImageBytes == null)) {
+          (_enonceController.text.trim().isEmpty || _enonceImageUrl == null)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Veuillez fournir le texte ET l\'image de la question'),
@@ -110,7 +178,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         return;
       }
 
-      if (_typeIndice == IndiceType.image && _indiceImageBytes == null) {
+      if (_typeIndice == IndiceType.image && _indiceImageUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Veuillez choisir une image pour l\'indice'),
@@ -121,7 +189,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       }
       
       if (_typeIndice == IndiceType.texteEtImage && 
-          (_indiceController.text.trim().isEmpty || _indiceImageBytes == null)) {
+          (_indiceController.text.trim().isEmpty || _indiceImageUrl == null)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Veuillez fournir le texte ET l\'image de l\'indice'),
@@ -137,7 +205,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         enonceTexte: _typeQuestion != QuestionType.image 
             ? _enonceController.text.trim() 
             : null,
-        enonceImageBytes: _enonceImageBytes, // ✅ IMPORTANT : Passer les bytes
+        enonceImageUrl: _enonceImageUrl,
         enonceImage: _enonceImage,
         choix: _choixControllers.map((c) => c.text.trim()).toList(),
         bonneReponse: _bonneReponse,
@@ -145,7 +213,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         indiceTexte: _typeIndice != IndiceType.image 
             ? _indiceController.text.trim() 
             : null,
-        indiceImageBytes: _indiceImageBytes, // ✅ IMPORTANT : Passer les bytes
+        indiceImageUrl: _indiceImageUrl,
         indiceImage: _indiceImage,
       );
 
@@ -213,8 +281,8 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
             ),
             const SizedBox(height: 16),
             
-            // Énoncé texte
-            if (_typeQuestion != QuestionType.image)
+            // Énoncé texte - ✅ CORRIGÉ
+            if (_typeQuestion != QuestionType.image)  // ⬅️ Affiche si PAS image seule
               TextFormField(
                 controller: _enonceController,
                 decoration: const InputDecoration(
@@ -229,13 +297,21 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               const SizedBox(height: 16),
             
             // Image énoncé
-            if (_typeQuestion != QuestionType.texte) ...[
+            if (_typeQuestion != QuestionType.texte) ...[  // ⬅️ Affiche si PAS texte seul
               ElevatedButton.icon(
-                onPressed: () => _choisirImage(true),
-                icon: const Icon(Icons.image),
-                label: Text(_enonceImageBytes == null 
-                    ? 'Ajouter image' 
-                    : 'Changer image'),
+                onPressed: _uploadingEnonceImage ? null : () => _choisirImage(true),
+                icon: _uploadingEnonceImage 
+                    ? const SizedBox(
+                        width: 16, 
+                        height: 16, 
+                        child: CircularProgressIndicator(strokeWidth: 2)
+                      )
+                    : const Icon(Icons.image),
+                label: Text(_uploadingEnonceImage
+                    ? 'Upload en cours...'
+                    : _enonceImageUrl == null 
+                        ? 'Ajouter image' 
+                        : 'Changer image'),
               ),
               const SizedBox(height: 8),
               _buildImagePreview(_enonceImageBytes, _enonceImage, 120),
@@ -319,11 +395,19 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
             // Image indice
             if (_typeIndice != IndiceType.texte) ...[
               ElevatedButton.icon(
-                onPressed: () => _choisirImage(false),
-                icon: const Icon(Icons.image),
-                label: Text(_indiceImageBytes == null 
-                    ? 'Ajouter image' 
-                    : 'Changer image'),
+                onPressed: _uploadingIndiceImage ? null : () => _choisirImage(false),
+                icon: _uploadingIndiceImage 
+                    ? const SizedBox(
+                        width: 16, 
+                        height: 16, 
+                        child: CircularProgressIndicator(strokeWidth: 2)
+                      )
+                    : const Icon(Icons.image),
+                label: Text(_uploadingIndiceImage
+                    ? 'Upload en cours...'
+                    : _indiceImageUrl == null 
+                        ? 'Ajouter image' 
+                        : 'Changer image'),
               ),
               const SizedBox(height: 8),
               _buildImagePreview(_indiceImageBytes, _indiceImage, 100),

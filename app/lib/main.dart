@@ -280,26 +280,46 @@ class _QuestionScreenState extends State<QuestionScreen> {
                             style: const TextStyle(fontSize: 16),
                           ),
                         
-                        // Image de l'indice
+                        // ⬇️ MODIFIÉ : Image de l'indice depuis URL Cloudinary
                         if (widget.question.typeIndice != IndiceType.texte) ...[
                           if (widget.question.typeIndice == IndiceType.texteEtImage)
                             const SizedBox(height: 12),
-                          if (kIsWeb && widget.question.hintImageBytes != null)
+                          if (widget.question.hintImageUrl != null)
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
-                              child: Image.memory(
-                                widget.question.hintImageBytes!,
+                              child: Image.network(
+                                widget.question.hintImageUrl!,
                                 height: 150,
                                 fit: BoxFit.cover,
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Container(
+                                    height: 150,
+                                    child: Center(child: CircularProgressIndicator()),
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    height: 150,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.error, color: Colors.red),
+                                        SizedBox(height: 4),
+                                        Text('Erreur de chargement',
+                                          style: TextStyle(color: Colors.red, fontSize: 12)),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             )
-                          else if (!kIsWeb && widget.question.hintImage != null)
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.file(
-                                widget.question.hintImage!,
-                                height: 150,
-                                fit: BoxFit.cover,
+                          else
+                            Container(
+                              height: 150,
+                              child: Center(
+                                child: Text('Image non disponible',
+                                  style: TextStyle(color: Colors.grey)),
                               ),
                             ),
                         ],
@@ -330,6 +350,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
+  // ⬇️ MODIFIÉ : Affichage question depuis URL Cloudinary uniquement
   Widget _buildQuestionContent() {
     switch (widget.question.typeQuestion) {
       case QuestionType.texte:
@@ -340,22 +361,35 @@ class _QuestionScreenState extends State<QuestionScreen> {
         );
       
       case QuestionType.image:
-        if (kIsWeb && widget.question.textImageBytes != null) {
+        if (widget.question.textImageUrl != null) {
           return ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.memory(
-              widget.question.textImageBytes!,
+            child: Image.network(
+              widget.question.textImageUrl!,
               height: 200,
               fit: BoxFit.cover,
-            ),
-          );
-        } else if (!kIsWeb && widget.question.textImage != null) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(
-              widget.question.textImage!,
-              height: 200,
-              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 200,
+                  color: Colors.grey[200],
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error, color: Colors.red, size: 48),
+                      SizedBox(height: 8),
+                      Text('Erreur de chargement',
+                        style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                );
+              },
             ),
           );
         }
@@ -371,22 +405,45 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 textAlign: TextAlign.center,
               ),
             const SizedBox(height: 16),
-            if (kIsWeb && widget.question.textImageBytes != null)
+            if (widget.question.textImageUrl != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: Image.memory(
-                  widget.question.textImageBytes!,
+                child: Image.network(
+                  widget.question.textImageUrl!,
                   height: 200,
                   fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 200,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 200,
+                      color: Colors.grey[200],
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.error, color: Colors.red),
+                            SizedBox(height: 4),
+                            Text('Erreur de chargement'),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
                 ),
               )
-            else if (!kIsWeb && widget.question.textImage != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.file(
-                  widget.question.textImage!,
-                  height: 200,
-                  fit: BoxFit.cover,
+            else
+              Container(
+                height: 200,
+                color: Colors.grey[200],
+                child: Center(
+                  child: Text('Image non disponible',
+                    style: TextStyle(color: Colors.grey)),
                 ),
               ),
           ],
