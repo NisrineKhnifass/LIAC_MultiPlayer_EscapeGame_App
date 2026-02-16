@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
-const https = require('https');
-const fs = require('fs');
+//const https = require('https');
+//const fs = require('fs');
 const questionsRouter = require('./routes/questions');
 
 const app = express();
@@ -15,11 +15,11 @@ app.get('/', (req, res) => {
   res.json({ message: 'Escape Game API - Running' });
 });
 
-const options = {
+/**const options = {
   key: fs.readFileSync('server.key'),
   cert: fs.readFileSync('server.cert')
-};
+};*/
 
-https.createServer(options, app).listen(PORT, () => {
+app.listen(PORT,'0.0.0.0', () => {
   console.log(`HTTPS server running on port ${PORT}`);
 });

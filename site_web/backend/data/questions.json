@@ -1,29 +1,5 @@
 [
   {
-    "id": "Q2",
-    "question": "Quel pays a remporté la Coupe du Monde de football en 2018 ?",
-    "choices": [
-      "Brésil",
-      "France",
-      "Allemagne",
-      "Argentine"
-    ],
-    "correctIndex": 1,
-    "hint": "Indice : Le crime a eu lieu dans la salle 207. Allez dans la zone 206 pour avoir le prochain indice."
-  },
-  {
-    "id": "Q3",
-    "question": "Combien de points vaut un panier à 3 points au basketball ?",
-    "choices": [
-      "2 points",
-      "3 points",
-      "1 point",
-      "4 points"
-    ],
-    "correctIndex": 1,
-    "hint": "Indice : Le tueur ne porte pas de jeans aujourd’hui. Allez dans la zone 204 pour avoir le prochain indice."
-  },
-  {
     "id": "Q4",
     "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
     "choices": [
@@ -85,14 +61,14 @@
   },
   {
     "id": "Q9",
-    "question": "xxx",
+    "question": "Hamid",
     "choices": [
-      "ddd",
-      "dd",
-      "bhh",
-      "hhh"
+      "l",
+      "p",
+      "q",
+      "r"
     ],
     "correctIndex": 0,
-    "hint": "qqq"
+    "hint": "l"
   }
 ]
