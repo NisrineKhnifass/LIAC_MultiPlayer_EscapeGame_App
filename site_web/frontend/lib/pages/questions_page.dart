@@ -4,6 +4,13 @@ import 'add_question_page.dart';
 import '../services/pdf_single_qr_service.dart';
 import 'questions_list_page.dart';
 import '../services/json_service.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/custom_card.dart';
+import '../widgets/loading_indicator.dart';
+import '../widgets/empty_state.dart';
+import '../theme/constants.dart';
+import '../theme/text_styles.dart';
+import '../theme/colors.dart';
 
 class QuestionsPage extends StatefulWidget {
   const QuestionsPage({super.key});
@@ -34,10 +41,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur chargement : $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Erreur : $e')),
         );
       }
     }
@@ -48,10 +52,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
       context,
       MaterialPageRoute(builder: (context) => const AddQuestionPage()),
     );
-
-    if (success == true) {
-      _loadQuestions(); // Recharger depuis serveur
-    }
+    if (success == true) _loadQuestions();
   }
 
   Future<void> _ajouterQuestionEtQr() async {
@@ -59,14 +60,10 @@ class _QuestionsPageState extends State<QuestionsPage> {
       context,
       MaterialPageRoute(builder: (context) => const AddQuestionPage()),
     );
-
     if (success == true) {
-      await _loadQuestions(); // Recharger d'abord
-      
-      // Générer QR pour la dernière question ajoutée
+      await _loadQuestions();
       if (_questions.isNotEmpty) {
-        final lastQuestion = _questions.last;
-        await exportSingleQrPdf(lastQuestion);
+        await exportSingleQrPdf(_questions.last);
       }
     }
   }
@@ -76,7 +73,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
       context,
       MaterialPageRoute(builder: (context) => const QuestionsListPage()),
     );
-    // Recharger au retour (en cas de suppression)
     _loadQuestions();
   }
 
@@ -85,153 +81,96 @@ class _QuestionsPageState extends State<QuestionsPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestion des questions'),
-        centerTitle: true,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Actualiser',
-            onPressed: _loadQuestions,
-          ),
-          IconButton(
-            icon: const Icon(Icons.list),
-            tooltip: 'Voir toutes les questions',
-            onPressed: _voirToutesLesQuestions,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions),
+          IconButton(icon: const Icon(Icons.list), onPressed: _voirToutesLesQuestions),
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingIndicator()
           : _questions.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Card(
-                      elevation: 6,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.help_outline,
-                              size: 64,
-                              color: Colors.blue,
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'Aucune question enregistrée',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-                            ElevatedButton.icon(
-                              onPressed: _ajouterQuestion,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Ajouter une question'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+              ? EmptyState(
+                  icon: Icons.help_outline,
+                  title: 'Aucune question',
+                  subtitle: 'Ajoutez votre première question',
+                  action: CustomButton(
+                    text: 'Ajouter une question',
+                    icon: Icons.add,
+                    onPressed: _ajouterQuestion,
                   ),
                 )
               : Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppConstants.spacingM),
                       child: Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton.icon(
+                            child: CustomButton(
+                              text: 'Ajouter',
+                              icon: Icons.add,
                               onPressed: _ajouterQuestion,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Ajouter'),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppConstants.spacingM),
                           Expanded(
-                            child: ElevatedButton.icon(
+                            child: CustomButton(
+                              text: 'Ajouter + QR',
+                              icon: Icons.qr_code,
                               onPressed: _ajouterQuestionEtQr,
-                              icon: const Icon(Icons.qr_code),
-                              label: const Text('Ajouter + QR'),
+                              variant: ButtonVariant.secondary,
                             ),
                           ),
                         ],
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        '${_questions.length} question(s) enregistrée(s)',
-                        style: TextStyle(
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: AppConstants.spacingM),
+                      child: Text('${_questions.length} question(s)', style: AppTextStyles.small),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppConstants.spacingS),
                     Expanded(
                       child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(AppConstants.spacingM),
                         itemCount: _questions.length,
                         itemBuilder: (context, index) {
                           final q = _questions[index];
-
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: ExpansionTile(
-                              leading: const Icon(Icons.help),
-                              title: Text(
-                                'Question ${q.id}',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              subtitle: Text(q.enonce),
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text(
-                                        'Choix :',
-                                        style: TextStyle(fontWeight: FontWeight.bold),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      ...q.choix.asMap().entries.map(
-                                            (e) => Text(
-                                              '${e.key + 1}. ${e.value}'
-                                              '${e.key == q.bonneReponse ? " ✓" : ""}',
-                                            ),
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
+                            child: CustomCard(
+                              child: ExpansionTile(
+                                leading: Icon(Icons.help, color: AppColors.highlight),
+                                title: Text('Question ${q.id}', style: AppTextStyles.h3),
+                                subtitle: Text(q.enonce, style: AppTextStyles.bodySecondary),
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(AppConstants.spacingM),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text('Choix', style: AppTextStyles.label),
+                                        const SizedBox(height: AppConstants.spacingS),
+                                        ...q.choix.asMap().entries.map((e) => Text(
+                                              '${e.key + 1}. ${e.value}${e.key == q.bonneReponse ? " ✓" : ""}',
+                                              style: AppTextStyles.body,
+                                            )),
+                                        const SizedBox(height: AppConstants.spacingM),
+                                        Text('Indice : ${q.indice}', style: AppTextStyles.small),
+                                        const SizedBox(height: AppConstants.spacingM),
+                                        Align(
+                                          alignment: Alignment.centerRight,
+                                          child: CustomButton(
+                                            text: 'Générer QR',
+                                            icon: Icons.qr_code,
+                                            onPressed: () => exportSingleQrPdf(q),
+                                            variant: ButtonVariant.outline,
                                           ),
-                                      const SizedBox(height: 12),
-                                      Text(
-                                        'Indice : ${q.indice}',
-                                        style: const TextStyle(
-                                          fontStyle: FontStyle.italic,
-                                          color: Colors.grey,
                                         ),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Align(
-                                        alignment: Alignment.centerRight,
-                                        child: ElevatedButton.icon(
-                                          onPressed: () => exportSingleQrPdf(q),
-                                          icon: const Icon(Icons.qr_code),
-                                          label: const Text('Générer QR'),
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           );
                         },

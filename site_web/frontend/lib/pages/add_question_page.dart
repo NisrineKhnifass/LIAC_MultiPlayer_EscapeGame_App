@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/json_service.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/loading_indicator.dart';
+import '../theme/constants.dart';
 
 class AddQuestionPage extends StatefulWidget {
   const AddQuestionPage({super.key});
@@ -47,7 +51,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       setState(() => _isLoading = true);
 
       final question = Question(
-        id: '', // Le serveur génère l'ID
+        id: '',
         enonce: _enonceController.text.trim(),
         choix: _choixControllers.map((c) => c.text.trim()).toList(),
         bonneReponse: _bonneReponse,
@@ -64,7 +68,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               backgroundColor: Colors.green,
             ),
           );
-          Navigator.pop(context, true); // true = succès
+          Navigator.pop(context, true);
         }
       } catch (e) {
         if (mounted) {
@@ -87,15 +91,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         title: const Text('Ajouter une question'),
         actions: [
           if (_isLoading)
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: LoadingIndicator(size: 20),
             )
           else
             IconButton(
@@ -107,30 +105,27 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppConstants.spacingM),
           children: [
-            // Énoncé
-            TextFormField(
+            CustomTextField(
               controller: _enonceController,
-              decoration: const InputDecoration(
-                labelText: 'Énoncé',
-                border: OutlineInputBorder(),
-              ),
+              label: 'Énoncé',
               maxLines: 3,
               validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
               enabled: !_isLoading,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingL),
             
-            // Choix
-            const Text('Choix de réponses:', 
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+            const Text(
+              'Choix de réponses',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: AppConstants.spacingM),
             
             ..._choixControllers.asMap().entries.map((entry) {
               int index = entry.key;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
                 child: Row(
                   children: [
                     Radio<int>(
@@ -139,12 +134,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                       onChanged: _isLoading ? null : (v) => setState(() => _bonneReponse = v!),
                     ),
                     Expanded(
-                      child: TextFormField(
+                      child: CustomTextField(
                         controller: entry.value,
-                        decoration: InputDecoration(
-                          labelText: 'Choix ${index + 1}',
-                          border: const OutlineInputBorder(),
-                        ),
+                        label: 'Choix ${index + 1}',
                         validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
                         enabled: !_isLoading,
                       ),
@@ -159,20 +151,18 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               );
             }).toList(),
             
-            ElevatedButton.icon(
+            CustomButton(
+              text: 'Ajouter un choix',
+              icon: Icons.add,
               onPressed: _isLoading ? null : _ajouterChoix,
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter un choix'),
+              variant: ButtonVariant.secondary,
+              fullWidth: true,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingL),
             
-            // Indice
-            TextFormField(
+            CustomTextField(
               controller: _indiceController,
-              decoration: const InputDecoration(
-                labelText: 'Indice',
-                border: OutlineInputBorder(),
-              ),
+              label: 'Indice',
               maxLines: 2,
               validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
               enabled: !_isLoading,

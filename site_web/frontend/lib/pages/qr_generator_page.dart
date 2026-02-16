@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 import '../services/pdf_qr_service.dart';
 import '../services/json_service.dart';
 import '../models/question.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/custom_card.dart';
+import '../widgets/loading_indicator.dart';
+import '../widgets/empty_state.dart';
+import '../theme/constants.dart';
+import '../theme/text_styles.dart';
+import '../theme/colors.dart';
 
 class QrGeneratorPage extends StatefulWidget {
   const QrGeneratorPage({Key? key}) : super(key: key);
@@ -32,153 +39,87 @@ class _QrGeneratorPageState extends State<QrGeneratorPage> {
       setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur chargement : $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Erreur : $e')),
         );
       }
     }
   }
 
   Future<void> _onGeneratePressed() async {
-    if (_questions.isEmpty) {
-      _showMessage('Aucune question disponible. Ajoutez des questions d\'abord.');
-      return;
-    }
-
+    if (_questions.isEmpty) return;
     try {
       await exportQrPdf(_questions);
-      _showMessage('PDF généré avec ${_questions.length} QR codes', isSuccess: true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('PDF généré avec ${_questions.length} QR codes')),
+      );
     } catch (e) {
-      _showMessage('Erreur génération PDF : $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur : $e')),
+      );
     }
-  }
-
-  void _showMessage(String message, {bool isSuccess = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isSuccess ? Colors.green : null,
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Génération des QR codes'),
-        centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadQuestions,
-          ),
-        ],
+        title: const Text('QR Codes'),
+        actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions)],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingIndicator()
           : Center(
               child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Card(
-                    elevation: 6,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Icon(
-                            Icons.qr_code_2,
-                            size: 72,
-                            color: Colors.blue,
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Génération de QR codes',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Générez un PDF avec tous les QR codes des questions existantes.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                          const SizedBox(height: 32),
-                          
-                          // Info questions
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.blue.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.blue.shade200),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '${_questions.length}',
-                                  style: TextStyle(
-                                    fontSize: 48,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.blue.shade700,
-                                  ),
-                                ),
-                                Text(
-                                  'question(s) disponible(s)',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.blue.shade700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          
-                          const SizedBox(height: 24),
-                          
-                          // Bouton générer
-                          ElevatedButton.icon(
-                            onPressed: _questions.isEmpty ? null : _onGeneratePressed,
-                            icon: const Icon(Icons.picture_as_pdf),
-                            label: Text(
-                              _questions.isEmpty 
-                                  ? 'Aucune question à générer'
-                                  : 'Générer PDF (${_questions.length} QR codes)',
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              textStyle: const TextStyle(fontSize: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                          
-                          if (_questions.isEmpty) ...[
-                            const SizedBox(height: 16),
-                            Text(
-                              'Allez dans "Questions" pour ajouter des questions',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Colors.grey.shade600,
-                                fontStyle: FontStyle.italic,
-                              ),
-                            ),
-                          ],
-                        ],
+                padding: const EdgeInsets.all(AppConstants.spacingL),
+                child: CustomCard(
+                  padding: const EdgeInsets.all(AppConstants.spacingXL),
+                  child: Column(
+                    children: [
+                      Icon(Icons.qr_code_2, size: 72, color: AppColors.highlight),
+                      const SizedBox(height: AppConstants.spacingL),
+                      Text('Génération PDF', style: AppTextStyles.h2),
+                      const SizedBox(height: AppConstants.spacingS),
+                      Text(
+                        'PDF avec tous les QR codes',
+                        style: AppTextStyles.bodySecondary,
+                        textAlign: TextAlign.center,
                       ),
-                    ),
+                      const SizedBox(height: AppConstants.spacingXL),
+                      Container(
+                        padding: const EdgeInsets.all(AppConstants.spacingL),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceVariant,
+                          borderRadius: BorderRadius.circular(AppConstants.radiusL),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '${_questions.length}',
+                              style: AppTextStyles.h1.copyWith(color: AppColors.highlight),
+                            ),
+                            Text('question(s)', style: AppTextStyles.bodySecondary),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppConstants.spacingL),
+                      CustomButton(
+                        text: _questions.isEmpty
+                            ? 'Aucune question'
+                            : 'Générer PDF (${_questions.length} QR)',
+                        icon: Icons.picture_as_pdf,
+                        onPressed: _questions.isEmpty ? null : _onGeneratePressed,
+                        fullWidth: true,
+                      ),
+                      if (_questions.isEmpty) ...[
+                        const SizedBox(height: AppConstants.spacingM),
+                        Text(
+                          'Ajoutez des questions d\'abord',
+                          style: AppTextStyles.small,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),

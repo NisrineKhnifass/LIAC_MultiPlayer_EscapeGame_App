@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/json_service.dart';
+import '../widgets/custom_card.dart';
+import '../widgets/loading_indicator.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/custom_button.dart';
+import '../theme/constants.dart';
+import '../theme/text_styles.dart';
+import '../theme/colors.dart';
 
 class QuestionsListPage extends StatefulWidget {
   const QuestionsListPage({super.key});
@@ -25,7 +32,6 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
       isLoading = true;
       errorMessage = null;
     });
-
     try {
       final loadedQuestions = await JsonService.getQuestions();
       setState(() {
@@ -44,8 +50,8 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmer la suppression'),
-        content: Text('Voulez-vous vraiment supprimer la question $id ?'),
+        title: const Text('Confirmer'),
+        content: Text('Supprimer $id ?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -53,7 +59,7 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
             child: const Text('Supprimer'),
           ),
         ],
@@ -64,24 +70,16 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
 
     try {
       await JsonService.deleteQuestion(id);
-      
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Question $id supprimée'),
-            backgroundColor: Colors.green,
-          ),
+          SnackBar(content: Text('$id supprimée')),
         );
       }
-      
       _loadQuestions();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Erreur: $e')),
         );
       }
     }
@@ -93,103 +91,66 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
       appBar: AppBar(
         title: Text('Questions (${questions.length})'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadQuestions,
-          ),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions),
         ],
       ),
       body: isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingIndicator()
           : errorMessage != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        size: 64,
-                        color: Colors.red.shade300,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        errorMessage!,
-                        style: const TextStyle(color: Colors.red),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _loadQuestions,
-                        child: const Text('Réessayer'),
-                      ),
-                    ],
+              ? EmptyState(
+                  icon: Icons.error_outline,
+                  title: 'Erreur',
+                  subtitle: errorMessage,
+                  action: CustomButton(
+                    text: 'Réessayer',
+                    onPressed: _loadQuestions,
                   ),
                 )
               : questions.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.inbox_outlined,
-                            size: 64,
-                            color: Colors.grey.shade400,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Aucune question',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Ajoutez des questions depuis la page "Questions"',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.grey.shade500,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
+                  ? EmptyState(
+                      icon: Icons.inbox_outlined,
+                      title: 'Aucune question',
+                      subtitle: 'Ajoutez des questions depuis "Questions"',
                     )
                   : ListView.builder(
                       itemCount: questions.length,
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppConstants.spacingM),
                       itemBuilder: (context, index) {
                         final q = questions[index];
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          child: ExpansionTile(
-                            title: Text('${q.id}: ${q.enonce}'),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
+                          child: CustomCard(
+                            child: ExpansionTile(
+                              title: Text('${q.id}: ${q.enonce}', style: AppTextStyles.h3),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.expand_more),
+                                  IconButton(
+                                    icon: Icon(Icons.delete, color: AppColors.error),
+                                    onPressed: () => _deleteQuestion(q.id),
+                                  ),
+                                ],
+                              ),
                               children: [
-                                const Icon(Icons.expand_more),
-                                IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red),
-                                  onPressed: () => _deleteQuestion(q.id),
+                                Padding(
+                                  padding: const EdgeInsets.all(AppConstants.spacingM),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Choix', style: AppTextStyles.label),
+                                      const SizedBox(height: AppConstants.spacingS),
+                                      ...q.choix.asMap().entries.map((e) => Text(
+                                            '${e.key + 1}. ${e.value}${e.key == q.bonneReponse ? " ✓" : ""}',
+                                            style: AppTextStyles.body,
+                                          )),
+                                      const SizedBox(height: AppConstants.spacingM),
+                                      Text('Indice: ${q.indice}', style: AppTextStyles.small),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Choix:', style: TextStyle(fontWeight: FontWeight.bold)),
-                                    ...q.choix.asMap().entries.map((e) => Text(
-                                      '${e.key + 1}. ${e.value} ${e.key == q.bonneReponse ? "✓" : ""}',
-                                    )),
-                                    const SizedBox(height: 8),
-                                    Text('Indice: ${q.indice}', style: const TextStyle(fontStyle: FontStyle.italic)),
-                                  ],
-                                ),
-                              ),
-                            ],
                           ),
                         );
                       },
