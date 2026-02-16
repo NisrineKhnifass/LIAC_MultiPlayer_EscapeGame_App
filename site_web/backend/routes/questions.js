@@ -3,69 +3,57 @@ const router = express.Router();
 const fs = require('fs').promises;
 const path = require('path');
 
-const DATA_FILE = path.join(__dirname, '../data/questions.json');
+const DATA_FILE = '/data/questions.json';
+const INIT_FILE = path.join(__dirname, '../data/questions.json');
 
-// Helper: Lire les questions
+// Copier données initiales si volume vide
+async function initData() {
+  try {
+    await fs.access(DATA_FILE);
+  } catch {
+    const data = await fs.readFile(INIT_FILE, 'utf8');
+    await fs.writeFile(DATA_FILE, data);
+  }
+}
+
 async function readQuestions() {
-  try {
-    const data = await fs.readFile(DATA_FILE, 'utf8');
-    return JSON.parse(data);
-  } catch (error) {
-    console.error('Erreur lecture:', error);
-    return [];
-  }
+  await initData();
+  const data = await fs.readFile(DATA_FILE, 'utf8');
+  return JSON.parse(data);
 }
 
-// Helper: Écrire les questions
 async function writeQuestions(questions) {
-  try {
-    await fs.writeFile(DATA_FILE, JSON.stringify(questions, null, 2), 'utf8');
-    return true;
-  } catch (error) {
-    console.error('Erreur écriture:', error);
-    return false;
-  }
+  await fs.writeFile(DATA_FILE, JSON.stringify(questions, null, 2), 'utf8');
 }
 
-// GET /questions - Récupérer toutes les questions
 router.get('/', async (req, res) => {
   try {
     const questions = await readQuestions();
     res.json(questions);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// GET /questions/:id - Récupérer une question par ID
 router.get('/:id', async (req, res) => {
   try {
     const questions = await readQuestions();
     const question = questions.find(q => q.id === req.params.id);
-    
-    if (!question) {
-      return res.status(404).json({ error: 'Question non trouvée' });
-    }
-    
+    if (!question) return res.status(404).json({ error: 'Not found' });
     res.json(question);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// POST /questions - Créer une nouvelle question
 router.post('/', async (req, res) => {
   try {
     const { question, choices, correctIndex, hint } = req.body;
-    
-    // Validation
-    if (!question || !choices || !Array.isArray(choices) || correctIndex === undefined) {
-      return res.status(400).json({ error: 'Données invalides' });
+    if (!question || !choices || correctIndex === undefined) {
+      return res.status(400).json({ error: 'Invalid data' });
     }
     
     const questions = await readQuestions();
-    
-    // Générer ID automatique
     const maxId = questions.reduce((max, q) => {
       const num = parseInt(q.id.replace('Q', ''));
       return num > max ? num : max;
@@ -80,70 +68,39 @@ router.post('/', async (req, res) => {
     };
     
     questions.push(newQuestion);
-    
-    const success = await writeQuestions(questions);
-    
-    if (success) {
-      res.status(201).json(newQuestion);
-    } else {
-      res.status(500).json({ error: 'Erreur sauvegarde' });
-    }
+    await writeQuestions(questions);
+    res.status(201).json(newQuestion);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// PUT /questions/:id - Modifier une question
 router.put('/:id', async (req, res) => {
   try {
     const { question, choices, correctIndex, hint } = req.body;
     const questions = await readQuestions();
     const index = questions.findIndex(q => q.id === req.params.id);
+    if (index === -1) return res.status(404).json({ error: 'Not found' });
     
-    if (index === -1) {
-      return res.status(404).json({ error: 'Question non trouvée' });
-    }
-    
-    questions[index] = {
-      id: req.params.id,
-      question,
-      choices,
-      correctIndex,
-      hint: hint || ''
-    };
-    
-    const success = await writeQuestions(questions);
-    
-    if (success) {
-      res.json(questions[index]);
-    } else {
-      res.status(500).json({ error: 'Erreur sauvegarde' });
-    }
+    questions[index] = { id: req.params.id, question, choices, correctIndex, hint: hint || '' };
+    await writeQuestions(questions);
+    res.json(questions[index]);
   } catch (error) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: error.message });
   }
 });
 
-// DELETE /questions/:id - Supprimer une question
 router.delete('/:id', async (req, res) => {
   try {
     const questions = await readQuestions();
     const index = questions.findIndex(q => q.id === req.params.id);
-    
-    if (index === -1) {
-      return res.status(404).json({ error: 'Question non trouvée' });
-    }
+    if (index === -1) return res.status(404).json({ error: 'Not found' });
     
     const deleted = questions.splice(index, 1)[0];
-    const success = await writeQuestions(questions);
-    
-    if (success) {
-      res.json({ message: 'Question supprimée', question: deleted });
-    } else {
-      res.status(500).json({ error: 'Erreur sauvegarde' });
-    }
+    await writeQuestions(questions);
+    res.json({ message: 'Deleted', question: deleted });
   } catch (error) {
-    res.status(500).json({ error: 'Erreur serveur' });
+    res.status(500).json({ error: error.message });
   }
 });
 
