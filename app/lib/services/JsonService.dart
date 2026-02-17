@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String url = 'https://liac-0.onrender.com/questions';
+  static const String url = 'https://backend-green-grass-3790.fly.dev/questions';
 
   static Future<List<Question>> getQuestions() async {
     //final response = await http.get(Uri.parse(url));

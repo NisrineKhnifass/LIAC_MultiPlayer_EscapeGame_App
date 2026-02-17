@@ -153,7 +153,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
             }
 
             final question = questions.firstWhere(
-              (q) => q.id.trim() == barcode.trim(),
+              (q) {
+                // Extrait "Q9" depuis "QUESTION:Q9"
+                final qrId = barcode.trim()
+                    .replaceAll('QUESTION:', '')
+                    .trim();
+                
+                return q.id.trim() == qrId;
+              },
             );
 
             Navigator.pushReplacement(

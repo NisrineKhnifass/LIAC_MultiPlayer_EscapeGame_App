@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String url = 'https://liac-0.onrender.com/questions';
+  static const String url = 'https://backend-green-grass-3790.fly.dev/questions';
 
   // Ajouter une question - adapté au format backend + Cloudinary
   static Future<void> saveQuestion(Question question) async {
