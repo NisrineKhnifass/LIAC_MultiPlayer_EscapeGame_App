@@ -3,8 +3,23 @@ build_web_site:
   stage: build
   script:
     - cd site_web/frontend
+    - flutter clean
     - flutter pub get
-    - flutter build web --release --base-href "/site_web/"
+    - echo "Branch name is:$CI_COMMIT_BRANCH"
+    - echo "Ref name is:$CI_COMMIT_REF_NAME"
+    - |
+      if [ "$CI_COMMIT_REF_NAME" = "deploy-mvp1" ]; then
+        export BASE_HREF="/mvp1/site_web/"
+      elif [ "$CI_COMMIT_REF_NAME" = "deploy-mvp2" ]; then
+        export BASE_HREF="/mvp2/site_web/"
+      else
+        export BASE_HREF="/site_web/"
+      fi
+    - echo "BASE_HREF is:$BASE_HREF"
+    - flutter build web --release --base-href "$BASE_HREF"
+    - sed -i "s|\$FLUTTER_BASE_HREF|$BASE_HREF|g" build/web/index.html
+    - echo "Vérification du base-href dans index.html:"
+    - grep 'base href' build/web/index.html
   artifacts:
     paths:
       - site_web/frontend/build/web

@@ -1,41 +1,5 @@
 [
   {
-    "id": "Q1",
-    "question": "Combien de joueurs y a-t-il dans une équipe de football sur le terrain ?",
-    "choices": [
-      "9",
-      "10",
-      "11",
-      "12"
-    ],
-    "correctIndex": 2,
-    "hint": "Indice : Un cheveu foncé a été retrouvé sur la zone du crime. Allez dans la zone cafétéria pour avoir le prochain indice."
-  },
-  {
-    "id": "Q2",
-    "question": "Quel pays a remporté la Coupe du Monde de football en 2018 ?",
-    "choices": [
-      "Brésil",
-      "France",
-      "Allemagne",
-      "Argentine"
-    ],
-    "correctIndex": 1,
-    "hint": "Indice : Le crime a eu lieu dans la salle 207. Allez dans la zone 206 pour avoir le prochain indice."
-  },
-  {
-    "id": "Q3",
-    "question": "Combien de points vaut un panier à 3 points au basketball ?",
-    "choices": [
-      "2 points",
-      "3 points",
-      "1 point",
-      "4 points"
-    ],
-    "correctIndex": 1,
-    "hint": "Indice : Le tueur ne porte pas de jeans aujourd’hui. Allez dans la zone 204 pour avoir le prochain indice."
-  },
-  {
     "id": "Q4",
     "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
     "choices": [
@@ -80,6 +44,45 @@
       "Basketball",
       "Handball"
     ],
-    "correctIndex": 0
+    "correctIndex": 0,
+    "hint": "Indice : Le tueur a laissé une empreinte de chaussure. Allez dans la zone 205 pour avoir le prochain indice."
+  },
+  {
+    "id": "Q8",
+    "question": "ddd",
+    "choices": [
+      "ddd",
+      "ddd",
+      "dd",
+      "ddd"
+    ],
+    "correctIndex": 0,
+    "hint": "ddd"
+  },
+  {
+    "id": "Q9",
+    "question": "Hamid",
+    "choices": [
+      "l",
+      "p",
+      "q",
+      "r"
+    ],
+    "correctIndex": 0,
+    "hint": "l"
+  },
+  {
+    "id": "Q10",
+    "typeQuestion": 1,
+    "question": null,
+    "enonceImageUrl": "https://res.cloudinary.com/dtgbpsuua/image/upload/v1771283503/liac_escape_game/IMG_1502_ymtsq8.jpg",
+    "choices": [
+      "asz",
+      "zaz"
+    ],
+    "correctIndex": 0,
+    "typeIndice": 0,
+    "hint": "sqsqs",
+    "indiceImageUrl": null
   }
 ]

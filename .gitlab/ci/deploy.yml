@@ -5,11 +5,46 @@ pages:
     - build_web_site
   script:
     - mkdir -p public
-    - cp -r app/build/web/* public/
-    - mkdir -p public/site_web
-    - cp -r site_web/frontend/build/web/* public/site_web/
+    
+    # Déployer selon la branche
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "deploy-mvp1" ]; then
+        mkdir -p public/mvp1
+        cp -r app/build/web/* public/mvp1/
+        mkdir -p public/mvp1/site_web
+        cp -r site_web/frontend/build/web/* public/mvp1/site_web/
+      elif [ "$CI_COMMIT_BRANCH" = "deploy-mvp2" ]; then
+        mkdir -p public/mvp2
+        cp -r app/build/web/* public/mvp2/
+        mkdir -p public/mvp2/site_web
+        cp -r site_web/frontend/build/web/* public/mvp2/site_web/
+      else
+        # Branche main ou autres : déployer à la racine
+        cp -r app/build/web/* public/
+        mkdir -p public/site_web
+        cp -r site_web/frontend/build/web/* public/site_web/
+      fi
+    
+    # Page d'accueil listant les MVPs (optionnel)
+    - |
+      echo '<!DOCTYPE html>
+      <html>
+      <head><title>Projet - MVPs</title></head>
+      <body>
+        <h1>Nos MVPs</h1>
+        <ul>
+          <li><a href="mvp1/">MVP1 - Application</a></li>
+          <li><a href="mvp1/site_web/">MVP1 - Site Web</a></li>
+          <li><a href="mvp2/">MVP2 - Application</a></li>
+          <li><a href="mvp2/site_web/">MVP2 - Site Web</a></li>
+        </ul>
+      </body>
+      </html>' > public/index.html
+      
   artifacts:
     paths:
       - public
-  only:
-    - main
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "deploy-mvp1"'
+    - if: '$CI_COMMIT_BRANCH == "deploy-mvp2"'
+    - if: '$CI_COMMIT_BRANCH == "main"'

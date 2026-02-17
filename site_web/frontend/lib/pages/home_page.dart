@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'qr_generator_page.dart';
 import 'questions_page.dart';
-import 'auth_page.dart';
+import '../theme/colors.dart';
+import '../theme/text_styles.dart';
+import '../theme/constants.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -11,99 +13,68 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Accueil'),
-        centerTitle: true,
       ),
-
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            const DrawerHeader(
+            DrawerHeader(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.blue, Colors.indigo],
+                  colors: [AppColors.primary, AppColors.highlight],
                 ),
               ),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: Text(
-                  'Configuration administrateur',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Icon(Icons.admin_panel_settings, color: Colors.white, size: 40),
+                  const SizedBox(height: AppConstants.spacingM),
+                  Text(
+                    'Administration',
+                    style: AppTextStyles.h2.copyWith(color: Colors.white),
                   ),
-                ),
+                ],
               ),
             ),
-
             ListTile(
-              leading: const Icon(Icons.home),
+              leading: Icon(Icons.home, color: AppColors.textSecondary),
               title: const Text('Accueil'),
               onTap: () => Navigator.pop(context),
             ),
-
             ListTile(
-              leading: const Icon(Icons.qr_code),
-              title: const Text('QR Codes'),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const QrGeneratorPage(),
-                  ),
-                );
-              },
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.question_answer),
+              leading: Icon(Icons.question_answer, color: AppColors.textSecondary),
               title: const Text('Questions'),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const QuestionsPage(),
-                  ),
-                );
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const QuestionsPage()));
               },
             ),
-
             ListTile(
-              leading: const Icon(Icons.lock),
-              title: const Text('Authentification'),
+              leading: Icon(Icons.qr_code, color: AppColors.textSecondary),
+              title: const Text('QR Codes'),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const AuthPage(),
-                  ),
-                );
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const QrGeneratorPage()));
               },
             ),
           ],
         ),
       ),
-
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppConstants.spacingXL),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.admin_panel_settings,
-                size: 56,
-                color: Colors.blue.shade700,
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Bienvenue sur le site de configuration administrateur',
+              Icon(Icons.dashboard_outlined, size: 80, color: AppColors.highlight),
+              const SizedBox(height: AppConstants.spacingL),
+              Text('Bienvenue', style: AppTextStyles.h1),
+              const SizedBox(height: AppConstants.spacingS),
+              Text(
+                'Gestion des questions et QR codes',
+                style: AppTextStyles.bodySecondary,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                ),
               ),
             ],
           ),

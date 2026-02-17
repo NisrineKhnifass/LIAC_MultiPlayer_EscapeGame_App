@@ -9,16 +9,16 @@ class Question {
   // Question
   final QuestionType typeQuestion;
   final String? enonceTexte;
-  final String? enonceImageUrl;  // ⬅️ NOUVEAU : URL Cloudinary
-  File? enonceImage;  // Gardé pour compatibilité locale
+  final String? enonceImageUrl; 
+  File? enonceImage; 
   final List<String> choix;
   final int bonneReponse;
   
   // Indice
   final IndiceType typeIndice;
   final String? indiceTexte;
-  final String? indiceImageUrl;  // ⬅️ NOUVEAU : URL Cloudinary
-  File? indiceImage;  // Gardé pour compatibilité locale
+  final String? indiceImageUrl;
+  File? indiceImage;
 
   Question({
     required this.id,
@@ -43,12 +43,12 @@ class Question {
       'id': id,
       'typeQuestion': typeQuestion.index,
       'enonceTexte': enonceTexte,
-      'enonceImageUrl': enonceImageUrl,  // ⬅️ URL au lieu de base64
+      'enonceImageUrl': enonceImageUrl,
       'choix': choix,
       'bonneReponse': bonneReponse,
       'typeIndice': typeIndice.index,
       'indiceTexte': indiceTexte,
-      'indiceImageUrl': indiceImageUrl,  // ⬅️ URL au lieu de base64
+      'indiceImageUrl': indiceImageUrl,
     };
   }
 
@@ -59,7 +59,7 @@ class Question {
           ? QuestionType.values[json['typeQuestion'] as int]
           : QuestionType.texte,
       enonceTexte: json['enonceTexte'] as String?,
-      enonceImageUrl: json['enonceImageUrl'] as String?,  // ⬅️ Lit l'URL
+      enonceImageUrl: json['enonceImageUrl'] as String?, 
       choix: List<String>.from(json['choix'] as List),
       bonneReponse: json['bonneReponse'] as int,
       typeIndice: json['typeIndice'] != null

@@ -9,15 +9,14 @@ class Question {
   // Question
   final QuestionType typeQuestion;
   final String? text;
-  final String? textImageUrl;  // ⬅️ UNIQUEMENT URL
-  
+  final String? textImageUrl; 
   final List<String> choices;
   final int correctIndex;
   
   // Indice
   final IndiceType typeIndice;
   final String? hint;
-  final String? hintImageUrl;  // ⬅️ UNIQUEMENT URL
+  final String? hintImageUrl;  
 
   Question({
     required this.id,

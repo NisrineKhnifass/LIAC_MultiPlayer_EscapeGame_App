@@ -6,12 +6,14 @@ import '../models/question.dart';
 import '../services/json_service.dart';
 import 'dart:typed_data';
 import 'package:cloudinary_public/cloudinary_public.dart';
+import '../widgets/custom_button.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/loading_indicator.dart';
+import '../theme/constants.dart';
 
 
 class AddQuestionPage extends StatefulWidget {
-  final List<Question> existingQuestions;
-  
-  const AddQuestionPage({super.key, this.existingQuestions = const []});
+  const AddQuestionPage({super.key});
 
   @override
   State<AddQuestionPage> createState() => _AddQuestionPageState();
@@ -31,40 +33,29 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   
   int _bonneReponse = 0;
   
-  // Support images
+  // Support images + Cloudinary
   QuestionType _typeQuestion = QuestionType.texte;
   IndiceType _typeIndice = IndiceType.texte;
   File? _enonceImage;
   File? _indiceImage;
-  Uint8List? _enonceImageBytes;  // ⬅️ AJOUTÉ : Pour preview local
-  Uint8List? _indiceImageBytes;  // ⬅️ AJOUTÉ : Pour preview local
+  Uint8List? _enonceImageBytes;
+  Uint8List? _indiceImageBytes;
   
   // URLs Cloudinary
   String? _enonceImageUrl;
   String? _indiceImageUrl;
   bool _uploadingEnonceImage = false;
   bool _uploadingIndiceImage = false;
+  bool _isLoading = false;  // ⬅️ De l'équipe
   
   final ImagePicker _picker = ImagePicker();
   
+  // Config Cloudinary
   final cloudinary = CloudinaryPublic(
     'dtgbpsuua', 
     'liac_unsigned',
     cache: false,
   );
-
-  String _generateId() {
-    if (widget.existingQuestions.isEmpty) return 'Q1';
-    
-    final ids = widget.existingQuestions
-        .map((q) => q.id)
-        .where((id) => id.startsWith('Q'))
-        .map((id) => int.tryParse(id.substring(1)) ?? 0)
-        .toList();
-    
-    final maxId = ids.isEmpty ? 0 : ids.reduce((a, b) => a > b ? a : b);
-    return 'Q${maxId + 1}';
-  }
 
   void _ajouterChoix() {
     setState(() {
@@ -116,13 +107,13 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
 
       setState(() {
         if (pourQuestion) {
-          _enonceImageBytes = bytes; // Pour preview local
-          _enonceImageUrl = imageUrl; // URL Cloudinary
+          _enonceImageBytes = bytes;
+          _enonceImageUrl = imageUrl;
           _uploadingEnonceImage = false;
           if (!kIsWeb) _enonceImage = File(image.path);
         } else {
-          _indiceImageBytes = bytes; // Pour preview local
-          _indiceImageUrl = imageUrl; // URL Cloudinary
+          _indiceImageBytes = bytes;
+          _indiceImageUrl = imageUrl;
           _uploadingIndiceImage = false;
           if (!kIsWeb) _indiceImage = File(image.path);
         }
@@ -199,6 +190,8 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         return;
       }
 
+      setState(() => _isLoading = true);  // ⬅️ De l'équipe
+
       final question = Question(
         id: '',
         typeQuestion: _typeQuestion,
@@ -220,9 +213,17 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       try {
         await JsonService.saveQuestion(question);
         if (!mounted) return;
-        Navigator.pop(context, question);
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Question sauvegardée avec succès'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context, true);  // ⬅️ Modifié selon l'équipe
       } catch (e) {
         if (!mounted) return;
+        setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Erreur : $e'),
@@ -254,16 +255,23 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       appBar: AppBar(
         title: const Text('Ajouter une question'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _sauvegarder,
-          ),
+          // ⬇️ Utilise LoadingIndicator de l'équipe
+          if (_isLoading || _uploadingEnonceImage || _uploadingIndiceImage)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: LoadingIndicator(size: 20),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.save),
+              onPressed: _sauvegarder,
+            ),
         ],
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppConstants.spacingM),  // ⬅️ Constantes de l'équipe
           children: [
             // Type question
             DropdownButtonFormField<QuestionType>(
@@ -279,27 +287,25 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               ],
               onChanged: (v) => setState(() => _typeQuestion = v!),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingL),
             
-            // Énoncé texte - ✅ CORRIGÉ
-            if (_typeQuestion != QuestionType.image)  // ⬅️ Affiche si PAS image seule
-              TextFormField(
+            // Énoncé texte - ⬇️ Utilise CustomTextField de l'équipe
+            if (_typeQuestion != QuestionType.image)
+              CustomTextField(
                 controller: _enonceController,
-                decoration: const InputDecoration(
-                  labelText: 'Énoncé',
-                  border: OutlineInputBorder(),
-                ),
+                label: 'Énoncé',
                 maxLines: 3,
                 validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+                enabled: !_isLoading && !_uploadingEnonceImage && !_uploadingIndiceImage,
               ),
             
             if (_typeQuestion != QuestionType.image)
-              const SizedBox(height: 16),
+              const SizedBox(height: AppConstants.spacingL),
             
             // Image énoncé
-            if (_typeQuestion != QuestionType.texte) ...[  // ⬅️ Affiche si PAS texte seul
+            if (_typeQuestion != QuestionType.texte) ...[
               ElevatedButton.icon(
-                onPressed: _uploadingEnonceImage ? null : () => _choisirImage(true),
+                onPressed: (_uploadingEnonceImage || _isLoading) ? null : () => _choisirImage(true),
                 icon: _uploadingEnonceImage 
                     ? const SizedBox(
                         width: 16, 
@@ -315,51 +321,55 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               ),
               const SizedBox(height: 8),
               _buildImagePreview(_enonceImageBytes, _enonceImage, 120),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppConstants.spacingL),
             ],
             
-            // Choix
-            const Text('Choix de réponses:', 
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
+            // Choix - ⬇️ Style de l'équipe
+            const Text(
+              'Choix de réponses',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: AppConstants.spacingM),
             
             ..._choixControllers.asMap().entries.map((entry) {
               int index = entry.key;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
                 child: Row(
                   children: [
                     Radio<int>(
                       value: index,
                       groupValue: _bonneReponse,
-                      onChanged: (v) => setState(() => _bonneReponse = v!),
+                      onChanged: _isLoading ? null : (v) => setState(() => _bonneReponse = v!),
                     ),
                     Expanded(
-                      child: TextFormField(
+                      // ⬇️ CustomTextField de l'équipe
+                      child: CustomTextField(
                         controller: entry.value,
-                        decoration: InputDecoration(
-                          labelText: 'Choix ${index + 1}',
-                          border: const OutlineInputBorder(),
-                        ),
+                        label: 'Choix ${index + 1}',
                         validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+                        enabled: !_isLoading,
                       ),
                     ),
                     if (_choixControllers.length > 2)
                       IconButton(
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => _supprimerChoix(index),
+                        onPressed: _isLoading ? null : () => _supprimerChoix(index),
                       ),
                   ],
                 ),
               );
             }).toList(),
             
-            ElevatedButton.icon(
-              onPressed: _ajouterChoix,
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter un choix'),
+            // ⬇️ CustomButton de l'équipe
+            CustomButton(
+              text: 'Ajouter un choix',
+              icon: Icons.add,
+              onPressed: _isLoading ? null : _ajouterChoix,
+              variant: ButtonVariant.secondary,
+              fullWidth: true,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingL),
             
             // Type indice
             DropdownButtonFormField<IndiceType>(
@@ -375,27 +385,25 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
               ],
               onChanged: (v) => setState(() => _typeIndice = v!),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppConstants.spacingL),
             
-            // Indice texte
+            // Indice texte - ⬇️ CustomTextField de l'équipe
             if (_typeIndice != IndiceType.image)
-              TextFormField(
+              CustomTextField(
                 controller: _indiceController,
-                decoration: const InputDecoration(
-                  labelText: 'Indice',
-                  border: OutlineInputBorder(),
-                ),
+                label: 'Indice',
                 maxLines: 2,
                 validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
+                enabled: !_isLoading,
               ),
             
             if (_typeIndice != IndiceType.image)
-              const SizedBox(height: 16),
+              const SizedBox(height: AppConstants.spacingL),
             
             // Image indice
             if (_typeIndice != IndiceType.texte) ...[
               ElevatedButton.icon(
-                onPressed: _uploadingIndiceImage ? null : () => _choisirImage(false),
+                onPressed: (_uploadingIndiceImage || _isLoading) ? null : () => _choisirImage(false),
                 icon: _uploadingIndiceImage 
                     ? const SizedBox(
                         width: 16, 
