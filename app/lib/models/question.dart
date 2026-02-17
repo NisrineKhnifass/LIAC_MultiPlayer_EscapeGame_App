@@ -1,44 +1,80 @@
+import 'dart:io';
+
+enum QuestionType { texte, image, texteEtImage }
+enum IndiceType { texte, image, texteEtImage }
+
 class Question {
   final String id;
-  final String text;
+  
+  // Question
+  final QuestionType typeQuestion;
+  final String? text;
+  final String? textImageUrl; 
   final List<String> choices;
   final int correctIndex;
-  final String hint;
+  
+  // Indice
+  final IndiceType typeIndice;
+  final String? hint;
+  final String? hintImageUrl;  
 
   Question({
     required this.id,
-    required this.text,
+    this.typeQuestion = QuestionType.texte,
+    this.text,
+    this.textImageUrl,
     required this.choices,
     required this.correctIndex,
-    required this.hint,
+    this.typeIndice = IndiceType.texte,
+    this.hint,
+    this.hintImageUrl,
   });
 
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: json['id'] ?? '',
-      text: json['question'] ?? json['enonce'] ?? '', // supporte les deux formats
+      typeQuestion: json['typeQuestion'] != null 
+          ? QuestionType.values[json['typeQuestion'] as int]
+          : QuestionType.texte,
+      text: json['question'] ?? json['enonce'] ?? json['text'] ?? json['enonceTexte'],
+      textImageUrl: json['enonceImageUrl'] ?? json['questionImageUrl'] ?? json['textImageUrl'],
       choices: List<String>.from(json['choices'] ?? json['choix'] ?? []),
       correctIndex: json['correctIndex'] ?? json['bonneReponse'] ?? 0,
-      hint: json['hint'] ?? json['indice'] ?? '',
+      typeIndice: json['typeIndice'] != null
+          ? IndiceType.values[json['typeIndice'] as int]
+          : IndiceType.texte,
+      hint: json['hint'] ?? json['indice'] ?? json['indiceTexte'],
+      hintImageUrl: json['indiceImageUrl'] ?? json['hintImageUrl'],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
+      'typeQuestion': typeQuestion.index,
       'question': text,
+      'enonceImageUrl': textImageUrl,
       'choices': choices,
       'correctIndex': correctIndex,
+      'typeIndice': typeIndice.index,
       'hint': hint,
+      'indiceImageUrl': hintImageUrl,
     };
   }
 
   Map<String, dynamic> toJsonWithoutId() {
     return {
+      'typeQuestion': typeQuestion.index,
       'question': text,
+      'enonceImageUrl': textImageUrl,
       'choices': choices,
       'correctIndex': correctIndex,
+      'typeIndice': typeIndice.index,
       'hint': hint,
+      'indiceImageUrl': hintImageUrl,
     };
   }
+
+  bool get hasTextImage => textImageUrl != null;
+  bool get hasHintImage => hintImageUrl != null;
 }

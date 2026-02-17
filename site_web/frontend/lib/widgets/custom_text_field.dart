@@ -11,6 +11,7 @@ class CustomTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final String? Function(String?)? validator;
   final bool enabled;
+  final bool obscureText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
 
@@ -22,6 +23,7 @@ class CustomTextField extends StatelessWidget {
     this.maxLines = 1,
     this.keyboardType,
     this.validator,
+    this.obscureText = false,
     this.enabled = true,
     this.prefixIcon,
     this.suffixIcon,
@@ -39,6 +41,7 @@ class CustomTextField extends StatelessWidget {
         TextFormField(
           controller: controller,
           maxLines: maxLines,
+          obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,
           enabled: enabled,

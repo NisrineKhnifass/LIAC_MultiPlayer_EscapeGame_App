@@ -115,10 +115,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-
-
-
-
 // ----------- QrScanScreen -----------
 
 class QrScanScreen extends StatefulWidget {
@@ -137,53 +133,58 @@ class _QrScanScreenState extends State<QrScanScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text("Scanner le QR Code")),
       body: MobileScanner(
-      onDetect: (capture) async {
-        if (scanned) return;
+        onDetect: (capture) async {
+          if (scanned) return;
 
-        if (capture.barcodes.isEmpty) return;
+          if (capture.barcodes.isEmpty) return;
 
-        final barcode = capture.barcodes.first.displayValue;
-        if (barcode == null || barcode.isEmpty) return;
+          final barcode = capture.barcodes.first.displayValue;
+          if (barcode == null || barcode.isEmpty) return;
 
-        setState(() => scanned = true);
+          setState(() => scanned = true);
 
-        print("QR SCANNÉ = $barcode");
+          print("QR SCANNÉ = $barcode");
 
-        try {
-          final questions = await JsonService.getQuestions();
+          try {
+            final questions = await JsonService.getQuestions();
 
-          for (var q in questions) {
-            print("QUESTION SERVEUR = ${q.id}");
-          }
+            for (var q in questions) {
+              print("QUESTION SERVEUR = ${q.id}");
+            }
 
-          final question = questions.firstWhere(
-            (q) => q.id.trim() == barcode.trim(),
-          );
+            final question = questions.firstWhere(
+              (q) {
+                // Extrait "Q9" depuis "QUESTION:Q9"
+                final qrId = barcode.trim()
+                    .replaceAll('QUESTION:', '')
+                    .trim();
+                
+                return q.id.trim() == qrId;
+              },
+            );
 
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => QuestionScreen(
-                question: question,
-                allQuestions: questions,
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => QuestionScreen(
+                  question: question,
+                  allQuestions: questions,
+                ),
               ),
-            ),
-          );
-        } catch (e) {
-          print("ERREUR SCAN = $e");
+            );
+          } catch (e) {
+            print("ERREUR SCAN = $e");
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('QR Code non reconnu'),
-              backgroundColor: Colors.red,
-            ),
-          );
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('QR Code non reconnu'),
+                backgroundColor: Colors.red,
+              ),
+            );
 
-          setState(() => scanned = false);
-        }
-      },
-
-
+            setState(() => scanned = false);
+          }
+        },
       ),
     );
   }
@@ -275,9 +276,61 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.blue),
                     ),
-                    child: Text(
-                      widget.question.hint,
-                      style: const TextStyle(fontSize: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Texte de l'indice
+                        if (widget.question.typeIndice != IndiceType.image && 
+                            widget.question.hint != null)
+                          Text(
+                            widget.question.hint!,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        
+                        // ⬇️ MODIFIÉ : Image de l'indice depuis URL Cloudinary
+                        if (widget.question.typeIndice != IndiceType.texte) ...[
+                          if (widget.question.typeIndice == IndiceType.texteEtImage)
+                            const SizedBox(height: 12),
+                          if (widget.question.hintImageUrl != null)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                widget.question.hintImageUrl!,
+                                height: 150,
+                                fit: BoxFit.cover,
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Container(
+                                    height: 150,
+                                    child: Center(child: CircularProgressIndicator()),
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    height: 150,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.error, color: Colors.red),
+                                        SizedBox(height: 4),
+                                        Text('Erreur de chargement',
+                                          style: TextStyle(color: Colors.red, fontSize: 12)),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            )
+                          else
+                            Container(
+                              height: 150,
+                              child: Center(
+                                child: Text('Image non disponible',
+                                  style: TextStyle(color: Colors.grey)),
+                              ),
+                            ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
@@ -302,6 +355,107 @@ class _QuestionScreenState extends State<QuestionScreen> {
         ],
       ),
     );
+  }
+
+  // ⬇️ MODIFIÉ : Affichage question depuis URL Cloudinary uniquement
+  Widget _buildQuestionContent() {
+    switch (widget.question.typeQuestion) {
+      case QuestionType.texte:
+        return Text(
+          widget.question.text ?? '',
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        );
+      
+      case QuestionType.image:
+        if (widget.question.textImageUrl != null) {
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(
+              widget.question.textImageUrl!,
+              height: 200,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  height: 200,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  height: 200,
+                  color: Colors.grey[200],
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error, color: Colors.red, size: 48),
+                      SizedBox(height: 8),
+                      Text('Erreur de chargement',
+                        style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                );
+              },
+            ),
+          );
+        }
+        return const Text('Image non disponible');
+      
+      case QuestionType.texteEtImage:
+        return Column(
+          children: [
+            if (widget.question.text != null)
+              Text(
+                widget.question.text!,
+                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+            const SizedBox(height: 16),
+            if (widget.question.textImageUrl != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.network(
+                  widget.question.textImageUrl!,
+                  height: 200,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Container(
+                      height: 200,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 200,
+                      color: Colors.grey[200],
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.error, color: Colors.red),
+                            SizedBox(height: 4),
+                            Text('Erreur de chargement'),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              )
+            else
+              Container(
+                height: 200,
+                color: Colors.grey[200],
+                child: Center(
+                  child: Text('Image non disponible',
+                    style: TextStyle(color: Colors.grey)),
+                ),
+              ),
+          ],
+        );
+    }
   }
 
   @override
@@ -330,11 +484,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  widget.question.text,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
-                ),
+                child: _buildQuestionContent(),
               ),
             ),
             const SizedBox(height: 30),

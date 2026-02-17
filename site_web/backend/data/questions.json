@@ -70,5 +70,19 @@
     ],
     "correctIndex": 0,
     "hint": "l"
+  },
+  {
+    "id": "Q10",
+    "typeQuestion": 1,
+    "question": null,
+    "enonceImageUrl": "https://res.cloudinary.com/dtgbpsuua/image/upload/v1771283503/liac_escape_game/IMG_1502_ymtsq8.jpg",
+    "choices": [
+      "asz",
+      "zaz"
+    ],
+    "correctIndex": 0,
+    "typeIndice": 0,
+    "hint": "sqsqs",
+    "indiceImageUrl": null
   }
 ]

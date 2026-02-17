@@ -97,6 +97,7 @@ class _AuthPageState extends State<AuthPage> {
                 CustomTextField(
                   controller: _passwordController,
                   label: 'Mot de passe',
+                  obscureText: true,
                   enabled: !_isLoading,
                   prefixIcon: const Icon(Icons.lock),
                 ),

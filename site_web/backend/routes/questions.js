@@ -3,27 +3,25 @@ const router = express.Router();
 const fs = require('fs').promises;
 const path = require('path');
 
-const DATA_FILE = '/data/questions.json';
-const INIT_FILE = path.join(__dirname, '../data/questions.json');
-
-// Copier données initiales si volume vide
-async function initData() {
-  try {
-    await fs.access(DATA_FILE);
-  } catch {
-    const data = await fs.readFile(INIT_FILE, 'utf8');
-    await fs.writeFile(DATA_FILE, data);
-  }
-}
+// ⬇️ Chemin relatif au projet (pour développement local)
+const DATA_FILE = path.join(__dirname, '../data/questions.json');
 
 async function readQuestions() {
-  await initData();
-  const data = await fs.readFile(DATA_FILE, 'utf8');
-  return JSON.parse(data);
+  try {
+    const data = await fs.readFile(DATA_FILE, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.log('⚠️ Fichier questions.json non trouvé, création...');
+    // Créer le fichier avec un tableau vide
+    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+    await fs.writeFile(DATA_FILE, '[]', 'utf8');
+    return [];
+  }
 }
 
 async function writeQuestions(questions) {
   await fs.writeFile(DATA_FILE, JSON.stringify(questions, null, 2), 'utf8');
+  console.log('✅ Questions sauvegardées dans:', DATA_FILE);
 }
 
 router.get('/', async (req, res) => {
@@ -48,9 +46,23 @@ router.get('/:id', async (req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { question, choices, correctIndex, hint } = req.body;
-    if (!question || !choices || correctIndex === undefined) {
-      return res.status(400).json({ error: 'Invalid data' });
+    const { 
+      typeQuestion,
+      question,
+      enonceImageUrl,
+      choices, 
+      correctIndex, 
+      typeIndice,
+      hint,
+      indiceImageUrl
+    } = req.body;
+    
+    console.log('📥 Requête POST reçue:', req.body);
+    
+    // Validation basique
+    if (!choices || correctIndex === undefined) {
+      console.log('❌ Validation échouée');
+      return res.status(400).json({ error: 'Invalid data: choices and correctIndex required' });
     }
     
     const questions = await readQuestions();
@@ -61,28 +73,56 @@ router.post('/', async (req, res) => {
     
     const newQuestion = {
       id: `Q${maxId + 1}`,
-      question,
+      typeQuestion: typeQuestion !== undefined ? typeQuestion : 0,
+      question: question || null,
+      enonceImageUrl: enonceImageUrl || null,
       choices,
       correctIndex,
-      hint: hint || ''
+      typeIndice: typeIndice !== undefined ? typeIndice : 0,
+      hint: hint || null,
+      indiceImageUrl: indiceImageUrl || null
     };
+    
+    console.log('✅ Nouvelle question:', newQuestion.id);
     
     questions.push(newQuestion);
     await writeQuestions(questions);
     res.status(201).json(newQuestion);
   } catch (error) {
+    console.error('❌ Erreur POST:', error);
     res.status(500).json({ error: error.message });
   }
 });
 
 router.put('/:id', async (req, res) => {
   try {
-    const { question, choices, correctIndex, hint } = req.body;
+    const { 
+      typeQuestion,
+      question, 
+      enonceImageUrl,
+      choices, 
+      correctIndex, 
+      typeIndice,
+      hint,
+      indiceImageUrl
+    } = req.body;
+    
     const questions = await readQuestions();
     const index = questions.findIndex(q => q.id === req.params.id);
     if (index === -1) return res.status(404).json({ error: 'Not found' });
     
-    questions[index] = { id: req.params.id, question, choices, correctIndex, hint: hint || '' };
+    questions[index] = { 
+      id: req.params.id, 
+      typeQuestion: typeQuestion !== undefined ? typeQuestion : 0,
+      question: question || null,
+      enonceImageUrl: enonceImageUrl || null,
+      choices, 
+      correctIndex, 
+      typeIndice: typeIndice !== undefined ? typeIndice : 0,
+      hint: hint || null,
+      indiceImageUrl: indiceImageUrl || null
+    };
+    
     await writeQuestions(questions);
     res.json(questions[index]);
   } catch (error) {

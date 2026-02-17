@@ -13,8 +13,9 @@ dependencies:
   printing: ^5.13.4
   universal_html: ^2.0.10
   http: ^1.2.0
+  image_picker: ^1.0.7
+  cloudinary_public: ^0.21.0
   crypto: ^3.0.3
-
 
 
 dev_dependencies:
