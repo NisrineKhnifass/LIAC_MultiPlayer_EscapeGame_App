@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'models/question.dart';
 import 'services/JsonService.dart';
 import 'pages/splash_screen.dart';
+import 'pages/teams_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -357,7 +358,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
-  // ⬇️ MODIFIÉ : Affichage question depuis URL Cloudinary uniquement
   Widget _buildQuestionContent() {
     switch (widget.question.typeQuestion) {
       case QuestionType.texte:
