@@ -1,3 +1,4 @@
+import 'package:escape_game_qr/pages/teams_page.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../main.dart';
@@ -38,7 +39,7 @@ class _SplashScreenState extends State<SplashScreen> {
             _controller.value.position >= _controller.value.duration) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            MaterialPageRoute(builder: (_) => const TeamsPage()),
           );
         }
       });
