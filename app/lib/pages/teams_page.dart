@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import '../main.dart';
 
 
@@ -17,6 +19,9 @@ class _TeamsPageState extends State<TeamsPage> {
   bool _isJoiningTeam = false;
   String? _createdPin;
   String? _teamName;
+
+  // URL du backend
+  static const String backendUrl = 'https://backend-green-grass-3790.fly.dev/teams';
 
   // Affiche le dialog pour demander le nom d'équipe
   void _showCreateTeamDialog() {
@@ -65,6 +70,36 @@ class _TeamsPageState extends State<TeamsPage> {
     );
   }
 
+  // Génère un PIN aléatoire et vérifie qu'il n'existe pas
+  Future<String> _generateUniquePIN() async {
+    int maxAttempts = 10;
+    
+    for (int i = 0; i < maxAttempts; i++) {
+      // Génère un PIN
+      final random = DateTime.now().millisecondsSinceEpoch % 10000;
+      final pin = random.toString().padLeft(4, '0');
+      
+      // Vérifie s'il existe déjà
+      try {
+        final response = await http.get(Uri.parse('$backendUrl/$pin'));
+        if (response.statusCode == 404) {
+          // PIN libre !
+          return pin;
+        }
+        // PIN existe déjà, on réessaie
+        await Future.delayed(const Duration(milliseconds: 10));
+      } catch (e) {
+        print('Erreur vérification PIN: $e');
+        // En cas d'erreur réseau, on renvoie le PIN quand même
+        return pin;
+      }
+    }
+    
+    // Après 10 tentatives, on renvoie quand même un PIN
+    final fallback = DateTime.now().millisecondsSinceEpoch % 10000;
+    return fallback.toString().padLeft(4, '0');
+  }
+
   // Crée l'équipe après avoir saisi le nom
   void _confirmCreateTeam() async {
     final name = _teamNameController.text.trim();
@@ -84,24 +119,52 @@ class _TeamsPageState extends State<TeamsPage> {
 
     setState(() => _isCreatingTeam = true);
 
-    // Simule un délai réseau
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      // Génère un PIN unique
+      final pin = await _generateUniquePIN();
+      
+      // Appel au backend pour créer l'équipe
+      final response = await http.post(
+        Uri.parse(backendUrl),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'teamPin': pin,
+          'teamName': name,
+        }),
+      );
 
-    // Génère un PIN aléatoire de 4 chiffres
-    final random = DateTime.now().millisecondsSinceEpoch % 10000;
-    final pin = random.toString().padLeft(4, '0');
-
-    setState(() {
-      _isCreatingTeam = false;
-      _createdPin = pin;
-      _teamName = name;
-    });
-
-    _teamNameController.clear();
-    print('✅ Équipe "$name" créée avec PIN: $pin');
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        // Succès !
+        setState(() {
+          _isCreatingTeam = false;
+          _createdPin = pin;
+          _teamName = name;
+        });
+        
+        _teamNameController.clear();
+        print('✅ Équipe "$name" créée avec PIN: $pin');
+        
+      } else if (response.statusCode == 409) {
+        // Collision de PIN (très rare)
+        setState(() => _isCreatingTeam = false);
+        _showError('Erreur: PIN déjà utilisé. Réessayez.');
+        print('⚠️ Collision de PIN: $pin');
+        
+      } else {
+        // Autre erreur
+        setState(() => _isCreatingTeam = false);
+        _showError('Erreur de création: ${response.body}');
+        print('❌ Erreur backend: ${response.statusCode} - ${response.body}');
+      }
+      
+    } catch (e) {
+      setState(() => _isCreatingTeam = false);
+      _showError('Erreur réseau: Impossible de contacter le serveur');
+      print('❌ Erreur création équipe: $e');
+    }
   }
 
-  // Simule la vérification du PIN (sans backend pour le moment)
+  // Vérifie le PIN et rejoint l'équipe
   void _joinTeam() async {
     final pin = _pinController.text.trim();
 
@@ -111,25 +174,59 @@ class _TeamsPageState extends State<TeamsPage> {
     }
 
     setState(() => _isJoiningTeam = true);
-    await Future.delayed(const Duration(milliseconds: 500));
 
-    // TODO: Vérifier avec le backend si le PIN existe
-    // TODO: Récupérer le nom de l'équipe depuis le backend
-    setState(() => _isJoiningTeam = false);
+    try {
+      // Vérifie si le PIN existe
+      final checkResponse = await http.get(Uri.parse('$backendUrl/$pin'));
 
-    print('✅ Équipe rejointe: $pin');
-    
-    // Navigation vers HomeScreen avec le PIN
-    // (Le nom sera récupéré du backend)
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const HomeScreen(
-          //teamPin: pin,
-          //teamName: '...', // Sera récupéré du backend
+      if (checkResponse.statusCode == 404) {
+        // PIN n'existe pas
+        setState(() => _isJoiningTeam = false);
+        _showError('Code invalide: Équipe introuvable');
+        print('❌ PIN inexistant: $pin');
+        return;
+      }
+
+      if (checkResponse.statusCode != 200) {
+        // Erreur serveur
+        setState(() => _isJoiningTeam = false);
+        _showError('Erreur serveur');
+        print('❌ Erreur backend: ${checkResponse.statusCode}');
+        return;
+      }
+
+      // Récupère les infos de l'équipe
+      final teamData = jsonDecode(checkResponse.body);
+      final teamName = teamData['teamName'] ?? 'Équipe $pin';
+
+      // Incrémente le nombre de membres
+      await http.patch(Uri.parse('$backendUrl/$pin/join'));
+
+      setState(() => _isJoiningTeam = false);
+
+      print('✅ Équipe rejointe: $teamName (PIN: $pin)');
+      _showSuccess('Équipe "$teamName" rejointe !');
+
+      // Attend un peu pour voir le message de succès
+      await Future.delayed(const Duration(seconds: 1));
+      
+      // Navigation vers HomeScreen avec les infos
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const HomeScreen(
+            // teamPin: pin,
+            // teamName: teamName,
+          ),
         ),
-      ),
-    );
+      );
+      
+    } catch (e) {
+      setState(() => _isJoiningTeam = false);
+      _showError('Erreur réseau: Impossible de contacter le serveur');
+      print('❌ Erreur rejoindre équipe: $e');
+    }
   }
 
   void _showError(String message) {
@@ -137,6 +234,7 @@ class _TeamsPageState extends State<TeamsPage> {
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
       ),
     );
   }
@@ -146,6 +244,7 @@ class _TeamsPageState extends State<TeamsPage> {
       SnackBar(
         content: Text(message),
         backgroundColor: Colors.green,
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -355,7 +454,7 @@ class _TeamsPageState extends State<TeamsPage> {
         ),
         const SizedBox(height: 16),
 
-        // ⬇️ NOUVEAU : Affiche le nom de l'équipe
+        // Affiche le nom de l'équipe
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
