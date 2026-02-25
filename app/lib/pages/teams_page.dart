@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
+import '../services/game_timer_service.dart';
 
 class TeamsPage extends StatefulWidget {
   const TeamsPage({super.key});
@@ -203,6 +204,8 @@ class _TeamsPageState extends State<TeamsPage> {
   }
 
   void _startGame() {
+    GameTimerService().reset();
+    GameTimerService().start();
     debugPrint('Démarrage: $_teamName (PIN: $_createdPin)');
     Navigator.pushReplacement(
       context,

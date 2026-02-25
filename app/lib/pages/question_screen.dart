@@ -3,6 +3,10 @@ import '../models/question.dart';
 import '../theme/app_theme.dart';
 import 'qr_scan_screen.dart';
 
+// ✅ AJOUTS (timer)
+import '../services/game_timer_service.dart';
+import '../widgets/timer_overlay.dart';
+
 class QuestionScreen extends StatefulWidget {
   final Question question;
   final List<Question> allQuestions;
@@ -30,12 +34,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
     });
 
     if (!isCorrect) {
+      // ✅ AJOUT: pénalité +30s
+      GameTimerService().addPenalty(30);
+
       showDialog(
         context: context,
         builder: (_) => Dialog(
           backgroundColor: Theme.of(context).colorScheme.surface,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -68,8 +74,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.success.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border:
-                        Border.all(color: AppColors.success.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.success.withOpacity(0.3)),
                   ),
                   child: Text(
                     widget.question.choices[widget.question.correctIndex],
@@ -103,16 +108,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   void _showHintAndContinue() {
-    final isLastQuestion =
-        widget.question.id == widget.allQuestions.last.id;
+    final isLastQuestion = widget.question.id == widget.allQuestions.last.id;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -158,8 +161,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.primary.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                        color: AppColors.primary.withOpacity(0.25)),
+                    border: Border.all(color: AppColors.primary.withOpacity(0.25)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,8 +173,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       if (widget.question.typeIndice != IndiceType.texte) ...[
-                        if (widget.question.typeIndice ==
-                            IndiceType.texteEtImage)
+                        if (widget.question.typeIndice == IndiceType.texteEtImage)
                           const SizedBox(height: 12),
                         if (widget.question.hintImageUrl != null)
                           ClipRRect(
@@ -181,8 +182,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                               widget.question.hintImageUrl!,
                               height: 150,
                               fit: BoxFit.cover,
-                              loadingBuilder:
-                                  (context, child, loadingProgress) {
+                              loadingBuilder: (context, child, loadingProgress) {
                                 if (loadingProgress == null) return child;
                                 return SizedBox(
                                   height: 150,
@@ -197,16 +197,17 @@ class _QuestionScreenState extends State<QuestionScreen> {
                                   height: 150,
                                   child: Center(
                                     child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
+                                      mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.error,
-                                            color: AppColors.error),
+                                        Icon(Icons.error, color: AppColors.error),
                                         const SizedBox(height: 4),
-                                        Text('Erreur de chargement',
-                                            style: TextStyle(
-                                                color: AppColors.error,
-                                                fontSize: 12)),
+                                        Text(
+                                          'Erreur de chargement',
+                                          style: TextStyle(
+                                            color: AppColors.error,
+                                            fontSize: 12,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -217,9 +218,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         else
                           const SizedBox(
                             height: 150,
-                            child: Center(
-                              child: Text('Image non disponible'),
-                            ),
+                            child: Center(child: Text('Image non disponible')),
                           ),
                       ],
                     ],
@@ -234,8 +233,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   onPressed: () {
                     Navigator.of(context).pop();
                     if (isLastQuestion) {
-                      Navigator.of(context)
-                          .popUntil((route) => route.isFirst);
+                      Navigator.of(context).popUntil((route) => route.isFirst);
                     } else {
                       Navigator.pushReplacement(
                         context,
@@ -286,8 +284,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
               children: [
                 Icon(Icons.broken_image, color: AppColors.error, size: 40),
                 const SizedBox(height: 8),
-                Text('Erreur de chargement',
-                    style: TextStyle(color: AppColors.error, fontSize: 13)),
+                Text(
+                  'Erreur de chargement',
+                  style: TextStyle(color: AppColors.error, fontSize: 13),
+                ),
               ],
             ),
           );
@@ -363,151 +363,146 @@ class _QuestionScreenState extends State<QuestionScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                    QrScanScreen(questions: widget.allQuestions),
+                builder: (_) => QrScanScreen(questions: widget.allQuestions),
               ),
             );
           },
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Card question
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.darkBorder
-                      : AppColors.lightBorder,
-                ),
-              ),
-              child: _buildQuestionContent(),
-            ),
 
-            const SizedBox(height: 24),
-
-            // Choix
-            Expanded(
-              child: ListView.separated(
-                itemCount: widget.question.choices.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final isSelected = selectedIndex == index;
-                  final isValidatedCorrect =
-                      validated && isSelected && isCorrect;
-                  final isValidatedWrong =
-                      validated && isSelected && !isCorrect;
-
-                  Color borderColor;
-                  Color bgColor;
-
-                  if (isValidatedCorrect) {
-                    borderColor = AppColors.success;
-                    bgColor = AppColors.success.withOpacity(0.08);
-                  } else if (isValidatedWrong) {
-                    borderColor = AppColors.error;
-                    bgColor = AppColors.error.withOpacity(0.08);
-                  } else if (isSelected) {
-                    borderColor = AppColors.primary;
-                    bgColor = AppColors.primary.withOpacity(0.06);
-                  } else {
-                    borderColor =
-                        isDark ? AppColors.darkBorder : AppColors.lightBorder;
-                    bgColor = Theme.of(context).colorScheme.surface;
-                  }
-
-                  return GestureDetector(
-                    onTap: validated
-                        ? null
-                        : () => setState(() => selectedIndex = index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: bgColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: borderColor, width: 1.5),
-                      ),
-                      child: Row(
-                        children: [
-                          // Indicateur sélection
-                          AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            width: 20,
-                            height: 20,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: isSelected
-                                  ? (isValidatedCorrect
-                                      ? AppColors.success
-                                      : isValidatedWrong
-                                          ? AppColors.error
-                                          : AppColors.primary)
-                                  : Colors.transparent,
-                              border: Border.all(
-                                color: isSelected
-                                    ? Colors.transparent
-                                    : borderColor,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: isSelected
-                                ? const Icon(Icons.check,
-                                    size: 12, color: Colors.white)
-                                : null,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              widget.question.choices[index],
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: isSelected
-                                    ? FontWeight.w700
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+      // ✅ MODIF: Stack + TimerOverlay, le reste inchangé
+      body: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Card question
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
                     ),
-                  );
-                },
-              ),
+                  ),
+                  child: _buildQuestionContent(),
+                ),
+
+                const SizedBox(height: 24),
+
+                // Choix
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: widget.question.choices.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final isSelected = selectedIndex == index;
+                      final isValidatedCorrect = validated && isSelected && isCorrect;
+                      final isValidatedWrong = validated && isSelected && !isCorrect;
+
+                      Color borderColor;
+                      Color bgColor;
+
+                      if (isValidatedCorrect) {
+                        borderColor = AppColors.success;
+                        bgColor = AppColors.success.withOpacity(0.08);
+                      } else if (isValidatedWrong) {
+                        borderColor = AppColors.error;
+                        bgColor = AppColors.error.withOpacity(0.08);
+                      } else if (isSelected) {
+                        borderColor = AppColors.primary;
+                        bgColor = AppColors.primary.withOpacity(0.06);
+                      } else {
+                        borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+                        bgColor = Theme.of(context).colorScheme.surface;
+                      }
+
+                      return GestureDetector(
+                        onTap: validated ? null : () => setState(() => selectedIndex = index),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: bgColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: borderColor, width: 1.5),
+                          ),
+                          child: Row(
+                            children: [
+                              // Indicateur sélection
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 20,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: isSelected
+                                      ? (isValidatedCorrect
+                                          ? AppColors.success
+                                          : isValidatedWrong
+                                              ? AppColors.error
+                                              : AppColors.primary)
+                                      : Colors.transparent,
+                                  border: Border.all(
+                                    color: isSelected ? Colors.transparent : borderColor,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: isSelected
+                                    ? const Icon(Icons.check, size: 12, color: Colors.white)
+                                    : null,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  widget.question.choices[index],
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Bouton valider / voir indice
+                if (!validated || !isCorrect)
+                  ElevatedButton(
+                    onPressed: selectedIndex == null ? null : _validateAnswer,
+                    child: const Text('VALIDER'),
+                  )
+                else
+                  ElevatedButton(
+                    onPressed: _showHintAndContinue,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('VOIR L\'INDICE'),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, size: 18),
+                      ],
+                    ),
+                  ),
+              ],
             ),
+          ),
 
-            const SizedBox(height: 16),
-
-            // Bouton valider / voir indice
-            if (!validated || !isCorrect)
-              ElevatedButton(
-                onPressed: selectedIndex == null ? null : _validateAnswer,
-                child: const Text('VALIDER'),
-              )
-            else
-              ElevatedButton(
-                onPressed: _showHintAndContinue,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.success,
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('VOIR L\'INDICE'),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18),
-                  ],
-                ),
-              ),
-          ],
-        ),
+          // ✅ TIMER visible sur cette page
+          const TimerOverlay(),
+        ],
       ),
     );
   }

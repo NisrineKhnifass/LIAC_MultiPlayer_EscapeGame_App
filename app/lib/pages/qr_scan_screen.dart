@@ -4,6 +4,7 @@ import '../models/question.dart';
 import '../services/JsonService.dart';
 import '../theme/app_theme.dart';
 import 'question_screen.dart';
+import '../widgets/timer_overlay.dart';
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
@@ -38,6 +39,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
+
+
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -146,6 +149,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ],
             ),
           ),
+           const TimerOverlay(),
         ],
       ),
     );
