@@ -21,7 +21,7 @@ class _TeamsPageState extends State<TeamsPage> {
   String? _teamName;
 
   // URL du backend
-  static const String backendUrl = 'https://backend-green-grass-3790.fly.dev/teams';
+  static const String backendUrl = 'http://localhost:3000/teams'; //https://backend-green-grass-3790.fly.dev/teams
 
   // Affiche le dialog pour demander le nom d'équipe
   void _showCreateTeamDialog() {
