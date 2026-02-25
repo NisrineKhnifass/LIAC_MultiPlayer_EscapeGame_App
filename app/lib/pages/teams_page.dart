@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../main.dart';
+import 'home_screen.dart';
 
 
 class TeamsPage extends StatefulWidget {
