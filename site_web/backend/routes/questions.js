@@ -3,7 +3,6 @@ const router = express.Router();
 const fs = require('fs').promises;
 const path = require('path');
 
-// ⬇️ Chemin relatif au projet (pour développement local)
 const DATA_FILE = path.join(__dirname, '../data/questions.json');
 
 async function readQuestions() {
