@@ -1,9 +1,9 @@
 [
   {
-    "teamPin": "0250",
-    "teamName": "mmm",
+    "teamPin": "0878",
+    "teamName": "hey",
     "members": 1,
-    "createdAt": "2026-02-25T14:14:40.728Z",
+    "createdAt": "2026-02-25T22:16:40.970Z",
     "status": "active",
     "currentZone": 0,
     "visitedZones": [
@@ -12,81 +12,34 @@
     "questionsCompleted": []
   },
   {
-    "teamPin": "2312",
-    "teamName": "hhh",
+    "teamPin": "3234",
+    "teamName": "hhhhhh",
     "members": 1,
-    "createdAt": "2026-02-25T14:15:02.464Z",
+    "createdAt": "2026-02-25T22:24:23.579Z",
+    "status": "active",
+    "currentZone": 5,
+    "visitedZones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "questionsCompleted": [
+      "Q10",
+      "Q9"
+    ]
+  },
+  {
+    "teamPin": "2144",
+    "teamName": "fffffffffff",
+    "members": 1,
+    "createdAt": "2026-02-25T22:41:02.259Z",
     "status": "active",
     "currentZone": 1,
     "visitedZones": [
       1
     ],
     "questionsCompleted": []
-  },
-  {
-    "teamPin": "5451",
-    "teamName": "test",
-    "members": 1,
-    "createdAt": "2026-02-25T15:18:46.018Z",
-    "status": "active",
-    "currentZone": 2,
-    "visitedZones": [
-      2
-    ],
-    "questionsCompleted": []
-  },
-  {
-    "teamPin": "3895",
-    "teamName": "jjjj",
-    "members": 1,
-    "createdAt": "2026-02-25T15:20:34.348Z",
-    "status": "active",
-    "currentZone": 3,
-    "visitedZones": [
-      3
-    ],
-    "questionsCompleted": []
-  },
-  {
-    "teamPin": "7030",
-    "teamName": "00000",
-    "members": 1,
-    "createdAt": "2026-02-25T15:23:27.441Z",
-    "status": "active",
-    "currentZone": 4,
-    "visitedZones": [
-      4
-    ],
-    "questionsCompleted": []
-  },
-  {
-    "teamPin": "0606",
-    "teamName": "99999",
-    "members": 1,
-    "createdAt": "2026-02-25T15:26:51.016Z",
-    "status": "active",
-    "currentZone": 6,
-    "visitedZones": [
-      5,
-      6
-    ],
-    "questionsCompleted": [
-      "Q6"
-    ]
-  },
-  {
-    "teamPin": "9775",
-    "teamName": "mamak",
-    "members": 1,
-    "createdAt": "2026-02-25T15:28:30.163Z",
-    "status": "active",
-    "currentZone": 7,
-    "visitedZones": [
-      5,
-      7
-    ],
-    "questionsCompleted": [
-      "Q6"
-    ]
   }
 ]
