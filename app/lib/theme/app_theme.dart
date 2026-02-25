@@ -73,6 +73,7 @@ class AppTheme {
               borderRadius: BorderRadius.circular(12),
             ),
             textStyle: const TextStyle(
+              fontFamily: 'BebasNeue',
               fontWeight: FontWeight.w800,
               fontSize: 14,
               letterSpacing: 1.5,

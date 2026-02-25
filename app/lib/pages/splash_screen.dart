@@ -89,22 +89,22 @@ class _SplashScreenState extends State<SplashScreen>
           // 1. Image de stade
           Image.asset('assets/start.png', fit: BoxFit.cover),
 
-          // 2. Overlay dégradé orange/rouge
+          // 2. Overlay dégradé rouge/sombre — sans glow
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.darkBg.withOpacity(0.5),
-                  AppColors.primaryDark.withOpacity(0.8),
-                  AppColors.darkBg.withOpacity(0.95),
+                  AppColors.darkBg.withOpacity(0.55),
+                  AppColors.primaryDark.withOpacity(0.50),
+                  AppColors.darkBg.withOpacity(0.92),
                 ],
               ),
             ),
           ),
 
-          // 3. Lignes décoratives
+          // 3. Lignes décoratives subtiles
           const CustomPaint(painter: _SportLinesPainter()),
 
           // 4. Contenu
@@ -115,118 +115,92 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Badge icône
+                  // Icône — cercle simple sans glow
                   ScaleTransition(
                     scale: _scaleAnimation,
                     child: Container(
-                      width: 100,
-                      height: 100,
+                      width: 96,
+                      height: 96,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: Colors.white.withOpacity(0.08),
                         border: Border.all(
                           color: Colors.white.withOpacity(0.5),
-                          width: 2,
+                          width: 1.5,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withOpacity(0.6),
-                            blurRadius: 30,
-                            spreadRadius: 5,
-                          ),
-                        ],
                       ),
                       child: const Icon(
                         Icons.search,
-                        size: 50,
+                        size: 46,
                         color: Colors.white,
                       ),
                     ),
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 36),
 
-                  // Titre
+                  // ESCAPE
                   const Text(
-                    'ESCAPE',
+                    'ESCAPE GAME',
                     style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'BebasNeue',
+                      fontSize: 72,
                       color: Colors.white,
-                      letterSpacing: 8,
-                    ),
-                  ),
-                  Text(
-                    'GAME',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w300,
-                      color: AppColors.secondary,
-                      letterSpacing: 12,
+                      letterSpacing: 10,
+                      height: 1,
                     ),
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
                   // Sous-titre
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        left: BorderSide(
-                            color: AppColors.secondary, width: 3),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 3,
+                        height: 16,
+                        color: AppColors.primary,
                       ),
-                    ),
-                    child: Text(
-                      'TROUVE LE COUPABLE',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.secondary,
-                        letterSpacing: 4,
-                        fontWeight: FontWeight.w500,
+                      const SizedBox(width: 10),
+                      Text(
+                        'ENQUÊTE DE TERRAIN',
+                        style: TextStyle(
+                          fontFamily: 'BebasNeue',
+                          fontSize: 16,
+                          color: AppColors.lightBg,
+                          letterSpacing: 4,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
 
-                  const SizedBox(height: 64),
+                  const SizedBox(height: 72),
 
-                  // Bouton
+                  // Bouton — sans glow
                   GestureDetector(
                     onTap: _navigateToTeams,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 48, vertical: 18),
+                          horizontal: 52, vertical: 18),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primaryDark,
-                          ],
-                        ),
+                        color: AppColors.primary,
                         borderRadius: BorderRadius.circular(50),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withOpacity(0.5),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             'COMMENCER',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'BebasNeue',
+                              fontSize: 22,
                               color: Colors.white,
-                              letterSpacing: 3,
+                              letterSpacing: 4,
                             ),
                           ),
-                          SizedBox(width: 12),
-                          Icon(Icons.arrow_forward_ios,
+                          const SizedBox(width: 12),
+                          const Icon(Icons.arrow_forward_ios,
                               color: Colors.white, size: 16),
                         ],
                       ),
@@ -248,8 +222,8 @@ class _SportLinesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.04)
-      ..strokeWidth = 1.5
+      ..color = Colors.white.withOpacity(0.03)
+      ..strokeWidth = 1.2
       ..style = PaintingStyle.stroke;
 
     for (int i = -5; i < 20; i++) {
@@ -260,15 +234,6 @@ class _SportLinesPainter extends CustomPainter {
         paint,
       );
     }
-
-    canvas.drawCircle(
-      Offset(size.width * 0.85, size.height * 0.15),
-      size.width * 0.3,
-      Paint()
-        ..color = Colors.white.withOpacity(0.05)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
   }
 
   @override
