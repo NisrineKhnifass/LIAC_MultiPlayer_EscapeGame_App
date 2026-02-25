@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../models/question.dart';
 import '../services/JsonService.dart';
+import '../theme/app_theme.dart';
 import 'question_screen.dart';
 
 class QrScanScreen extends StatefulWidget {
@@ -18,49 +19,171 @@ class _QrScanScreenState extends State<QrScanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Scanner le QR Code")),
-      body: MobileScanner(
-        onDetect: (capture) async {
-          if (scanned) return;
-          if (capture.barcodes.isEmpty) return;
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text(
+          'SCANNER',
+          style: TextStyle(
+            fontFamily: 'BebasNeue',
+            fontSize: 22,
+            letterSpacing: 4,
+            color: Colors.white,
+          ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Caméra plein écran
+          MobileScanner(
+            onDetect: (capture) async {
+              if (scanned) return;
+              if (capture.barcodes.isEmpty) return;
 
-          final barcode = capture.barcodes.first.displayValue;
-          if (barcode == null || barcode.isEmpty) return;
+              final barcode = capture.barcodes.first.displayValue;
+              if (barcode == null || barcode.isEmpty) return;
 
-          setState(() => scanned = true);
+              setState(() => scanned = true);
 
-          try {
-            final questions = await JsonService.getQuestions();
+              try {
+                final questions = await JsonService.getQuestions();
+                final question = questions.firstWhere((q) {
+                  final qrId =
+                      barcode.trim().replaceAll('QUESTION:', '').trim();
+                  return q.id.trim() == qrId;
+                });
 
-            final question = questions.firstWhere(
-              (q) {
-                final qrId = barcode.trim().replaceAll('QUESTION:', '').trim();
-                return q.id.trim() == qrId;
-              },
-            );
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QuestionScreen(
+                      question: question,
+                      allQuestions: questions,
+                    ),
+                  ),
+                );
+              } catch (e) {
+                debugPrint("ERREUR SCAN = $e");
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('QR Code non reconnu'),
+                    backgroundColor: AppColors.error,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                );
+                setState(() => scanned = false);
+              }
+            },
+          ),
 
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => QuestionScreen(
-                  question: question,
-                  allQuestions: questions,
+          // Overlay sombre sur les bords
+          Container(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(
+                center: Alignment.center,
+                radius: 0.6,
+                colors: [
+                  Colors.transparent,
+                  Colors.black.withOpacity(0.75),
+                ],
+              ),
+            ),
+          ),
+
+          // Cadre de scan
+          Center(
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.primary,
+                  width: 2,
                 ),
               ),
-            );
-          } catch (e) {
-            debugPrint("ERREUR SCAN = $e");
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('QR Code non reconnu'),
-                backgroundColor: Colors.red,
+              child: Stack(
+                children: [
+                  // Coins rouge vif
+                  _Corner(top: true, left: true),
+                  _Corner(top: true, left: false),
+                  _Corner(top: false, left: true),
+                  _Corner(top: false, left: false),
+                ],
               ),
-            );
+            ),
+          ),
 
-            setState(() => scanned = false);
-          }
-        },
+          // Texte bas
+          Positioned(
+            bottom: 60,
+            left: 0,
+            right: 0,
+            child: Column(
+              children: [
+                Icon(Icons.qr_code_scanner,
+                    color: Colors.white.withOpacity(0.6), size: 28),
+                const SizedBox(height: 10),
+                Text(
+                  'POINTEZ VERS UN QR CODE',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'BebasNeue',
+                    fontSize: 16,
+                    color: Colors.white.withOpacity(0.6),
+                    letterSpacing: 3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Coins décoratifs du cadre
+class _Corner extends StatelessWidget {
+  final bool top;
+  final bool left;
+  const _Corner({required this.top, required this.left});
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: top ? -1 : null,
+      bottom: top ? null : -1,
+      left: left ? -1 : null,
+      right: left ? null : -1,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          border: Border(
+            top: top
+                ? BorderSide(color: AppColors.primary, width: 4)
+                : BorderSide.none,
+            bottom: !top
+                ? BorderSide(color: AppColors.primary, width: 4)
+                : BorderSide.none,
+            left: left
+                ? BorderSide(color: AppColors.primary, width: 4)
+                : BorderSide.none,
+            right: !left
+                ? BorderSide(color: AppColors.primary, width: 4)
+                : BorderSide.none,
+          ),
+        ),
       ),
     );
   }
