@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/app_theme.dart';
 import 'teams_page.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -22,20 +23,16 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-
-    // Plein écran immersif
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-
     _scaleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -45,11 +42,9 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _fadeController,
       curve: Curves.easeIn,
     );
-
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
     );
-
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
@@ -57,7 +52,6 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
     );
 
-    // Lancer les animations en séquence
     Future.delayed(const Duration(milliseconds: 300), () {
       _fadeController.forward();
       _scaleController.forward();
@@ -80,9 +74,8 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 600),
         pageBuilder: (_, __, ___) => const TeamsPage(),
-        transitionsBuilder: (_, animation, __, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
+        transitionsBuilder: (_, animation, __, child) =>
+            FadeTransition(opacity: animation, child: child),
       ),
     );
   }
@@ -93,33 +86,28 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Image de stade en arrière-plan
-          Image.asset(
-            'assets/start.png',
-            fit: BoxFit.cover,
-          ),
+          // 1. Image de stade
+          Image.asset('assets/start.png', fit: BoxFit.cover),
 
-          // 2. Overlay dégradé bleu électrique
+          // 2. Overlay dégradé orange/rouge
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF0A0E27).withOpacity(0.6),
-                  const Color(0xFF1565C0).withOpacity(0.75),
-                  const Color(0xFF0D47A1).withOpacity(0.92),
+                  AppColors.darkBg.withOpacity(0.5),
+                  AppColors.primaryDark.withOpacity(0.8),
+                  AppColors.darkBg.withOpacity(0.95),
                 ],
               ),
             ),
           ),
 
-          // 3. Lignes décoratives style sport
-          CustomPaint(
-            painter: _SportLinesPainter(),
-          ),
+          // 3. Lignes décoratives
+          const CustomPaint(painter: _SportLinesPainter()),
 
-          // 4. Contenu principal
+          // 4. Contenu
           FadeTransition(
             opacity: _fadeAnimation,
             child: SlideTransition(
@@ -127,7 +115,7 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Icône / Badge
+                  // Badge icône
                   ScaleTransition(
                     scale: _scaleAnimation,
                     child: Container(
@@ -135,14 +123,14 @@ class _SplashScreenState extends State<SplashScreen>
                       height: 100,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withOpacity(0.08),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.6),
+                          color: Colors.white.withOpacity(0.5),
                           width: 2,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1E88E5).withOpacity(0.6),
+                            color: AppColors.primary.withOpacity(0.6),
                             blurRadius: 30,
                             spreadRadius: 5,
                           ),
@@ -168,12 +156,12 @@ class _SplashScreenState extends State<SplashScreen>
                       letterSpacing: 8,
                     ),
                   ),
-                  const Text(
+                  Text(
                     'GAME',
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w300,
-                      color: Color(0xFF90CAF9),
+                      color: AppColors.secondary,
                       letterSpacing: 12,
                     ),
                   ),
@@ -187,14 +175,14 @@ class _SplashScreenState extends State<SplashScreen>
                     decoration: BoxDecoration(
                       border: Border(
                         left: BorderSide(
-                            color: const Color(0xFF1E88E5), width: 3),
+                            color: AppColors.secondary, width: 3),
                       ),
                     ),
-                    child: const Text(
+                    child: Text(
                       'TROUVE LE COUPABLE',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF90CAF9),
+                        color: AppColors.secondary,
                         letterSpacing: 4,
                         fontWeight: FontWeight.w500,
                       ),
@@ -210,13 +198,16 @@ class _SplashScreenState extends State<SplashScreen>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 48, vertical: 18),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF1E88E5), Color(0xFF1565C0)],
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary,
+                            AppColors.primaryDark,
+                          ],
                         ),
                         borderRadius: BorderRadius.circular(50),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1E88E5).withOpacity(0.5),
+                            color: AppColors.primary.withOpacity(0.5),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -251,8 +242,9 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-// Lignes décoratives style sport
 class _SportLinesPainter extends CustomPainter {
+  const _SportLinesPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -260,7 +252,6 @@ class _SportLinesPainter extends CustomPainter {
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
-    // Lignes diagonales
     for (int i = -5; i < 20; i++) {
       final x = i * (size.width / 10);
       canvas.drawLine(
@@ -270,16 +261,13 @@ class _SportLinesPainter extends CustomPainter {
       );
     }
 
-    // Cercle décoratif
-    final circlePaint = Paint()
-      ..color = Colors.white.withOpacity(0.05)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-
     canvas.drawCircle(
       Offset(size.width * 0.85, size.height * 0.15),
       size.width * 0.3,
-      circlePaint,
+      Paint()
+        ..color = Colors.white.withOpacity(0.05)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
   }
 
