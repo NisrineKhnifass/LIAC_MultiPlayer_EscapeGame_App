@@ -98,7 +98,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
             Text(isGameCompleted ? "🎉 Félicitations !" : "✅ Bonne réponse !"),
           ],
         ),
-        content: isGameCompleted // MODIFIÉ : utilise isGameCompleted au lieu de isLastQuestion
+        content: isGameCompleted
             ? const Text("Vous avez terminé l'Escape Game avec succès ! 🎉")
             : Column(
                 mainAxisSize: MainAxisSize.min,

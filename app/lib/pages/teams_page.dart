@@ -224,7 +224,7 @@ class _TeamsPageState extends State<TeamsPage> {
       final teamName = teamData['teamName'] ?? 'Équipe $pin';
 
       await http.patch(Uri.parse('$backendUrl/$pin/join'));
-      final team = await TeamService.getTeamByPin(pin);
+      TeamService.setCurrentTeam(Team.fromJson(teamData));
       
       setState(() => _isJoiningTeam = false);
 
