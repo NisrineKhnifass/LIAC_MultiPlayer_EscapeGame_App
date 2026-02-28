@@ -28,5 +28,20 @@
     "questionsCompleted": [
       "Q9"
     ]
+  },
+  {
+    "teamPin": "4071",
+    "teamName": "lsq:;",
+    "members": 1,
+    "createdAt": "2026-02-28T17:08:54.373Z",
+    "status": "active",
+    "currentZone": 3,
+    "visitedZones": [
+      0,
+      3
+    ],
+    "questionsCompleted": [
+      "Q9"
+    ]
   }
 ]
