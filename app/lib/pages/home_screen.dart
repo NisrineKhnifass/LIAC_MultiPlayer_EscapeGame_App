@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/timer_overlay.dart';
 import 'qr_scan_screen.dart';
 
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 

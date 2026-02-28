@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
-import '../theme/app_theme.dart';
 import 'qr_scan_screen.dart';
-
-// ✅ AJOUTS (timer)
-import '../services/game_timer_service.dart';
-import '../widgets/timer_overlay.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../theme/app_theme.dart';
+import '../services/game_timer_service.dart'; 
+import '../widgets/timer_overlay.dart'; 
 
 class QuestionScreen extends StatefulWidget {
   final Question question;
   final List<Question> allQuestions;
+  final String teamPin; 
 
   const QuestionScreen({
     super.key,
     required this.question,
     required this.allQuestions,
+    required this.teamPin,
   });
 
   @override
@@ -26,16 +28,22 @@ class _QuestionScreenState extends State<QuestionScreen> {
   bool validated = false;
   bool isCorrect = false;
 
-  void _validateAnswer() {
+  // gestion des zones
+  int? nextZone;
+  bool isGameCompleted = false;
+  String? completionMessage;
+
+  void _validateAnswer() async {
     if (selectedIndex == null) return;
+
     setState(() {
       validated = true;
       isCorrect = selectedIndex == widget.question.correctIndex;
     });
 
     if (!isCorrect) {
-      // ✅ AJOUT: pénalité +30s
-      GameTimerService().addPenalty(30);
+      //  pénalité timer 10s
+      GameTimerService().addPenalty(10);
 
       showDialog(
         context: context,
@@ -104,6 +112,28 @@ class _QuestionScreenState extends State<QuestionScreen> {
           ),
         ),
       );
+    } else {
+      //  appel API pour zone suivante
+      try {
+        final response = await http.patch(
+          Uri.parse('http://localhost:3000/teams/${widget.teamPin}/complete-question'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'questionId': widget.question.id}),
+        );
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          setState(() {
+            nextZone = data['nextZone'];
+            isGameCompleted = data['completed'] ?? false;
+            completionMessage = data['message'];
+          });
+        }
+      } catch (e) {
+        print('❌ Erreur API: $e');
+      }
+
+      _showHintAndContinue();
     }
   }
 
@@ -138,6 +168,35 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+
+              // ⬇️ Conservé depuis HEAD : affichage zone suivante
+              if (!isLastQuestion && nextZone != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.primary),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.navigation, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "➡️ Direction la zone $nextZone",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
 
               if (isLastQuestion)
                 Text(
@@ -176,45 +235,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         if (widget.question.typeIndice == IndiceType.texteEtImage)
                           const SizedBox(height: 12),
                         if (widget.question.hintImageUrl != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              widget.question.hintImageUrl!,
-                              height: 150,
-                              fit: BoxFit.cover,
-                              loadingBuilder: (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return SizedBox(
-                                  height: 150,
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                        color: AppColors.primary),
-                                  ),
-                                );
-                              },
-                              errorBuilder: (context, error, stackTrace) {
-                                return SizedBox(
-                                  height: 150,
-                                  child: Center(
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.error, color: AppColors.error),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'Erreur de chargement',
-                                          style: TextStyle(
-                                            color: AppColors.error,
-                                            fontSize: 12,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          )
+                          _buildNetworkImage(widget.question.hintImageUrl!, 150)
                         else
                           const SizedBox(
                             height: 150,
@@ -238,8 +259,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(
-                          builder: (_) =>
-                              QrScanScreen(questions: widget.allQuestions),
+                          builder: (_) => QrScanScreen(
+                            questions: widget.allQuestions,
+                            teamPin: widget.teamPin,  // ⬅️ Conservé
+                          ),
                         ),
                       );
                     }
@@ -256,6 +279,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
+  // helper pour images réseau
   Widget _buildNetworkImage(String url, double height) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -363,14 +387,16 @@ class _QuestionScreenState extends State<QuestionScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (_) => QrScanScreen(questions: widget.allQuestions),
+                builder: (_) => QrScanScreen(
+                  questions: widget.allQuestions,
+                  teamPin: widget.teamPin,  // ⬅️ Conservé
+                ),
               ),
             );
           },
         ),
       ),
-
-      // ✅ MODIF: Stack + TimerOverlay, le reste inchangé
+      //  Stack avec TimerOverlay
       body: Stack(
         children: [
           Padding(
@@ -432,7 +458,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           ),
                           child: Row(
                             children: [
-                              // Indicateur sélection
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 width: 20,
@@ -500,7 +525,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ),
           ),
 
-          // ✅ TIMER visible sur cette page
           const TimerOverlay(),
         ],
       ),
