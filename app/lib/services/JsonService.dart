@@ -32,6 +32,13 @@ class JsonService {
     if (response.statusCode != 200) throw Exception('Erreur');
     return jsonDecode(response.body) as List<dynamic>;
   }
+
+  // Récupérer le statut du jeu (config + stats)
+  static Future<Map<String, dynamic>> getGameStatus() async {
+    final response = await http.get(Uri.parse('$baseUrl/game/status'));
+    if (response.statusCode != 200) throw Exception('Erreur');
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
   static Future<List<Question>> getQuestions() async {
     //  Récupérer le niveau du jour
     final niveauRes = await http.get(Uri.parse('$baseUrl/niveau-du-jour'));

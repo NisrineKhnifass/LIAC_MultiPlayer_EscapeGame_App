@@ -1,10 +1,11 @@
 {
-  "totalZones": 10,
-  "maxTeams": 8,
+  "totalZones": 11,
+  "maxTeams": 9,
   "zones": [
     0,
+    "3733",
     0,
-    "9963",
+    0,
     0,
     0,
     0,

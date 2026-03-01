@@ -1,15 +1,14 @@
 [
   {
-    "teamPin": "9963",
-    "teamName": "kjjhkh",
+    "teamPin": "3733",
+    "teamName": "mmmm",
     "members": 1,
-    "createdAt": "2026-03-01T16:52:00.103Z",
+    "createdAt": "2026-03-01T22:30:54.012Z",
     "status": "active",
-    "currentZone": 2,
+    "currentZone": 1,
     "visitedZones": [
       0,
-      1,
-      2
+      1
     ],
     "questionsCompleted": [
       "Q4"
@@ -22,7 +21,7 @@
       "Q3",
       "Q4"
     ],
-    "derniereActivite": "2026-03-01T16:54:01.791Z",
-    "timerSeconds": 120
+    "derniereActivite": "2026-03-01T22:31:14.574Z",
+    "timerSeconds": 19
   }
 ]
