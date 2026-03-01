@@ -23,5 +23,31 @@
     ],
     "derniereActivite": "2026-03-01T22:31:14.574Z",
     "timerSeconds": 19
+  },
+  {
+    "teamPin": "2885",
+    "teamName": ",b,nbnn",
+    "members": 1,
+    "createdAt": "2026-03-01T22:42:43.124Z",
+    "status": "active",
+    "currentZone": 3,
+    "visitedZones": [
+      0,
+      2,
+      3
+    ],
+    "questionsCompleted": [
+      "Q4"
+    ],
+    "zone": 4,
+    "statut": "en_cours",
+    "indicesRecuperes": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "derniereActivite": "2026-03-01T22:44:23.971Z",
+    "timerSeconds": 99
   }
 ]

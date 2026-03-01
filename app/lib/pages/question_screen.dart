@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../services/game_timer_service.dart'; 
 import '../widgets/timer_overlay.dart'; 
 import '../services/JsonService.dart';
+import 'dashboard_screen.dart';
 
 class QuestionScreen extends StatefulWidget {
   final Question question;
@@ -286,6 +287,28 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       : 'SCANNER LE PROCHAIN QR CODE'),
                 ),
               ),
+              if (!isGameCompleted) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DashboardScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.dashboard_outlined),
+                    label: const Text('VOIR LE DASHBOARD'),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
