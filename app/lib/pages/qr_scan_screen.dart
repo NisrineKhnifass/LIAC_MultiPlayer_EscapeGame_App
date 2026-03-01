@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../models/question.dart';
 import '../services/JsonService.dart';
+import '../services/team_service.dart';  // ⬅️ Ajouté
 import '../theme/app_theme.dart';
 import 'question_screen.dart';
+import '../widgets/timer_overlay.dart';
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
-  const QrScanScreen({super.key, required this.questions});
+  final String? teamPin;  // ⬅️ Ajouté
+  
+  const QrScanScreen({
+    super.key,
+    required this.questions,
+    this.teamPin,  // ⬅️ Ajouté
+  });
 
   @override
   State<QrScanScreen> createState() => _QrScanScreenState();
@@ -15,6 +23,25 @@ class QrScanScreen extends StatefulWidget {
 
 class _QrScanScreenState extends State<QrScanScreen> {
   bool scanned = false;
+  String? currentTeamPin;  // ⬅️ Ajouté
+
+  @override
+  void initState() {
+    super.initState();
+    currentTeamPin = widget.teamPin;  // ⬅️ Ajouté
+  }
+
+  // ⬇️ Ajouté : Récupère le PIN de l'équipe
+  Future<String?> _getTeamPin() async {
+    if (currentTeamPin != null) return currentTeamPin;
+    
+    final team = await TeamService.getCurrentTeam();
+    if (team != null) {
+      currentTeamPin = team.teamPin;
+      return currentTeamPin;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +65,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
+
+
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -52,13 +81,24 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
               setState(() => scanned = true);
 
+              print("QR SCANNÉ = $barcode");  // Debug
+
               try {
                 final questions = await JsonService.getQuestions();
+                
+                // Extrait l'ID depuis "QUESTION:Q9"
+                final qrId = barcode.trim().replaceAll('QUESTION:', '').trim();
+                
                 final question = questions.firstWhere((q) {
-                  final qrId =
-                      barcode.trim().replaceAll('QUESTION:', '').trim();
                   return q.id.trim() == qrId;
                 });
+
+                // ⬇️ Ajouté : Récupère le PIN de l'équipe
+                final teamPin = await _getTeamPin();
+                
+                if (teamPin == null) {
+                  print("⚠️ Attention: Pas de PIN d'équipe trouvé");
+                }
 
                 Navigator.pushReplacement(
                   context,
@@ -66,20 +106,26 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     builder: (_) => QuestionScreen(
                       question: question,
                       allQuestions: questions,
+                      teamPin: teamPin ?? '',
                     ),
                   ),
                 );
               } catch (e) {
-                debugPrint("ERREUR SCAN = $e");
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('QR Code non reconnu'),
-                    backgroundColor: AppColors.error,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
-                  ),
-                );
+                print("ERREUR SCAN = $e");
+                
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('QR Code non reconnu'),
+                      backgroundColor: AppColors.error,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  );
+                }
+                
                 setState(() => scanned = false);
               }
             },
@@ -130,8 +176,11 @@ class _QrScanScreenState extends State<QrScanScreen> {
             right: 0,
             child: Column(
               children: [
-                Icon(Icons.qr_code_scanner,
-                    color: Colors.white.withOpacity(0.6), size: 28),
+                Icon(
+                  Icons.qr_code_scanner,
+                  color: Colors.white.withOpacity(0.6),
+                  size: 28,
+                ),
                 const SizedBox(height: 10),
                 Text(
                   'POINTEZ VERS UN QR CODE',
@@ -146,6 +195,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ],
             ),
           ),
+           const TimerOverlay(),
         ],
       ),
     );

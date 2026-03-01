@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
+import '../services/team_service.dart';  // ⬅️ Ajouté depuis merging_final
 import 'home_screen.dart';
+import '../services/game_timer_service.dart';
 
 class TeamsPage extends StatefulWidget {
   const TeamsPage({super.key});
@@ -20,8 +22,9 @@ class _TeamsPageState extends State<TeamsPage> {
   String? _createdPin;
   String? _teamName;
 
-  static const String backendUrl =
-      'https://backend-green-grass-3790.fly.dev/teams';
+  // ⬇️ URL du backend - change selon environnement
+  static const String backendUrl = 'http://localhost:3000/teams';
+  // Pour production : 'https://backend-green-grass-3790.fly.dev/teams'
 
   void _showCreateTeamDialog() {
     showDialog(
@@ -30,8 +33,7 @@ class _TeamsPageState extends State<TeamsPage> {
       barrierColor: Colors.black87,
       builder: (context) => Dialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -134,13 +136,18 @@ class _TeamsPageState extends State<TeamsPage> {
       );
 
       if (response.statusCode == 201 || response.statusCode == 200) {
+        final teamData = jsonDecode(response.body);
+        
+        // ⬇️ AJOUTÉ : Sauvegarde l'équipe dans TeamService
+        TeamService.setCurrentTeam(Team.fromJson(teamData));
+        
         setState(() {
           _isCreatingTeam = false;
           _createdPin = pin;
           _teamName = name;
         });
         _teamNameController.clear();
-        debugPrint('Équipe "$name" créée avec PIN: $pin');
+        debugPrint('✅ Équipe "$name" créée avec PIN: $pin');
       } else if (response.statusCode == 409) {
         setState(() => _isCreatingTeam = false);
         _showError('PIN déjà utilisé. Réessayez.');
@@ -151,7 +158,7 @@ class _TeamsPageState extends State<TeamsPage> {
     } catch (e) {
       setState(() => _isCreatingTeam = false);
       _showError('Erreur réseau: impossible de contacter le serveur');
-      debugPrint('Erreur création équipe: $e');
+      debugPrint('❌ Erreur création équipe: $e');
     }
   }
 
@@ -165,8 +172,7 @@ class _TeamsPageState extends State<TeamsPage> {
     setState(() => _isJoiningTeam = true);
 
     try {
-      final checkResponse =
-          await http.get(Uri.parse('$backendUrl/$pin'));
+      final checkResponse = await http.get(Uri.parse('$backendUrl/$pin'));
 
       if (checkResponse.statusCode == 404) {
         setState(() => _isJoiningTeam = false);
@@ -182,10 +188,14 @@ class _TeamsPageState extends State<TeamsPage> {
       final teamData = jsonDecode(checkResponse.body);
       final teamName = teamData['teamName'] ?? 'Équipe $pin';
 
+      // ⬇️ FIX : Sauvegarder l'équipe AVANT de patcher
+      TeamService.setCurrentTeam(Team.fromJson(teamData));
+      
       await http.patch(Uri.parse('$backendUrl/$pin/join'));
+
       setState(() => _isJoiningTeam = false);
 
-      debugPrint('Équipe rejointe: $teamName (PIN: $pin)');
+      debugPrint('✅ Équipe rejointe: $teamName (PIN: $pin)');
       _showSuccess('Équipe "$teamName" rejointe !');
 
       await Future.delayed(const Duration(seconds: 1));
@@ -198,11 +208,13 @@ class _TeamsPageState extends State<TeamsPage> {
     } catch (e) {
       setState(() => _isJoiningTeam = false);
       _showError('Erreur réseau: impossible de contacter le serveur');
-      debugPrint('Erreur rejoindre équipe: $e');
+      debugPrint('❌ Erreur rejoindre équipe: $e');
     }
   }
 
   void _startGame() {
+    GameTimerService().reset();
+    GameTimerService().start();
     debugPrint('Démarrage: $_teamName (PIN: $_createdPin)');
     Navigator.pushReplacement(
       context,
@@ -215,8 +227,7 @@ class _TeamsPageState extends State<TeamsPage> {
       content: Text(message),
       backgroundColor: AppColors.error,
       behavior: SnackBarBehavior.floating,
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ));
   }
 
@@ -225,8 +236,7 @@ class _TeamsPageState extends State<TeamsPage> {
       content: Text(message),
       backgroundColor: AppColors.success,
       behavior: SnackBarBehavior.floating,
-      shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ));
   }
 
@@ -286,8 +296,7 @@ class _TeamsPageState extends State<TeamsPage> {
                       color: AppColors.primary.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.add,
-                        color: AppColors.primary, size: 20),
+                    child: Icon(Icons.add, color: AppColors.primary, size: 20),
                   ),
                   const SizedBox(width: 12),
                   const Text(
@@ -309,8 +318,7 @@ class _TeamsPageState extends State<TeamsPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed:
-                      _isCreatingTeam ? null : _showCreateTeamDialog,
+                  onPressed: _isCreatingTeam ? null : _showCreateTeamDialog,
                   child: _isCreatingTeam
                       ? const SizedBox(
                           height: 18,
@@ -333,8 +341,7 @@ class _TeamsPageState extends State<TeamsPage> {
             const Expanded(child: Divider()),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('ou',
-                  style: Theme.of(context).textTheme.bodyMedium),
+              child: Text('ou', style: Theme.of(context).textTheme.bodyMedium),
             ),
             const Expanded(child: Divider()),
           ],
@@ -355,8 +362,8 @@ class _TeamsPageState extends State<TeamsPage> {
                       color: AppColors.success.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.login,
-                        color: AppColors.success, size: 20),
+                    child:
+                        Icon(Icons.login, color: AppColors.success, size: 20),
                   ),
                   const SizedBox(width: 12),
                   const Text(
@@ -462,8 +469,7 @@ class _TeamsPageState extends State<TeamsPage> {
                     height: 72,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: AppColors.primary, width: 1.5),
+                      border: Border.all(color: AppColors.primary, width: 1.5),
                     ),
                     child: Center(
                       child: Text(
@@ -480,8 +486,7 @@ class _TeamsPageState extends State<TeamsPage> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Icon(Icons.info_outline,
-                      color: AppColors.primary, size: 14),
+                  Icon(Icons.info_outline, color: AppColors.primary, size: 14),
                   const SizedBox(width: 8),
                   Text(
                     'Partagez ce code avec vos coéquipiers',

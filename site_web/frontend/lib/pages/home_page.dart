@@ -4,6 +4,7 @@ import 'questions_page.dart';
 import '../theme/colors.dart';
 import '../theme/text_styles.dart';
 import '../theme/constants.dart';
+import 'config_page.dart';  
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
