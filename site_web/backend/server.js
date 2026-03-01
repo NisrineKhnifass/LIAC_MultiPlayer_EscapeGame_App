@@ -1,7 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-//const https = require('https');
-//const fs = require('fs');
 const questionsRouter = require('./routes/questions');
 const teamsRouter = require('./routes/teams');
 
@@ -10,18 +8,24 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors({ origin: '*' }));
 app.use(express.json());
+
+let niveauDuJour = 1;
+
+app.get('/niveau-du-jour', (req, res) => res.json({ niveau: niveauDuJour }));
+
+app.post('/niveau-du-jour', (req, res) => {
+  const { niveau } = req.body;
+  if (niveau === 1 || niveau === 2) {
+    niveauDuJour = niveau;
+    res.json({ success: true, niveau: niveauDuJour });
+  } else {
+    res.status(400).json({ error: 'Niveau invalide' });
+  }
+});
+
 app.use('/questions', questionsRouter);
 app.use('/teams', teamsRouter);
 
-app.get('/', (req, res) => {
-  res.json({ message: 'Escape Game API - Running' });
-});
+app.get('/', (req, res) => res.json({ message: 'Escape Game API - Running' }));
 
-/**const options = {
-  key: fs.readFileSync('server.key'),
-  cert: fs.readFileSync('server.cert')
-};*/
-
-app.listen(PORT,'0.0.0.0', () => {
-  console.log(`HTTPS server running on port ${PORT}`);
-});
+app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));

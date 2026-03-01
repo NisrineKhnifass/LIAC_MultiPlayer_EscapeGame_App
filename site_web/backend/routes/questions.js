@@ -3,19 +3,20 @@ const router = express.Router();
 const fs = require('fs').promises;
 const path = require('path');
 
-// ⬇️ Chemin relatif au projet (pour développement local)
 const DATA_FILE = path.join(__dirname, '../data/questions.json');
 
+// Lire les questions, avec structure par niveau
 async function readQuestions() {
   try {
     const data = await fs.readFile(DATA_FILE, 'utf8');
     return JSON.parse(data);
   } catch (error) {
     console.log('⚠️ Fichier questions.json non trouvé, création...');
-    // Créer le fichier avec un tableau vide
+    // Créer le fichier avec structure vide par niveau
     await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
-    await fs.writeFile(DATA_FILE, '[]', 'utf8');
-    return [];
+    const emptyData = { niveau1: [], niveau2: [] };
+    await fs.writeFile(DATA_FILE, JSON.stringify(emptyData, null, 2), 'utf8');
+    return emptyData;
   }
 }
 
@@ -24,19 +25,31 @@ async function writeQuestions(questions) {
   console.log('✅ Questions sauvegardées dans:', DATA_FILE);
 }
 
-router.get('/', async (req, res) => {
+// 🔹 Routes pour récupérer les questions par niveau
+router.get('/niveau1', async (req, res) => {
   try {
     const questions = await readQuestions();
-    res.json(questions);
+    res.json(questions.niveau1 || []);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/niveau2', async (req, res) => {
   try {
     const questions = await readQuestions();
-    const question = questions.find(q => q.id === req.params.id);
+    res.json(questions.niveau2 || []);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 🔹 Récupérer une question par ID et niveau
+router.get('/:niveau/:id', async (req, res) => {
+  try {
+    const { niveau, id } = req.params;
+    const questions = await readQuestions();
+    const question = (questions[niveau] || []).find(q => q.id === id);
     if (!question) return res.status(404).json({ error: 'Not found' });
     res.json(question);
   } catch (error) {
@@ -44,99 +57,81 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+// 🔹 Ajouter une question avec niveau
 router.post('/', async (req, res) => {
   try {
-    const { 
-      typeQuestion,
-      question,
-      enonceImageUrl,
-      choices, 
-      correctIndex, 
-      typeIndice,
-      hint,
-      indiceImageUrl
-    } = req.body;
-    
-    console.log('📥 Requête POST reçue:', req.body);
-    
-    // Validation basique
-    if (!choices || correctIndex === undefined) {
-      console.log('❌ Validation échouée');
-      return res.status(400).json({ error: 'Invalid data: choices and correctIndex required' });
+    const { niveau, typeQuestion, question, enonceImageUrl, choices, correctIndex, typeIndice, hint, indiceImageUrl } = req.body;
+
+    if (!niveau || !choices || correctIndex === undefined) {
+      return res.status(400).json({ error: 'Invalid data: niveau, choices and correctIndex required' });
     }
-    
+
     const questions = await readQuestions();
-    const maxId = questions.reduce((max, q) => {
+    if (!questions[niveau]) questions[niveau] = [];
+
+    const maxId = questions[niveau].reduce((max, q) => {
       const num = parseInt(q.id.replace('Q', ''));
       return num > max ? num : max;
     }, 0);
-    
+
     const newQuestion = {
       id: `Q${maxId + 1}`,
-      typeQuestion: typeQuestion !== undefined ? typeQuestion : 0,
+      typeQuestion: typeQuestion || 0,
       question: question || null,
       enonceImageUrl: enonceImageUrl || null,
       choices,
       correctIndex,
-      typeIndice: typeIndice !== undefined ? typeIndice : 0,
+      typeIndice: typeIndice || 0,
       hint: hint || null,
       indiceImageUrl: indiceImageUrl || null
     };
-    
-    console.log('✅ Nouvelle question:', newQuestion.id);
-    
-    questions.push(newQuestion);
+
+    questions[niveau].push(newQuestion);
     await writeQuestions(questions);
     res.status(201).json(newQuestion);
   } catch (error) {
-    console.error('❌ Erreur POST:', error);
     res.status(500).json({ error: error.message });
   }
 });
 
-router.put('/:id', async (req, res) => {
+// 🔹 Modifier une question
+router.put('/:niveau/:id', async (req, res) => {
   try {
-    const { 
-      typeQuestion,
-      question, 
-      enonceImageUrl,
-      choices, 
-      correctIndex, 
-      typeIndice,
-      hint,
-      indiceImageUrl
-    } = req.body;
-    
+    const { niveau, id } = req.params;
+    const { typeQuestion, question, enonceImageUrl, choices, correctIndex, typeIndice, hint, indiceImageUrl } = req.body;
+
     const questions = await readQuestions();
-    const index = questions.findIndex(q => q.id === req.params.id);
+    const index = (questions[niveau] || []).findIndex(q => q.id === id);
     if (index === -1) return res.status(404).json({ error: 'Not found' });
-    
-    questions[index] = { 
-      id: req.params.id, 
-      typeQuestion: typeQuestion !== undefined ? typeQuestion : 0,
+
+    questions[niveau][index] = {
+      id,
+      typeQuestion: typeQuestion || 0,
       question: question || null,
       enonceImageUrl: enonceImageUrl || null,
-      choices, 
-      correctIndex, 
-      typeIndice: typeIndice !== undefined ? typeIndice : 0,
+      choices,
+      correctIndex,
+      typeIndice: typeIndice || 0,
       hint: hint || null,
       indiceImageUrl: indiceImageUrl || null
     };
-    
+
     await writeQuestions(questions);
-    res.json(questions[index]);
+    res.json(questions[niveau][index]);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-router.delete('/:id', async (req, res) => {
+// 🔹 Supprimer une question
+router.delete('/:niveau/:id', async (req, res) => {
   try {
+    const { niveau, id } = req.params;
     const questions = await readQuestions();
-    const index = questions.findIndex(q => q.id === req.params.id);
+    const index = (questions[niveau] || []).findIndex(q => q.id === id);
     if (index === -1) return res.status(404).json({ error: 'Not found' });
-    
-    const deleted = questions.splice(index, 1)[0];
+
+    const deleted = questions[niveau].splice(index, 1)[0];
     await writeQuestions(questions);
     res.json({ message: 'Deleted', question: deleted });
   } catch (error) {
