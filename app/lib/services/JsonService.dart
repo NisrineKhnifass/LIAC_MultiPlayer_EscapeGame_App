@@ -1,10 +1,37 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/question.dart';
+import 'game_timer_service.dart';
+
 
 class JsonService {
   static const String baseUrl = 'http://localhost:3000';
 
+  // Mettre à jour la progression de l'équipe
+  static Future<void> updateProgress({
+    required String pin,
+    required int zone,
+    required String statut,
+    required List<String> indicesRecuperes,
+  }) async {
+    await http.patch(
+      Uri.parse('$baseUrl/teams/$pin/progress'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'zone': zone,
+        'statut': statut,
+        'indicesRecuperes': indicesRecuperes,
+        'timerSeconds': GameTimerService().seconds, 
+
+      }),
+    );
+  }
+  // Récupérer toutes les équipes pour le dashboard
+  static Future<List<dynamic>> getAllTeams() async {
+    final response = await http.get(Uri.parse('$baseUrl/teams'));
+    if (response.statusCode != 200) throw Exception('Erreur');
+    return jsonDecode(response.body) as List<dynamic>;
+  }
   static Future<List<Question>> getQuestions() async {
     //  Récupérer le niveau du jour
     final niveauRes = await http.get(Uri.parse('$baseUrl/niveau-du-jour'));

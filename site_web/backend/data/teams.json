@@ -1,47 +1,41 @@
 [
   {
-    "teamPin": "4077",
-    "teamName": "hgcdhgcg",
+    "teamPin": "2240",
+    "teamName": "Houda",
     "members": 1,
-    "createdAt": "2026-02-28T17:02:14.533Z",
-    "status": "active",
-    "currentZone": 1,
-    "visitedZones": [
-      0,
-      1
-    ],
-    "questionsCompleted": [
-      "Q9"
-    ]
-  },
-  {
-    "teamPin": "1152",
-    "teamName": "moi",
-    "members": 1,
-    "createdAt": "2026-02-28T17:04:31.523Z",
+    "createdAt": "2026-03-01T15:24:42.681Z",
     "status": "active",
     "currentZone": 2,
     "visitedZones": [
       0,
+      1,
       2
     ],
     "questionsCompleted": [
-      "Q9"
-    ]
+      "Q4",
+      "Q5"
+    ],
+    "zone": 5,
+    "statut": "termine",
+    "indicesRecuperes": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5"
+    ],
+    "derniereActivite": "2026-03-01T15:25:38.682Z"
   },
   {
-    "teamPin": "4071",
-    "teamName": "lsq:;",
+    "teamPin": "2091",
+    "teamName": "kkl",
     "members": 1,
-    "createdAt": "2026-02-28T17:08:54.373Z",
+    "createdAt": "2026-03-01T15:42:52.479Z",
     "status": "active",
-    "currentZone": 3,
+    "currentZone": 0,
     "visitedZones": [
-      0,
-      3
+      0
     ],
-    "questionsCompleted": [
-      "Q9"
-    ]
+    "questionsCompleted": []
   }
 ]

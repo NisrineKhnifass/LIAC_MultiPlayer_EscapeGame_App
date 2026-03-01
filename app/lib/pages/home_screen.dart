@@ -4,7 +4,7 @@ import '../services/JsonService.dart';
 import '../theme/app_theme.dart';
 import '../widgets/timer_overlay.dart';
 import 'qr_scan_screen.dart';
-
+import 'dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -176,6 +176,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                     size: 18),
                               ],
                             ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const DashboardScreen())),
+                      icon: const Icon(Icons.dashboard_outlined),
+                      label: const Text('VOIR LE DASHBOARD'),
                     ),
                   ),
                 ],

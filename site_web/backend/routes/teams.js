@@ -262,5 +262,25 @@ router.delete('/:pin', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+// PATCH /teams/:pin/progress - Mettre à jour la progression
+router.patch('/:pin/progress', async (req, res) => {
+  try {
+    const { pin } = req.params;
+    const { zone, statut, indicesRecuperes } = req.body;
+    const teams = await readTeams();
+    const index = teams.findIndex(t => t.teamPin === pin);
+    if (index === -1) return res.status(404).json({ error: 'Équipe non trouvée' });
 
+    teams[index].zone = zone ?? teams[index].zone ?? 0;
+    teams[index].statut = statut ?? teams[index].statut ?? 'en_cours';
+    teams[index].indicesRecuperes = indicesRecuperes ?? teams[index].indicesRecuperes ?? [];
+    teams[index].derniereActivite = new Date().toISOString();
+    teams[index].timerSeconds = req.body.timerSeconds ?? teams[index].timerSeconds ?? 0;
+    
+    await writeTeams(teams);
+    res.json(teams[index]);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 module.exports = router;

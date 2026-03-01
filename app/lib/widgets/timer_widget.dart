@@ -20,7 +20,7 @@ class TimerWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            timer.formattedTime,
+            timer.formatted,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 16,
