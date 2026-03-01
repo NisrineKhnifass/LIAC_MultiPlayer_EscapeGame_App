@@ -6,11 +6,12 @@ import 'dart:convert';
 import '../theme/app_theme.dart';
 import '../services/game_timer_service.dart'; 
 import '../widgets/timer_overlay.dart'; 
+import '../services/JsonService.dart';
 
 class QuestionScreen extends StatefulWidget {
   final Question question;
   final List<Question> allQuestions;
-  final String teamPin; 
+  final String teamPin;
 
   const QuestionScreen({
     super.key,
@@ -139,7 +140,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   void _showHintAndContinue() {
     final isLastQuestion = widget.question.id == widget.allQuestions.last.id;
-
+    final zoneIndex = widget.allQuestions.indexOf(widget.question) + 1;
+    final indices = widget.allQuestions
+        .sublist(0, zoneIndex)
+        .map((q) => q.id)
+        .toList();
+    JsonService.updateProgress(
+      pin: widget.teamPin,
+      zone: zoneIndex,
+      statut: isLastQuestion ? 'termine' : 'en_cours',
+      indicesRecuperes: indices,
+    );
+    if (isLastQuestion) {
+      GameTimerService().stop(); 
+    }
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -202,6 +216,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 Text(
                   'Vous avez terminé l\'Escape Game avec succès ! 🎉',
                   style: Theme.of(context).textTheme.bodyLarge,
+                  
                 )
               else ...[
                 Text(
