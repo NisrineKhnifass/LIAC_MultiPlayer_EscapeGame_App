@@ -171,7 +171,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   Icon(Icons.check_circle, color: AppColors.success, size: 24),
                   const SizedBox(width: 10),
                   Text(
-                    isLastQuestion ? 'FÉLICITATIONS !' : 'BONNE RÉPONSE !',
+                    isGameCompleted ? 'FÉLICITATIONS !' : 'BONNE RÉPONSE !',
                     style: TextStyle(
                       fontFamily: 'BebasNeue',
                       fontSize: 20,
@@ -183,8 +183,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ⬇️ Conservé depuis HEAD : affichage zone suivante
-              if (!isLastQuestion && nextZone != null) ...[
+              // Affichage zone suivante
+              if (!isGameCompleted && nextZone != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -212,7 +212,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 const SizedBox(height: 16),
               ],
 
-              if (isLastQuestion)
+              if (isGameCompleted)
                 Text(
                   'Vous avez terminé l\'Escape Game avec succès ! 🎉',
                   style: Theme.of(context).textTheme.bodyLarge,
@@ -268,7 +268,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.of(context).pop();
-                    if (isLastQuestion) {
+                    if (isGameCompleted) {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     } else {
                       Navigator.pushReplacement(
@@ -276,13 +276,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         MaterialPageRoute(
                           builder: (_) => QrScanScreen(
                             questions: widget.allQuestions,
-                            teamPin: widget.teamPin,  // ⬅️ Conservé
+                            teamPin: widget.teamPin,
                           ),
                         ),
                       );
                     }
                   },
-                  child: Text(isLastQuestion
+                  child: Text(isGameCompleted
                       ? 'RETOUR À L\'ACCUEIL'
                       : 'SCANNER LE PROCHAIN QR CODE'),
                 ),

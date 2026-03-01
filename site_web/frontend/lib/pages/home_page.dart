@@ -269,6 +269,13 @@ class HomePage extends StatelessWidget {
               Navigator.push(context,
                   MaterialPageRoute(builder: (_) => const QrGeneratorPage()));
             }),
+            const Divider(color: Colors.white24, thickness: 1, height: 20),
+            
+            _buildDrawerItem(context, Icons.games, 'Gestion du jeu', () {
+              Navigator.pop(context);
+              Navigator.push(context,
+                  MaterialPageRoute(builder: (_) => const AdminGamePage()));
+                  }),
           ],
         ),
       ),
