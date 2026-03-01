@@ -139,7 +139,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
   }
 
   void _showHintAndContinue() {
-    final isLastQuestion = widget.question.id == widget.allQuestions.last.id;
     final zoneIndex = widget.allQuestions.indexOf(widget.question) + 1;
     final indices = widget.allQuestions
         .sublist(0, zoneIndex)
@@ -148,11 +147,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
     JsonService.updateProgress(
       pin: widget.teamPin,
       zone: zoneIndex,
-      statut: isLastQuestion ? 'termine' : 'en_cours',
+      statut: isGameCompleted ? 'termine' : 'en_cours',
       indicesRecuperes: indices,
     );
-    if (isLastQuestion) {
-      GameTimerService().stop(); 
+    if (isGameCompleted) {
+      GameTimerService().stop();
     }
     showDialog(
       context: context,

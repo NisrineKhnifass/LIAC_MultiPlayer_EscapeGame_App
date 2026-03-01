@@ -4,7 +4,12 @@
       "id": "Q1",
       "typeQuestion": 0,
       "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
-      "choices": ["Avantage", "Égalité", "Set", "Jeu"],
+      "choices": [
+        "Avantage",
+        "Égalité",
+        "Set",
+        "Jeu"
+      ],
       "correctIndex": 1,
       "typeIndice": 0,
       "hint": "Le tueur porte un pull. Allez dans la zone 203 pour avoir le prochain indice."
@@ -13,7 +18,12 @@
       "id": "Q2",
       "typeQuestion": 0,
       "question": "Quelle discipline sportive consiste à descendre une pente enneigée le plus vite possible ?",
-      "choices": ["Ski alpin", "Ski de fond", "Snowboard", "Luge"],
+      "choices": [
+        "Ski alpin",
+        "Ski de fond",
+        "Snowboard",
+        "Luge"
+      ],
       "correctIndex": 0,
       "typeIndice": 0,
       "hint": "Le pull du tueur est vert. Allez dans la zone 207 pour avoir le prochain indice."
@@ -22,7 +32,12 @@
       "id": "Q3",
       "typeQuestion": 0,
       "question": "Combien de sets faut-il gagner pour remporter un match de tennis en Grand Chelem chez les hommes ?",
-      "choices": ["2", "3", "4", "5"],
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
       "correctIndex": 3,
       "typeIndice": 0,
       "hint": "L'une des 4 personnes n'a pas présenté sa carte juste après le meurtre. Allez dans le couloir vers les tables."
@@ -31,7 +46,12 @@
       "id": "Q4",
       "typeQuestion": 0,
       "question": "Combien de joueurs composent une équipe de volleyball ?",
-      "choices": ["4", "5", "6", "7"],
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
       "correctIndex": 2,
       "typeIndice": 0,
       "hint": "Le tueur est gaucher. Regardez les objets dans la zone 210."
@@ -40,10 +60,29 @@
       "id": "Q5",
       "typeQuestion": 0,
       "question": "Quel pays a remporté le plus de Coupes du Monde de football ?",
-      "choices": ["Allemagne", "Brésil", "France", "Argentine"],
+      "choices": [
+        "Allemagne",
+        "Brésil",
+        "France",
+        "Argentine"
+      ],
       "correctIndex": 1,
       "typeIndice": 0,
       "hint": "Le badge trouvé appartient à quelqu'un de l'équipe technique. Rendez-vous en salle principale pour élucider le meurtre."
+    },
+    {
+      "id": "Q6",
+      "typeQuestion": 0,
+      "question": "kjnzdk",
+      "enonceImageUrl": null,
+      "choices": [
+        "sdds",
+        "sdf"
+      ],
+      "correctIndex": 0,
+      "typeIndice": 0,
+      "hint": "fdsfd",
+      "indiceImageUrl": null
     }
   ],
   "niveau2": [
@@ -51,7 +90,12 @@
       "id": "Q6",
       "typeQuestion": 0,
       "question": "Quel sport utilise un ballon ovale ?",
-      "choices": ["Rugby", "Football", "Basketball", "Handball"],
+      "choices": [
+        "Rugby",
+        "Football",
+        "Basketball",
+        "Handball"
+      ],
       "correctIndex": 0,
       "typeIndice": 0,
       "hint": "Le tueur a laissé une empreinte de chaussure. Allez dans la zone 205."
@@ -60,7 +104,12 @@
       "id": "Q7",
       "typeQuestion": 0,
       "question": "Combien de points vaut un essai au rugby ?",
-      "choices": ["3", "4", "5", "7"],
+      "choices": [
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
       "correctIndex": 2,
       "typeIndice": 0,
       "hint": "La taille de la chaussure est du 43. Cherchez dans les vestiaires."
@@ -69,7 +118,12 @@
       "id": "Q8",
       "typeQuestion": 0,
       "question": "Quelle est la longueur officielle d'un marathon ?",
-      "choices": ["40 km", "42,195 km", "43 km", "45 km"],
+      "choices": [
+        "40 km",
+        "42,195 km",
+        "43 km",
+        "45 km"
+      ],
       "correctIndex": 1,
       "typeIndice": 0,
       "hint": "Le suspect portait une veste de sport. Allez vérifier les casiers de la zone 208."
@@ -78,7 +132,12 @@
       "id": "Q9",
       "typeQuestion": 0,
       "question": "Dans quel sport pratique-t-on le 'smash' ?",
-      "choices": ["Tennis de table", "Badminton", "Squash", "Les trois"],
+      "choices": [
+        "Tennis de table",
+        "Badminton",
+        "Squash",
+        "Les trois"
+      ],
       "correctIndex": 3,
       "typeIndice": 0,
       "hint": "Un témoin a vu quelqu'un partir en courant vers la sortie nord. Allez enquêter zone 212."
@@ -87,7 +146,12 @@
       "id": "Q10",
       "typeQuestion": 0,
       "question": "Combien de anneaux compte le drapeau olympique ?",
-      "choices": ["4", "5", "6", "7"],
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
       "correctIndex": 1,
       "typeIndice": 0,
       "hint": "Les anneaux représentent les continents. L'indice final se trouve dans la salle des trophées."

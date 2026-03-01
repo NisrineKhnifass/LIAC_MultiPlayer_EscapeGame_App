@@ -1,9 +1,9 @@
 [
   {
-    "teamPin": "2240",
-    "teamName": "Houda",
+    "teamPin": "9963",
+    "teamName": "kjjhkh",
     "members": 1,
-    "createdAt": "2026-03-01T15:24:42.681Z",
+    "createdAt": "2026-03-01T16:52:00.103Z",
     "status": "active",
     "currentZone": 2,
     "visitedZones": [
@@ -12,30 +12,17 @@
       2
     ],
     "questionsCompleted": [
-      "Q4",
-      "Q5"
+      "Q4"
     ],
-    "zone": 5,
-    "statut": "termine",
+    "zone": 4,
+    "statut": "en_cours",
     "indicesRecuperes": [
       "Q1",
       "Q2",
       "Q3",
-      "Q4",
-      "Q5"
+      "Q4"
     ],
-    "derniereActivite": "2026-03-01T15:25:38.682Z"
-  },
-  {
-    "teamPin": "2091",
-    "teamName": "kkl",
-    "members": 1,
-    "createdAt": "2026-03-01T15:42:52.479Z",
-    "status": "active",
-    "currentZone": 0,
-    "visitedZones": [
-      0
-    ],
-    "questionsCompleted": []
+    "derniereActivite": "2026-03-01T16:54:01.791Z",
+    "timerSeconds": 120
   }
 ]
