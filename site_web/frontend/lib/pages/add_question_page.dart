@@ -13,8 +13,9 @@ import '../theme/constants.dart';
 
 
 class AddQuestionPage extends StatefulWidget {
-  const AddQuestionPage({super.key});
-
+  final int niveau;
+  const AddQuestionPage({super.key, this.niveau = 1});
+  
   @override
   State<AddQuestionPage> createState() => _AddQuestionPageState();
 }
@@ -146,6 +147,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
   }
 
   void _sauvegarder() async {
+    
     if (_formKey.currentState!.validate()) {
       // Validation des images
       if (_typeQuestion == QuestionType.image && _enonceImageUrl == null) {
@@ -211,7 +213,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       );
 
       try {
-        await JsonService.saveQuestion(question);
+        await JsonService.saveQuestion(question, niveau: widget.niveau);
         if (!mounted) return;
         
         ScaffoldMessenger.of(context).showSnackBar(

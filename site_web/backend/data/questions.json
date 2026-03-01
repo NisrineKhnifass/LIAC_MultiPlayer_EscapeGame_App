@@ -1,88 +1,108 @@
-[
-  {
-    "id": "Q4",
-    "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
-    "choices": [
-      "Avantage",
-      "Égalité",
-      "Set",
-      "Jeu"
-    ],
-    "correctIndex": 1,
-    "hint": "Indice : Le tueur porte un pull. Allez dans la zone 203 pour avoir le prochain indice."
-  },
-  {
-    "id": "Q5",
-    "question": "Quelle discipline sportive consiste à descendre une pente enneigée le plus vite possible ?",
-    "choices": [
-      "Ski alpin",
-      "Ski de fond",
-      "Snowboard",
-      "Luge"
-    ],
-    "correctIndex": 0,
-    "hint": "Indice : Le pull du tueur est vert. Attention, vous entrez dans la zone du meurtre. Faites attention aux objets perdus que vous pouvez trouver. Allez dans la zone 207 pour avoir le prochain indice."
-  },
-  {
-    "id": "Q6",
-    "question": "Combien de sets faut-il gagner pour remporter un match de tennis en Grand Chelem (chez les hommes) ?",
-    "choices": [
-      "2",
-      "3",
-      "4",
-      "5"
-    ],
-    "correctIndex": 3,
-    "hint": "Indice : Parmi les 4 personnes, l’une n’a pas présenté sa carte juste après le meurtre. Peut-être est-elle toujours dans la salle du crime ? Allez dans le couloir vers les tables afin d’élucider le meurtre."
-  },
-  {
-    "id": "Q7",
-    "question": "Quel sport utilise un ballon ovale ?",
-    "choices": [
-      "Rugby",
-      "Football",
-      "Basketball",
-      "Handball"
-    ],
-    "correctIndex": 0,
-    "hint": "Indice : Le tueur a laissé une empreinte de chaussure. Allez dans la zone 205 pour avoir le prochain indice."
-  },
-  {
-    "id": "Q8",
-    "question": "ddd",
-    "choices": [
-      "ddd",
-      "ddd",
-      "dd",
-      "ddd"
-    ],
-    "correctIndex": 0,
-    "hint": "ddd"
-  },
-  {
-    "id": "Q9",
-    "question": "Hamid",
-    "choices": [
-      "l",
-      "p",
-      "q",
-      "r"
-    ],
-    "correctIndex": 0,
-    "hint": "l"
-  },
-  {
-    "id": "Q10",
-    "typeQuestion": 1,
-    "question": null,
-    "enonceImageUrl": "https://res.cloudinary.com/dtgbpsuua/image/upload/v1771283503/liac_escape_game/IMG_1502_ymtsq8.jpg",
-    "choices": [
-      "asz",
-      "zaz"
-    ],
-    "correctIndex": 0,
-    "typeIndice": 0,
-    "hint": "sqsqs",
-    "indiceImageUrl": null
-  }
-]
+{
+  "niveau1": [
+    {
+      "id": "Q4",
+      "question": "Dans le tennis, quel terme désigne un score de 40-40 ?",
+      "choices": [
+        "Avantage",
+        "Égalité",
+        "Set",
+        "Jeu"
+      ],
+      "correctIndex": 1,
+      "hint": "Indice : Le tueur porte un pull. Allez dans la zone 203 pour avoir le prochain indice."
+    },
+    {
+      "id": "Q5",
+      "question": "Quelle discipline sportive consiste à descendre une pente enneigée le plus vite possible ?",
+      "choices": [
+        "Ski alpin",
+        "Ski de fond",
+        "Snowboard",
+        "Luge"
+      ],
+      "correctIndex": 0,
+      "hint": "Indice : Le pull du tueur est vert. Attention, vous entrez dans la zone du meurtre. Faites attention aux objets perdus que vous pouvez trouver. Allez dans la zone 207 pour avoir le prochain indice."
+    },
+    {
+      "id": "Q6",
+      "question": "Combien de sets faut-il gagner pour remporter un match de tennis en Grand Chelem (chez les hommes) ?",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "correctIndex": 3,
+      "hint": "Indice : Parmi les 4 personnes, l’une n’a pas présenté sa carte juste après le meurtre. Peut-être est-elle toujours dans la salle du crime ? Allez dans le couloir vers les tables afin d’élucider le meurtre."
+    },
+    {
+      "id": "Q7",
+      "typeQuestion": 0,
+      "question": "coco",
+      "enonceImageUrl": null,
+      "choices": [
+        "chanel",
+        "bab",
+        "ss",
+        "pp"
+      ],
+      "correctIndex": 0,
+      "typeIndice": 0,
+      "hint": "ss",
+      "indiceImageUrl": null
+    }
+  ],
+  "niveau2": [
+    {
+      "id": "Q7",
+      "question": "Quel sport utilise un ballon ovale ?",
+      "choices": [
+        "Rugby",
+        "Football",
+        "Basketball",
+        "Handball"
+      ],
+      "correctIndex": 0,
+      "hint": "Indice : Le tueur a laissé une empreinte de chaussure. Allez dans la zone 205 pour avoir le prochain indice."
+    },
+    {
+      "id": "Q8",
+      "question": "ddd",
+      "choices": [
+        "ddd",
+        "ddd",
+        "dd",
+        "ddd"
+      ],
+      "correctIndex": 0,
+      "hint": "ddd"
+    },
+    {
+      "id": "Q9",
+      "question": "Hamid",
+      "choices": [
+        "l",
+        "p",
+        "q",
+        "r"
+      ],
+      "correctIndex": 0,
+      "hint": "l"
+    },
+    {
+      "id": "Q10",
+      "typeQuestion": 1,
+      "question": null,
+      "enonceImageUrl": "https://res.cloudinary.com/dtgbpsuua/image/upload/v1771283503/liac_escape_game/IMG_1502_ymtsq8.jpg",
+      "choices": [
+        "asz",
+        "zaz"
+      ],
+      "correctIndex": 0,
+      "typeIndice": 0,
+      "hint": "sqsqs",
+      "indiceImageUrl": null
+    }
+  ]
+}
