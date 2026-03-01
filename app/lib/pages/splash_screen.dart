@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/app_theme.dart';
 import 'teams_page.dart';
+import '../theme/app_theme.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -24,15 +24,16 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
+
     _scaleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
+
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -42,6 +43,7 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _fadeController,
       curve: Curves.easeIn,
     );
+
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
     );
@@ -51,6 +53,7 @@ class _SplashScreenState extends State<SplashScreen>
     ).animate(
       CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
     );
+
 
     Future.delayed(const Duration(milliseconds: 300), () {
       _fadeController.forward();
@@ -74,8 +77,10 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 600),
         pageBuilder: (_, __, ___) => const TeamsPage(),
+
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
+
       ),
     );
   }
@@ -96,6 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
+
                   AppColors.darkBg.withOpacity(0.55),
                   AppColors.primaryDark.withOpacity(0.50),
                   AppColors.darkBg.withOpacity(0.92),
@@ -103,6 +109,7 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
           ),
+
 
           // 3. Lignes décoratives subtiles
           const CustomPaint(painter: _SportLinesPainter()),
@@ -115,6 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+
                   // Icône — cercle simple sans glow
                   ScaleTransition(
                     scale: _scaleAnimation,
@@ -182,6 +190,7 @@ class _SplashScreenState extends State<SplashScreen>
                     onTap: _navigateToTeams,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
+
                           horizontal: 52, vertical: 18),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
@@ -193,6 +202,7 @@ class _SplashScreenState extends State<SplashScreen>
                           Text(
                             'COMMENCER',
                             style: TextStyle(
+
                               fontFamily: 'BebasNeue',
                               fontSize: 22,
                               color: Colors.white,
@@ -216,6 +226,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
+
 class _SportLinesPainter extends CustomPainter {
   const _SportLinesPainter();
 
@@ -234,6 +245,7 @@ class _SportLinesPainter extends CustomPainter {
         paint,
       );
     }
+
   }
 
   @override

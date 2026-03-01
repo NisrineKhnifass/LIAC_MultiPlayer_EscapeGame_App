@@ -2,11 +2,10 @@ const express = require('express');
 const router = express.Router();
 const fs = require('fs').promises;
 const path = require('path');
+const { readConfig, writeConfig } = require('./config');
 
-// Chemin du fichier teams.json
 const DATA_FILE = path.join(__dirname, '../data/teams.json');
 
-// Lit toutes les équipes
 async function readTeams() {
   try {
     const data = await fs.readFile(DATA_FILE, 'utf8');
@@ -19,10 +18,19 @@ async function readTeams() {
   }
 }
 
-// Écrit les équipes
 async function writeTeams(teams) {
   await fs.writeFile(DATA_FILE, JSON.stringify(teams, null, 2), 'utf8');
   console.log('✅ Équipes sauvegardées');
+}
+
+// Trouve la prochaine zone libre non visitée
+function findNextZone(team, zones) {
+  for (let i = 0; i < zones.length; i++) {
+    if (zones[i] === 0 && !team.visitedZones.includes(i)) {
+      return i;
+    }
+  }
+  return null; // Toutes les zones visitées
 }
 
 // GET /teams/:pin - Vérifier si un PIN existe
@@ -49,7 +57,6 @@ router.post('/', async (req, res) => {
   try {
     const { teamPin, teamName } = req.body;
     
-    // Validation
     if (!teamPin || !teamName) {
       return res.status(400).json({ 
         error: 'teamPin et teamName requis' 
@@ -63,6 +70,7 @@ router.post('/', async (req, res) => {
     }
     
     const teams = await readTeams();
+    const config = await readConfig();
     
     // Vérifier collision de PIN
     const existingTeam = teams.find(t => t.teamPin === teamPin);
@@ -73,19 +81,42 @@ router.post('/', async (req, res) => {
       });
     }
     
+    // Vérifier limite d'équipes
+    if (teams.length >= config.maxTeams) {
+      return res.status(400).json({ 
+        error: `Nombre maximum d'équipes atteint (${config.maxTeams})` 
+      });
+    }
+    
+    // Assigner la première zone libre
+    const startZone = findNextZone({ visitedZones: [] }, config.zones);
+    
+    if (startZone === null) {
+      return res.status(400).json({ 
+        error: 'Aucune zone disponible' 
+      });
+    }
+    
     // Créer la nouvelle équipe
     const newTeam = {
       teamPin,
       teamName,
-      members: 1,  // Commence avec 1 membre (le créateur)
+      members: 1,
       createdAt: new Date().toISOString(),
-      status: 'active'
+      status: 'active',
+      currentZone: startZone,
+      visitedZones: [startZone],
+      questionsCompleted: []
     };
+    
+    // Marquer la zone comme occupée
+    config.zones[startZone] = teamPin;
     
     teams.push(newTeam);
     await writeTeams(teams);
+    await writeConfig(config);
     
-    console.log(`✅ Équipe créée: ${teamName} (PIN: ${teamPin})`);
+    console.log(`✅ Équipe créée: ${teamName} (PIN: ${teamPin}, Zone: ${startZone})`);
     res.status(201).json(newTeam);
     
   } catch (error) {
@@ -94,7 +125,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PATCH /teams/:pin/join - Rejoindre une équipe (incrémente members)
+// PATCH /teams/:pin/join - Rejoindre une équipe
 router.patch('/:pin/join', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -106,12 +137,11 @@ router.patch('/:pin/join', async (req, res) => {
       return res.status(404).json({ error: 'Équipe non trouvée' });
     }
     
-    // Incrémente le nombre de membres
     teams[teamIndex].members += 1;
     
     await writeTeams(teams);
     
-    console.log(`✅ Membre ajouté à l'équipe ${teams[teamIndex].teamName} (${teams[teamIndex].members} membres)`);
+    console.log(`✅ Membre ajouté à ${teams[teamIndex].teamName} (${teams[teamIndex].members} membres)`);
     res.json(teams[teamIndex]);
     
   } catch (error) {
@@ -120,7 +150,75 @@ router.patch('/:pin/join', async (req, res) => {
   }
 });
 
-// GET /teams - Liste toutes les équipes (pour debug/admin)
+// PATCH /teams/:pin/complete-question - Terminer une question et passer à la zone suivante
+router.patch('/:pin/complete-question', async (req, res) => {
+  try {
+    const { pin } = req.params;
+    const { questionId } = req.body;
+    
+    const teams = await readTeams();
+    const config = await readConfig();
+    
+    const teamIndex = teams.findIndex(t => t.teamPin === pin);
+    
+    if (teamIndex === -1) {
+      return res.status(404).json({ error: 'Équipe non trouvée' });
+    }
+    
+    const team = teams[teamIndex];
+    
+    // Ajoute la question complétée
+    if (questionId && !team.questionsCompleted.includes(questionId)) {
+      team.questionsCompleted.push(questionId);
+    }
+    
+    // Libère la zone actuelle
+    if (team.currentZone !== null) {
+      config.zones[team.currentZone] = 0;
+    }
+    
+    // Trouve la prochaine zone libre non visitée
+    const nextZone = findNextZone(team, config.zones);
+    
+    if (nextZone === null) {
+      // Toutes les zones visitées - partie terminée !
+      team.status = 'completed';
+      team.currentZone = null;
+      
+      await writeTeams(teams);
+      await writeConfig(config);
+      
+      console.log(`🎉 Équipe ${team.teamName} a terminé le jeu !`);
+      return res.json({ 
+        completed: true,
+        message: 'Félicitations ! Vous avez terminé toutes les zones !',
+        team 
+      });
+    }
+    
+    // Assigne la nouvelle zone
+    config.zones[nextZone] = team.teamPin;
+    team.currentZone = nextZone;
+    team.visitedZones.push(nextZone);
+    
+    await writeTeams(teams);
+    await writeConfig(config);
+    
+    console.log(`➡️ Équipe ${team.teamName}: Zone ${team.visitedZones[team.visitedZones.length - 2]} → Zone ${nextZone}`);
+    
+    res.json({ 
+      nextZone,
+      message: `Direction zone ${nextZone} !`,
+      team 
+    });
+    
+  } catch (error) {
+    console.error('❌ Erreur PATCH /teams/:pin/complete-question:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /teams - Liste toutes les équipes
 router.get('/', async (req, res) => {
   try {
     const teams = await readTeams();
@@ -131,11 +229,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-// DELETE /teams/:pin - Supprimer une équipe (pour cleanup)
+// DELETE /teams/:pin - Supprimer une équipe
 router.delete('/:pin', async (req, res) => {
   try {
     const { pin } = req.params;
     const teams = await readTeams();
+    const config = await readConfig();
     
     const teamIndex = teams.findIndex(t => t.teamPin === pin);
     
@@ -143,8 +242,17 @@ router.delete('/:pin', async (req, res) => {
       return res.status(404).json({ error: 'Équipe non trouvée' });
     }
     
-    const deletedTeam = teams.splice(teamIndex, 1)[0];
+    const deletedTeam = teams[teamIndex];
+    
+    // Libère la zone occupée par cette équipe
+    if (deletedTeam.currentZone !== null) {
+      config.zones[deletedTeam.currentZone] = 0;
+    }
+    
+    teams.splice(teamIndex, 1);
+    
     await writeTeams(teams);
+    await writeConfig(config);
     
     console.log(`🗑️ Équipe supprimée: ${deletedTeam.teamName}`);
     res.json({ message: 'Équipe supprimée', team: deletedTeam });

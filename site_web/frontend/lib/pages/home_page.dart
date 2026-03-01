@@ -4,6 +4,7 @@ import 'questions_page.dart';
 import '../theme/colors.dart';
 import '../theme/text_styles.dart';
 import '../theme/constants.dart';
+import 'config_page.dart';  
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -56,6 +57,16 @@ class HomePage extends StatelessWidget {
               onTap: () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (_) => const QrGeneratorPage()));
+              },
+            ),
+            const Divider(), 
+            ListTile(
+              leading: Icon(Icons.games, color: AppColors.highlight),
+              title: const Text('Gestion du jeu'), 
+              subtitle: const Text('Zones, équipes, sessions'), 
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminGamePage()));
               },
             ),
           ],
