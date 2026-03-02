@@ -27,14 +27,16 @@
   {
     "teamPin": "2885",
     "teamName": ",b,nbnn",
-    "members": 1,
+    "members": 2,
     "createdAt": "2026-03-01T22:42:43.124Z",
     "status": "active",
-    "currentZone": 3,
+    "currentZone": 5,
     "visitedZones": [
       0,
       2,
-      3
+      3,
+      4,
+      5
     ],
     "questionsCompleted": [
       "Q4"
@@ -48,6 +50,33 @@
       "Q4"
     ],
     "derniereActivite": "2026-03-01T22:44:23.971Z",
-    "timerSeconds": 99
+    "timerSeconds": 99,
+    "zoneEnteredAt": "2026-03-02T09:25:57.704Z",
+    "waitingReason": null
+  },
+  {
+    "teamPin": "2010",
+    "teamName": "jknkjn",
+    "members": 1,
+    "createdAt": "2026-03-02T09:16:42.450Z",
+    "status": "waiting",
+    "currentZone": null,
+    "visitedZones": [
+      0,
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      3
+    ],
+    "questionsCompleted": [
+      "Q4"
+    ],
+    "zoneEnteredAt": null,
+    "waitingReason": "timeout"
   }
 ]

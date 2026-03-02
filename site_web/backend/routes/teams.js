@@ -6,6 +6,9 @@ const { readConfig, writeConfig } = require('./config');
 
 const DATA_FILE = path.join(__dirname, '../data/teams.json');
 
+// ⬇️ NOUVEAU : Timeout de zone (5 minutes)
+const ZONE_TIMEOUT = 5 * 60 * 1000;  // 5 minutes en ms
+
 async function readTeams() {
   try {
     const data = await fs.readFile(DATA_FILE, 'utf8');
@@ -23,17 +26,103 @@ async function writeTeams(teams) {
   console.log('✅ Équipes sauvegardées');
 }
 
-// Trouve la prochaine zone libre non visitée
+// ⬇️ NOUVEAU : Nettoie les timeouts de zones
+async function cleanupZoneTimeouts() {
+  try {
+    const teams = await readTeams();
+    const config = await readConfig();
+    const now = Date.now();
+    let hasChanges = false;
+
+    teams.forEach(team => {
+      if (team.currentZone !== null && team.zoneEnteredAt) {
+        const timeInZone = now - new Date(team.zoneEnteredAt).getTime();
+        
+        if (timeInZone > ZONE_TIMEOUT) {
+          console.log(`⏰ TIMEOUT: ${team.teamName} expulsée de zone ${team.currentZone} (${Math.floor(timeInZone / 60000)}min)`);
+          
+          // Libère la zone
+          config.zones[team.currentZone] = 0;
+          
+          // Met l'équipe en attente
+          team.status = 'waiting';
+          team.waitingReason = 'timeout';
+          team.currentZone = null;
+          team.zoneEnteredAt = null;
+          
+          hasChanges = true;
+        }
+      }
+    });
+
+    if (hasChanges) {
+      await writeTeams(teams);
+      await writeConfig(config);
+      console.log('✅ Timeouts nettoyés');
+    }
+  } catch (error) {
+    console.error('❌ Erreur cleanup timeouts:', error);
+  }
+}
+
+// ⬇️ NOUVEAU : Trouve la prochaine zone disponible
 function findNextZone(team, zones) {
+  // 1. Cherche zones libres NON visitées
   for (let i = 0; i < zones.length; i++) {
     if (zones[i] === 0 && !team.visitedZones.includes(i)) {
       return i;
     }
   }
-  return null; // Toutes les zones visitées
+  
+  // 2. Si toutes visitées → Jeu terminé
+  if (team.visitedZones.length === zones.length) {
+    return null;  // Vraie victoire
+  }
+  
+  // 3. Toutes les zones non visitées sont occupées → En attente
+  return 'waiting';
 }
 
-// GET /teams/:pin - Vérifier si un PIN existe
+// ⬇️ NOUVEAU : Traite la file d'attente
+async function processWaitingQueue() {
+  try {
+    const teams = await readTeams();
+    const config = await readConfig();
+    let hasChanges = false;
+
+    const waitingTeams = teams.filter(t => t.status === 'waiting');
+    
+    for (const team of waitingTeams) {
+      const nextZone = findNextZone(team, config.zones);
+      
+      if (typeof nextZone === 'number') {
+        // Zone disponible !
+        config.zones[nextZone] = team.teamPin;
+        team.currentZone = nextZone;
+        team.visitedZones.push(nextZone);
+        team.status = 'active';
+        team.waitingReason = null;
+        team.zoneEnteredAt = new Date().toISOString();
+        
+        console.log(`✅ ${team.teamName} sort de la file d'attente → Zone ${nextZone}`);
+        hasChanges = true;
+      }
+    }
+
+    if (hasChanges) {
+      await writeTeams(teams);
+      await writeConfig(config);
+    }
+  } catch (error) {
+    console.error('❌ Erreur traitement file d\'attente:', error);
+  }
+}
+
+// ⬇️ Démarrage des nettoyages périodiques
+setInterval(cleanupZoneTimeouts, 30 * 1000);  // Toutes les 30 secondes
+setInterval(processWaitingQueue, 10 * 1000);  // Toutes les 10 secondes
+
+// GET /teams/:pin
 router.get('/:pin', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -91,13 +180,32 @@ router.post('/', async (req, res) => {
     // Assigner la première zone libre
     const startZone = findNextZone({ visitedZones: [] }, config.zones);
     
-    if (startZone === null) {
-      return res.status(400).json({ 
-        error: 'Aucune zone disponible' 
+    if (startZone === 'waiting') {
+      // Toutes les zones occupées → File d'attente
+      const newTeam = {
+        teamPin,
+        teamName,
+        members: 1,
+        createdAt: new Date().toISOString(),
+        status: 'waiting',
+        waitingReason: 'no_available_zone',
+        currentZone: null,
+        visitedZones: [],
+        questionsCompleted: [],
+        zoneEnteredAt: null,
+      };
+      
+      teams.push(newTeam);
+      await writeTeams(teams);
+      
+      console.log(`⏳ Équipe ${teamName} en file d'attente (PIN: ${teamPin})`);
+      return res.status(201).json({
+        ...newTeam,
+        message: 'Équipe créée en file d\'attente. Vous serez assigné à une zone dès qu\'une se libère.'
       });
     }
     
-    // Créer la nouvelle équipe
+    // Créer la nouvelle équipe avec zone
     const newTeam = {
       teamPin,
       teamName,
@@ -106,7 +214,8 @@ router.post('/', async (req, res) => {
       status: 'active',
       currentZone: startZone,
       visitedZones: [startZone],
-      questionsCompleted: []
+      questionsCompleted: [],
+      zoneEnteredAt: new Date().toISOString(),  // ⬅️ NOUVEAU
     };
     
     // Marquer la zone comme occupée
@@ -150,7 +259,7 @@ router.patch('/:pin/join', async (req, res) => {
   }
 });
 
-// PATCH /teams/:pin/complete-question - Terminer une question et passer à la zone suivante
+// PATCH /teams/:pin/complete-question - Terminer une question
 router.patch('/:pin/complete-question', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -172,18 +281,20 @@ router.patch('/:pin/complete-question', async (req, res) => {
       team.questionsCompleted.push(questionId);
     }
     
-    // Libère la zone actuelle
+    // ⬇️ SOLUTION 1 : Libère IMMÉDIATEMENT la zone actuelle
     if (team.currentZone !== null) {
       config.zones[team.currentZone] = 0;
+      console.log(`🔓 Zone ${team.currentZone} libérée par ${team.teamName}`);
     }
     
-    // Trouve la prochaine zone libre non visitée
+    // Trouve la prochaine zone
     const nextZone = findNextZone(team, config.zones);
     
+    // Cas 1: Toutes les zones visitées → Victoire !
     if (nextZone === null) {
-      // Toutes les zones visitées - partie terminée !
       team.status = 'completed';
       team.currentZone = null;
+      team.zoneEnteredAt = null;
       
       await writeTeams(teams);
       await writeConfig(config);
@@ -196,15 +307,34 @@ router.patch('/:pin/complete-question', async (req, res) => {
       });
     }
     
-    // Assigne la nouvelle zone
+    // Cas 2: Zones disponibles mais toutes occupées → File d'attente
+    if (nextZone === 'waiting') {
+      team.status = 'waiting';
+      team.waitingReason = 'all_zones_occupied';
+      team.currentZone = null;
+      team.zoneEnteredAt = null;
+      
+      await writeTeams(teams);
+      await writeConfig(config);
+      
+      console.log(`⏳ Équipe ${team.teamName} en file d'attente`);
+      return res.json({
+        waiting: true,
+        message: 'Toutes les zones sont occupées. Vous serez assigné automatiquement dès qu\'une se libère.',
+        team
+      });
+    }
+    
+    // Cas 3: Zone disponible → Assigne
     config.zones[nextZone] = team.teamPin;
     team.currentZone = nextZone;
     team.visitedZones.push(nextZone);
+    team.zoneEnteredAt = new Date().toISOString();  // ⬅️ NOUVEAU
     
     await writeTeams(teams);
     await writeConfig(config);
     
-    console.log(`➡️ Équipe ${team.teamName}: Zone ${team.visitedZones[team.visitedZones.length - 2]} → Zone ${nextZone}`);
+    console.log(`➡️ Équipe ${team.teamName}: Zone ${team.visitedZones[team.visitedZones.length - 2] || 'début'} → Zone ${nextZone}`);
     
     res.json({ 
       nextZone,
@@ -244,7 +374,7 @@ router.delete('/:pin', async (req, res) => {
     
     const deletedTeam = teams[teamIndex];
     
-    // Libère la zone occupée par cette équipe
+    // Libère la zone occupée
     if (deletedTeam.currentZone !== null) {
       config.zones[deletedTeam.currentZone] = 0;
     }
@@ -254,6 +384,9 @@ router.delete('/:pin', async (req, res) => {
     await writeTeams(teams);
     await writeConfig(config);
     
+    // Traite la file d'attente après suppression
+    await processWaitingQueue();
+    
     console.log(`🗑️ Équipe supprimée: ${deletedTeam.teamName}`);
     res.json({ message: 'Équipe supprimée', team: deletedTeam });
     
@@ -262,25 +395,5 @@ router.delete('/:pin', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-// PATCH /teams/:pin/progress - Mettre à jour la progression
-router.patch('/:pin/progress', async (req, res) => {
-  try {
-    const { pin } = req.params;
-    const { zone, statut, indicesRecuperes } = req.body;
-    const teams = await readTeams();
-    const index = teams.findIndex(t => t.teamPin === pin);
-    if (index === -1) return res.status(404).json({ error: 'Équipe non trouvée' });
 
-    teams[index].zone = zone ?? teams[index].zone ?? 0;
-    teams[index].statut = statut ?? teams[index].statut ?? 'en_cours';
-    teams[index].indicesRecuperes = indicesRecuperes ?? teams[index].indicesRecuperes ?? [];
-    teams[index].derniereActivite = new Date().toISOString();
-    teams[index].timerSeconds = req.body.timerSeconds ?? teams[index].timerSeconds ?? 0;
-    
-    await writeTeams(teams);
-    res.json(teams[index]);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
 module.exports = router;
