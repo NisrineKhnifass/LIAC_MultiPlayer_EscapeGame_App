@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../models/question.dart';
 import '../services/JsonService.dart';
-import '../services/team_service.dart';  // ⬅️ Ajouté
+import '../services/team_service.dart';
 import '../theme/app_theme.dart';
 import 'question_screen.dart';
+import 'waiting_screen.dart';  // ⬅️ NOUVEAU
 import '../widgets/timer_overlay.dart';
+import 'package:http/http.dart' as http;  // ⬅️ NOUVEAU
+import 'dart:convert';  // ⬅️ NOUVEAU
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
@@ -24,17 +27,64 @@ class QrScanScreen extends StatefulWidget {
 class _QrScanScreenState extends State<QrScanScreen> {
   bool scanned = false;
   String? currentTeamPin;  // ⬅️ Ajouté
+  bool _isCheckingStatus = false;  // ⬅️ NOUVEAU
+
+  static const String baseUrl = 'http://localhost:3000';  // ⬅️ NOUVEAU
 
   @override
   void initState() {
     super.initState();
     currentTeamPin = widget.teamPin;  // ⬅️ Ajouté
+    _checkTeamStatus();  // ⬅️ NOUVEAU: Vérifier le statut au démarrage
+  }
+
+  // ⬇️ NOUVEAU: Vérifier le statut de l'équipe
+  Future<void> _checkTeamStatus() async {
+    if (_isCheckingStatus) return;
+
+    final teamPin = await _getTeamPin();
+    if (teamPin == null) return;
+
+    setState(() => _isCheckingStatus = true);
+
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/teams/$teamPin'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final status = data['status'];
+        final waitingReason = data['waitingReason'];
+
+        // Si l'équipe est en attente à cause d'un timeout
+        if (status == 'waiting' && waitingReason == 'timeout') {
+          if (mounted) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => WaitingScreen(
+                  teamPin: teamPin,
+                  waitingReason: 'timeout',
+                ),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Erreur vérification statut: $e');
+    } finally {
+      if (mounted) {
+        setState(() => _isCheckingStatus = false);
+      }
+    }
   }
 
   // ⬇️ Ajouté : Récupère le PIN de l'équipe
   Future<String?> _getTeamPin() async {
     if (currentTeamPin != null) return currentTeamPin;
-    
+
     final team = await TeamService.getCurrentTeam();
     if (team != null) {
       currentTeamPin = team.teamPin;

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import 'qr_scan_screen.dart';
+import 'waiting_screen.dart';  // ⬅️ NOUVEAU
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
-import '../services/game_timer_service.dart'; 
-import '../widgets/timer_overlay.dart'; 
+import '../services/game_timer_service.dart';
+import '../widgets/timer_overlay.dart';
 import '../services/JsonService.dart';
 import 'dashboard_screen.dart';
 
@@ -129,6 +130,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
             nextZone = data['nextZone'];
             isGameCompleted = data['completed'] ?? false;
             completionMessage = data['message'];
+            // ⬇️ NOUVEAU: Gérer le cas "waiting"
+            _isWaitingForZone = data['waiting'] ?? false;
+            _waitingMessage = data['message'];
           });
         }
       } catch (e) {
@@ -138,6 +142,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
       _showHintAndContinue();
     }
   }
+
+  // ⬇️ NOUVEAU: Variable pour le cas "waiting"
+  bool _isWaitingForZone = false;
+  String? _waitingMessage;
 
   void _showHintAndContinue() {
     final zoneIndex = widget.allQuestions.indexOf(widget.question) + 1;
@@ -154,6 +162,21 @@ class _QuestionScreenState extends State<QuestionScreen> {
     if (isGameCompleted) {
       GameTimerService().stop();
     }
+
+    // ⬇️ NOUVEAU: Rediriger vers WaitingScreen si en attente
+    if (_isWaitingForZone) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => WaitingScreen(
+            teamPin: widget.teamPin,
+            waitingReason: 'no_available_zone',
+          ),
+        ),
+      );
+      return;
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -216,7 +239,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 Text(
                   'Vous avez terminé l\'Escape Game avec succès ! 🎉',
                   style: Theme.of(context).textTheme.bodyLarge,
-                  
+
                 )
               else ...[
                 Text(
