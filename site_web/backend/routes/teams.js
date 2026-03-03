@@ -6,8 +6,8 @@ const { readConfig, writeConfig } = require('./config');
 
 const DATA_FILE = path.join(__dirname, '../data/teams.json');
 
-// ⬇️ NOUVEAU : Timeout de zone (5 minutes)
-const ZONE_TIMEOUT = 5 * 60 * 1000;  // 5 minutes en ms
+// ⬇️ NOUVEAU : Timeout de zone par défaut (sera remplacé par config)
+const DEFAULT_ZONE_TIMEOUT = 30 * 60 * 1000;  // 30 minutes en ms
 
 async function readTeams() {
   try {
@@ -32,24 +32,26 @@ async function cleanupZoneTimeouts() {
     const teams = await readTeams();
     const config = await readConfig();
     const now = Date.now();
+    // ⬇️ Utilise le timeout de la config ou défaut
+    const zoneTimeout = config.zoneTimeout || DEFAULT_ZONE_TIMEOUT;
     let hasChanges = false;
 
     teams.forEach(team => {
       if (team.currentZone !== null && team.zoneEnteredAt) {
         const timeInZone = now - new Date(team.zoneEnteredAt).getTime();
-        
-        if (timeInZone > ZONE_TIMEOUT) {
+
+        if (timeInZone > zoneTimeout) {
           console.log(`⏰ TIMEOUT: ${team.teamName} expulsée de zone ${team.currentZone} (${Math.floor(timeInZone / 60000)}min)`);
-          
+
           // Libère la zone
           config.zones[team.currentZone] = 0;
-          
+
           // Met l'équipe en attente
           team.status = 'waiting';
           team.waitingReason = 'timeout';
           team.currentZone = null;
           team.zoneEnteredAt = null;
-          
+
           hasChanges = true;
         }
       }

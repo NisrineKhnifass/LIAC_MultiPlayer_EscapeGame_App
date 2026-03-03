@@ -9,43 +9,48 @@ const CONFIG_FILE = path.join(__dirname, '../data/config.json');
 // POST /game/start - Démarrer une nouvelle session de jeu
 router.post('/start', async (req, res) => {
   try {
-    const { totalZones } = req.body;
-    
+    const { totalZones, zoneTimeout } = req.body;
+
     // Validation
     if (!totalZones || totalZones < 3) {
-      return res.status(400).json({ 
-        error: 'totalZones doit être >= 3' 
+      return res.status(400).json({
+        error: 'totalZones doit être >= 3'
       });
     }
-    
+
+    // Timeout en minutes (défaut 30 min)
+    const timeoutMs = zoneTimeout ? zoneTimeout * 60 * 1000 : 30 * 60 * 1000;
+
     // Réinitialise la configuration
     // ⬇️ FORMULE: maxTeams = ⌊2Z/3⌋
     const maxTeams = Math.floor((2 * totalZones) / 3);
     const config = {
       totalZones: totalZones,
       maxTeams: maxTeams,
+      zoneTimeout: timeoutMs,
       zones: new Array(totalZones).fill(0)
     };
-    
+
     // Vide toutes les équipes
     const teams = [];
-    
+
     // Sauvegarde
     await fs.writeFile(CONFIG_FILE, JSON.stringify(config, null, 2), 'utf8');
     await fs.writeFile(TEAMS_FILE, JSON.stringify(teams, null, 2), 'utf8');
-    
+
     console.log('🎮 NOUVELLE SESSION DÉMARRÉE');
     console.log(`   - ${totalZones} zones disponibles`);
-    console.log(`   - Max ${config.maxTeams} équipes`);
+    console.log(`   - Max ${maxTeams} équipes`);
+    console.log(`   - Timeout zone: ${zoneTimeout || 30} minutes`);
     console.log(`   - Zones: ${JSON.stringify(config.zones)}`);
     console.log(`   - Équipes: []`);
-    
+
     res.json({
       message: 'Nouvelle session démarrée',
       config,
       teams
     });
-    
+
   } catch (error) {
     console.error('❌ Erreur POST /game/start:', error);
     res.status(500).json({ error: error.message });

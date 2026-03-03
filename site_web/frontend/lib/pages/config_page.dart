@@ -13,10 +13,11 @@ class AdminGamePage extends StatefulWidget {
 
 class _AdminGamePageState extends State<AdminGamePage> {
   final TextEditingController _zonesController = TextEditingController(text: '10');
+  final TextEditingController _timeoutController = TextEditingController(text: '30');  // ⬅️ NOUVEAU: timeout en minutes
   bool _isLoading = false;
   Map<String, dynamic>? _gameStatus;
-  Timer? _refreshTimer;  // ⬅️ NOUVEAU
-  bool _autoRefresh = true;  // ⬅️ NOUVEAU
+  Timer? _refreshTimer;
+  bool _autoRefresh = true;
 
   static const String baseUrl = 'http://localhost:3000';
 
@@ -24,13 +25,14 @@ class _AdminGamePageState extends State<AdminGamePage> {
   void initState() {
     super.initState();
     _loadGameStatus();
-    _startAutoRefresh();  // ⬅️ NOUVEAU
+    _startAutoRefresh();
   }
 
   @override
   void dispose() {
     _zonesController.dispose();
-    _refreshTimer?.cancel();  // ⬅️ NOUVEAU
+    _timeoutController.dispose();  // ⬅️ NOUVEAU
+    _refreshTimer?.cancel();
     super.dispose();
   }
 
@@ -72,20 +74,27 @@ class _AdminGamePageState extends State<AdminGamePage> {
   // Démarre une nouvelle session
   Future<void> _startNewSession() async {
     final zones = int.tryParse(_zonesController.text);
-    
+    final timeout = int.tryParse(_timeoutController.text);  // ⬅️ NOUVEAU
+
     if (zones == null || zones < 3) {
       _showError('Le nombre de zones doit être >= 3');
       return;
     }
 
-    // ⬇️ NOUVELLE FORMULE : maxTeams = ⌊2Z/3⌋
+    if (timeout == null || timeout < 1) {
+      _showError('Le timeout doit être >= 1 minute');
+      return;
+    }
+
+    // ⬇️ FORMULE : maxTeams = ⌊2Z/3⌋
     final maxTeams = (2 * zones / 3).floor();
 
     final confirmed = await _showConfirmDialog(
       'Démarrer nouvelle session ?',
       'Cela va supprimer toutes les équipes actuelles et réinitialiser les zones.\n\n'
       'Nombre de zones : $zones\n'
-      'Max équipes : $maxTeams'
+      'Max équipes : $maxTeams\n'
+      'Timeout zone : $timeout min'
     );
 
     if (!confirmed) return;
@@ -96,7 +105,10 @@ class _AdminGamePageState extends State<AdminGamePage> {
       final response = await http.post(
         Uri.parse('$baseUrl/game/start'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'totalZones': zones}),
+        body: jsonEncode({
+          'totalZones': zones,
+          'zoneTimeout': timeout,  // ⬅️ NOUVEAU: en minutes
+        }),
       );
 
       setState(() => _isLoading = false);
@@ -105,7 +117,8 @@ class _AdminGamePageState extends State<AdminGamePage> {
         final responseData = jsonDecode(response.body);
         final config = responseData['config'];
         final maxTeamsFromServer = config['maxTeams'];
-        _showSuccess('Nouvelle session démarrée !\n$zones zones, max $maxTeamsFromServer équipes');
+        final timeoutFromServer = (config['zoneTimeout'] as int) ~/ 60000;  // Convertir ms en min
+        _showSuccess('Nouvelle session démarrée !\n$zones zones, max $maxTeamsFromServer équipes, timeout ${timeoutFromServer}min');
         await _loadGameStatus();
       } else {
         _showError('Erreur: ${response.body}');
@@ -255,19 +268,44 @@ class _AdminGamePageState extends State<AdminGamePage> {
                       style: TextStyle(color: Colors.grey),
                     ),
                     const SizedBox(height: 20),
-                    TextField(
-                      controller: _zonesController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: 'Nombre de zones',
-                        hintText: 'Ex: 10',
-                        prefixIcon: const Icon(Icons.map),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
+                    // ⬇️ NOUVEAU: Ligne avec 2 champs
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _zonesController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: 'Nombre de zones',
+                              hintText: 'Ex: 10',
+                              prefixIcon: const Icon(Icons.map),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
                         ),
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: TextField(
+                            controller: _timeoutController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: 'Timeout zone (min)',
+                              hintText: 'Ex: 30',
+                              prefixIcon: const Icon(Icons.timer),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 16),

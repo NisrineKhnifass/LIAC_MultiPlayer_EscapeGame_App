@@ -5,16 +5,25 @@ const path = require('path');
 
 const CONFIG_FILE = path.join(__dirname, '../data/config.json');
 
+// Timeout par défaut (30 minutes en ms)
+const DEFAULT_ZONE_TIMEOUT = 30 * 60 * 1000;
+
 // Lit la config
 async function readConfig() {
   try {
     const data = await fs.readFile(CONFIG_FILE, 'utf8');
-    return JSON.parse(data);
+    const config = JSON.parse(data);
+    // Assure que zoneTimeout existe
+    if (!config.zoneTimeout) {
+      config.zoneTimeout = DEFAULT_ZONE_TIMEOUT;
+    }
+    return config;
   } catch (error) {
     console.log('⚠️ Fichier config.json non trouvé, création...');
     const defaultConfig = {
       totalZones: 10,
       maxTeams: 8,
+      zoneTimeout: DEFAULT_ZONE_TIMEOUT,
       zones: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     };
     await fs.mkdir(path.dirname(CONFIG_FILE), { recursive: true });
