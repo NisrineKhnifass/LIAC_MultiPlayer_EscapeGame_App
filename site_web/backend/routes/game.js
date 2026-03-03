@@ -19,10 +19,12 @@ router.post('/start', async (req, res) => {
     }
     
     // Réinitialise la configuration
+    // ⬇️ FORMULE: maxTeams = ⌊2Z/3⌋
+    const maxTeams = Math.floor((2 * totalZones) / 3);
     const config = {
       totalZones: totalZones,
-      maxTeams: totalZones - 2,
-      zones: new Array(totalZones).fill(0)  // ⬅️ Toutes les zones VIDES
+      maxTeams: maxTeams,
+      zones: new Array(totalZones).fill(0)
     };
     
     // Vide toutes les équipes

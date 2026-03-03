@@ -1,82 +1,54 @@
 [
   {
-    "teamPin": "3733",
-    "teamName": "mmmm",
+    "teamPin": "4743",
+    "teamName": "jjj",
     "members": 1,
-    "createdAt": "2026-03-01T22:30:54.012Z",
+    "createdAt": "2026-03-03T11:49:14.905Z",
+    "status": "active",
+    "currentZone": 0,
+    "visitedZones": [
+      0
+    ],
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-03T11:49:14.905Z"
+  },
+  {
+    "teamPin": "5712",
+    "teamName": "bbbb",
+    "members": 1,
+    "createdAt": "2026-03-03T11:50:16.096Z",
     "status": "active",
     "currentZone": 1,
     "visitedZones": [
-      0,
       1
     ],
-    "questionsCompleted": [
-      "Q4"
-    ],
-    "zone": 4,
-    "statut": "en_cours",
-    "indicesRecuperes": [
-      "Q1",
-      "Q2",
-      "Q3",
-      "Q4"
-    ],
-    "derniereActivite": "2026-03-01T22:31:14.574Z",
-    "timerSeconds": 19
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-03T11:50:16.096Z"
   },
   {
-    "teamPin": "2885",
-    "teamName": ",b,nbnn",
-    "members": 2,
-    "createdAt": "2026-03-01T22:42:43.124Z",
-    "status": "active",
-    "currentZone": 5,
-    "visitedZones": [
-      0,
-      2,
-      3,
-      4,
-      5
-    ],
-    "questionsCompleted": [
-      "Q4"
-    ],
-    "zone": 4,
-    "statut": "en_cours",
-    "indicesRecuperes": [
-      "Q1",
-      "Q2",
-      "Q3",
-      "Q4"
-    ],
-    "derniereActivite": "2026-03-01T22:44:23.971Z",
-    "timerSeconds": 99,
-    "zoneEnteredAt": "2026-03-02T09:25:57.704Z",
-    "waitingReason": null
-  },
-  {
-    "teamPin": "2010",
-    "teamName": "jknkjn",
+    "teamPin": "3569",
+    "teamName": "bbbb",
     "members": 1,
-    "createdAt": "2026-03-02T09:16:42.450Z",
-    "status": "waiting",
-    "currentZone": null,
+    "createdAt": "2026-03-03T11:50:33.734Z",
+    "status": "active",
+    "currentZone": 2,
     "visitedZones": [
-      0,
-      2,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
+      2
+    ],
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-03T11:50:33.734Z"
+  },
+  {
+    "teamPin": "4153",
+    "teamName": "kkkkk",
+    "members": 1,
+    "createdAt": "2026-03-03T11:50:44.314Z",
+    "status": "active",
+    "currentZone": 3,
+    "visitedZones": [
       3
     ],
-    "questionsCompleted": [
-      "Q4"
-    ],
-    "zoneEnteredAt": null,
-    "waitingReason": "timeout"
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-03T11:50:44.314Z"
   }
 ]

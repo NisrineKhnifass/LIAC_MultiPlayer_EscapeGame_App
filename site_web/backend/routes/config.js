@@ -54,8 +54,8 @@ router.post('/zones', async (req, res) => {
     const config = await readConfig();
     
     config.totalZones = totalZones;
-    config.maxTeams = totalZones - 2;
-    
+    config.maxTeams = Math.floor((2 * totalZones) / 3);  
+      
     // Réinitialise le tableau des zones (toutes libres)
     config.zones = new Array(totalZones).fill(0);
     

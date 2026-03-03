@@ -78,11 +78,14 @@ class _AdminGamePageState extends State<AdminGamePage> {
       return;
     }
 
+    // ⬇️ NOUVELLE FORMULE : maxTeams = ⌊2Z/3⌋
+    final maxTeams = (2 * zones / 3).floor();
+
     final confirmed = await _showConfirmDialog(
       'Démarrer nouvelle session ?',
       'Cela va supprimer toutes les équipes actuelles et réinitialiser les zones.\n\n'
       'Nombre de zones : $zones\n'
-      'Max équipes : ${zones - 2}'
+      'Max équipes : $maxTeams'
     );
 
     if (!confirmed) return;
@@ -99,7 +102,10 @@ class _AdminGamePageState extends State<AdminGamePage> {
       setState(() => _isLoading = false);
 
       if (response.statusCode == 200) {
-        _showSuccess('Nouvelle session démarrée !\n$zones zones, max ${zones - 2} équipes');
+        final responseData = jsonDecode(response.body);
+        final config = responseData['config'];
+        final maxTeamsFromServer = config['maxTeams'];
+        _showSuccess('Nouvelle session démarrée !\n$zones zones, max $maxTeamsFromServer équipes');
         await _loadGameStatus();
       } else {
         _showError('Erreur: ${response.body}');
@@ -377,6 +383,7 @@ class _AdminGamePageState extends State<AdminGamePage> {
                     ),
                   ],
                 ),
+                // ⬇️ MODIFIÉ : Indicateur visuel du refresh
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(

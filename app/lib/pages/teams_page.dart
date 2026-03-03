@@ -60,7 +60,7 @@ class _TeamsPageState extends State<TeamsPage> {
                 autofocus: true,
                 maxLength: 20,
                 decoration: const InputDecoration(
-                  hintText: 'ex: Les Debuggers',
+                  hintText: 'ex: Vikings',
                   counterText: '',
                 ),
                 onSubmitted: (_) => _confirmCreateTeam(),
