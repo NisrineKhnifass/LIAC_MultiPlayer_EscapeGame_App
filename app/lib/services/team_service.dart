@@ -3,20 +3,18 @@ import 'package:http/http.dart' as http;
 
 class TeamService {
   static const String baseUrl = 'http://localhost:3000';
-  
-  // Modèle équipe
+
   static Team? _currentTeam;
-  
+
   static Team? get currentTeam => _currentTeam;
-  
-  // Récupérer une équipe par son PIN
+
   static Future<Team?> getTeamByPin(String pin) async {
     try {
       final response = await http.get(
         Uri.parse('$baseUrl/teams/$pin'),
         headers: {'Content-Type': 'application/json'},
       );
-      
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         _currentTeam = Team.fromJson(data);
@@ -27,29 +25,24 @@ class TeamService {
     }
     return null;
   }
-  
-  // Sauvegarder l'équipe courante (à appeler après connexion)
+
   static void setCurrentTeam(Team team) {
     _currentTeam = team;
   }
-  
-  // Récupérer l'équipe courante
+
   static Future<Team?> getCurrentTeam() async {
     return _currentTeam;
   }
-  
-  // Vérifier si une équipe est connectée
+
   static bool isLoggedIn() {
     return _currentTeam != null;
   }
-  
-  // Déconnexion
+
   static void logout() {
     _currentTeam = null;
   }
 }
 
-// Modèle Team
 class Team {
   final String teamPin;
   final String teamName;
@@ -59,7 +52,7 @@ class Team {
   final int? currentZone;
   final List<int> visitedZones;
   final List<String> questionsCompleted;
-  
+
   Team({
     required this.teamPin,
     required this.teamName,
@@ -70,7 +63,7 @@ class Team {
     required this.visitedZones,
     required this.questionsCompleted,
   });
-  
+
   factory Team.fromJson(Map<String, dynamic> json) {
     return Team(
       teamPin: json['teamPin'],
@@ -83,7 +76,7 @@ class Team {
       questionsCompleted: List<String>.from(json['questionsCompleted'] ?? []),
     );
   }
-  
+
   Map<String, dynamic> toJson() {
     return {
       'teamPin': teamPin,

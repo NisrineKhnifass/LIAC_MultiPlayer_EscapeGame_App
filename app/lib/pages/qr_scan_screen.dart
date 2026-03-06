@@ -5,19 +5,19 @@ import '../services/JsonService.dart';
 import '../services/team_service.dart';
 import '../theme/app_theme.dart';
 import 'question_screen.dart';
-import 'waiting_screen.dart';  // ⬅️ NOUVEAU
+import 'waiting_screen.dart';
 import '../widgets/timer_overlay.dart';
-import 'package:http/http.dart' as http;  // ⬅️ NOUVEAU
-import 'dart:convert';  // ⬅️ NOUVEAU
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
-  final String? teamPin;  // ⬅️ Ajouté
-  
+  final String? teamPin;
+
   const QrScanScreen({
     super.key,
     required this.questions,
-    this.teamPin,  // ⬅️ Ajouté
+    this.teamPin,
   });
 
   @override
@@ -25,20 +25,19 @@ class QrScanScreen extends StatefulWidget {
 }
 
 class _QrScanScreenState extends State<QrScanScreen> {
-  bool scanned = false;
-  String? currentTeamPin;  // ⬅️ Ajouté
-  bool _isCheckingStatus = false;  // ⬅️ NOUVEAU
+  bool _scanned = false;
+  String? _currentTeamPin;
+  bool _isCheckingStatus = false;
 
-  static const String baseUrl = 'http://localhost:3000';  // ⬅️ NOUVEAU
+  static const String baseUrl = 'http://localhost:3000';
 
   @override
   void initState() {
     super.initState();
-    currentTeamPin = widget.teamPin;  // ⬅️ Ajouté
-    _checkTeamStatus();  // ⬅️ NOUVEAU: Vérifier le statut au démarrage
+    _currentTeamPin = widget.teamPin;
+    _checkTeamStatus();
   }
 
-  // ⬇️ NOUVEAU: Vérifier le statut de l'équipe
   Future<void> _checkTeamStatus() async {
     if (_isCheckingStatus) return;
 
@@ -57,7 +56,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
         final status = data['status'];
         final waitingReason = data['waitingReason'];
 
-        // Si l'équipe est en attente à cause d'un timeout
         if (status == 'waiting' && waitingReason == 'timeout') {
           if (mounted) {
             Navigator.pushReplacement(
@@ -81,14 +79,13 @@ class _QrScanScreenState extends State<QrScanScreen> {
     }
   }
 
-  // ⬇️ Ajouté : Récupère le PIN de l'équipe
   Future<String?> _getTeamPin() async {
-    if (currentTeamPin != null) return currentTeamPin;
+    if (_currentTeamPin != null) return _currentTeamPin;
 
     final team = await TeamService.getCurrentTeam();
     if (team != null) {
-      currentTeamPin = team.teamPin;
-      return currentTeamPin;
+      _currentTeamPin = team.teamPin;
+      return _currentTeamPin;
     }
     return null;
   }
@@ -120,32 +117,29 @@ class _QrScanScreenState extends State<QrScanScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Caméra plein écran
           MobileScanner(
             onDetect: (capture) async {
-              if (scanned) return;
+              if (_scanned) return;
               if (capture.barcodes.isEmpty) return;
 
               final barcode = capture.barcodes.first.displayValue;
               if (barcode == null || barcode.isEmpty) return;
 
-              setState(() => scanned = true);
+              setState(() => _scanned = true);
 
-              print("QR SCANNÉ = $barcode");  // Debug
+              print("QR SCANNÉ = $barcode");
 
               try {
                 final questions = await JsonService.getQuestions();
-                
-                // Extrait l'ID depuis "QUESTION:Q9"
+
                 final qrId = barcode.trim().replaceAll('QUESTION:', '').trim();
-                
+
                 final question = questions.firstWhere((q) {
                   return q.id.trim() == qrId;
                 });
 
-                // ⬇️ Ajouté : Récupère le PIN de l'équipe
                 final teamPin = await _getTeamPin();
-                
+
                 if (teamPin == null) {
                   print("⚠️ Attention: Pas de PIN d'équipe trouvé");
                 }
@@ -162,7 +156,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                 );
               } catch (e) {
                 print("ERREUR SCAN = $e");
-                
+
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -175,13 +169,12 @@ class _QrScanScreenState extends State<QrScanScreen> {
                     ),
                   );
                 }
-                
-                setState(() => scanned = false);
+
+                setState(() => _scanned = false);
               }
             },
           ),
 
-          // Overlay sombre sur les bords
           Container(
             decoration: BoxDecoration(
               gradient: RadialGradient(
@@ -195,7 +188,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
             ),
           ),
 
-          // Cadre de scan
           Center(
             child: Container(
               width: 240,
@@ -209,7 +201,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ),
               child: Stack(
                 children: [
-                  // Coins rouge vif
                   _Corner(top: true, left: true),
                   _Corner(top: true, left: false),
                   _Corner(top: false, left: true),
@@ -219,7 +210,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
             ),
           ),
 
-          // Texte bas
           Positioned(
             bottom: 60,
             left: 0,
@@ -252,7 +242,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
   }
 }
 
-// Coins décoratifs du cadre
 class _Corner extends StatelessWidget {
   final bool top;
   final bool left;

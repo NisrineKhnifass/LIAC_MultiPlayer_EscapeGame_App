@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
-import '../services/team_service.dart';  // ⬅️ Ajouté depuis merging_final
+import '../services/team_service.dart';
 import 'home_screen.dart';
 import '../services/game_timer_service.dart';
 
@@ -22,9 +22,7 @@ class _TeamsPageState extends State<TeamsPage> {
   String? _createdPin;
   String? _teamName;
 
-  // ⬇️ URL du backend - change selon environnement
   static const String backendUrl = 'http://localhost:3000/teams';
-  // Pour production : 'https://backend-green-grass-3790.fly.dev/teams'
 
   void _showCreateTeamDialog() {
     showDialog(
@@ -41,7 +39,7 @@ class _TeamsPageState extends State<TeamsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'NOM D\'ÉQUIPE',
+                "NOM D'ÉQUIPE",
                 style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 11,
@@ -116,7 +114,7 @@ class _TeamsPageState extends State<TeamsPage> {
   void _confirmCreateTeam() async {
     final name = _teamNameController.text.trim();
     if (name.isEmpty) {
-      _showError('Veuillez entrer un nom d\'équipe');
+      _showError("Veuillez entrer un nom d'équipe");
       return;
     }
     if (name.length < 3) {
@@ -137,10 +135,7 @@ class _TeamsPageState extends State<TeamsPage> {
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final teamData = jsonDecode(response.body);
-        
-        // ⬇️ AJOUTÉ : Sauvegarde l'équipe dans TeamService
         TeamService.setCurrentTeam(Team.fromJson(teamData));
-        
         setState(() {
           _isCreatingTeam = false;
           _createdPin = pin;
@@ -188,9 +183,8 @@ class _TeamsPageState extends State<TeamsPage> {
       final teamData = jsonDecode(checkResponse.body);
       final teamName = teamData['teamName'] ?? 'Équipe $pin';
 
-      // ⬇️ FIX : Sauvegarder l'équipe AVANT de patcher
       TeamService.setCurrentTeam(Team.fromJson(teamData));
-      
+
       await http.patch(Uri.parse('$backendUrl/$pin/join'));
 
       setState(() => _isJoiningTeam = false);
@@ -265,7 +259,6 @@ class _TeamsPageState extends State<TeamsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header
         Text(
           'ÉQUIPES',
           style: TextStyle(
@@ -283,7 +276,6 @@ class _TeamsPageState extends State<TeamsPage> {
 
         const SizedBox(height: 48),
 
-        // Card Créer
         _SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,7 +327,6 @@ class _TeamsPageState extends State<TeamsPage> {
 
         const SizedBox(height: 16),
 
-        // Séparateur
         Row(
           children: [
             const Expanded(child: Divider()),
@@ -349,7 +340,6 @@ class _TeamsPageState extends State<TeamsPage> {
 
         const SizedBox(height: 16),
 
-        // Card Rejoindre
         _SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

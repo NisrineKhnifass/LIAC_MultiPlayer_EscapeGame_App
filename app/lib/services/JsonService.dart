@@ -7,47 +7,43 @@ import 'game_timer_service.dart';
 class JsonService {
   static const String baseUrl = 'http://localhost:3000';
 
-  // Mettre à jour la progression de l'équipe
   static Future<void> updateProgress({
     required String pin,
     required int zone,
-    required String statut,
-    required List<String> indicesRecuperes,
+    required String status,
+    required List<String> collectedClues,
   }) async {
     await http.patch(
       Uri.parse('$baseUrl/teams/$pin/progress'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'zone': zone,
-        'statut': statut,
-        'indicesRecuperes': indicesRecuperes,
-        'timerSeconds': GameTimerService().seconds, 
-
+        'statut': status,
+        'indicesRecuperes': collectedClues,
+        'timerSeconds': GameTimerService().seconds,
       }),
     );
   }
-  // Récupérer toutes les équipes pour le dashboard
+
   static Future<List<dynamic>> getAllTeams() async {
     final response = await http.get(Uri.parse('$baseUrl/teams'));
     if (response.statusCode != 200) throw Exception('Erreur');
     return jsonDecode(response.body) as List<dynamic>;
   }
 
-  // Récupérer le statut du jeu (config + stats)
   static Future<Map<String, dynamic>> getGameStatus() async {
     final response = await http.get(Uri.parse('$baseUrl/game/status'));
     if (response.statusCode != 200) throw Exception('Erreur');
     return jsonDecode(response.body) as Map<String, dynamic>;
   }
-  static Future<List<Question>> getQuestions() async {
-    //  Récupérer le niveau du jour
-    final niveauRes = await http.get(Uri.parse('$baseUrl/niveau-du-jour'));
-    if (niveauRes.statusCode != 200) throw Exception('Impossible de récupérer le niveau du jour');
-    final int niveau = jsonDecode(niveauRes.body)['niveau'] as int;
 
-    //  Récupérer les questions du bon niveau
+  static Future<List<Question>> getQuestions() async {
+    final levelRes = await http.get(Uri.parse('$baseUrl/niveau-du-jour'));
+    if (levelRes.statusCode != 200) throw Exception('Impossible de récupérer le niveau du jour');
+    final int level = jsonDecode(levelRes.body)['niveau'] as int;
+
     final now = DateTime.now().millisecondsSinceEpoch;
-    final response = await http.get(Uri.parse('$baseUrl/questions/niveau$niveau?timestamp=$now'));
+    final response = await http.get(Uri.parse('$baseUrl/questions/niveau$level?timestamp=$now'));
     if (response.statusCode != 200) throw Exception('Impossible de récupérer les questions');
 
     final List<dynamic> data = jsonDecode(response.body);
@@ -61,7 +57,7 @@ class JsonService {
       body: jsonEncode(question.toJsonWithoutId()),
     );
     if (response.statusCode != 200 && response.statusCode != 201) {
-      throw Exception('Impossible d\'ajouter la question');
+      throw Exception("Impossible d'ajouter la question");
     }
     return Question.fromJson(jsonDecode(response.body));
   }

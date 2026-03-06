@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'colors.dart';
 
 class AppTextStyles {
-  // Headings - épurés
   static const h1 = TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.w600,
@@ -26,7 +25,6 @@ class AppTextStyles {
     height: 1.4,
   );
   
-  // Body
   static const body = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
@@ -48,7 +46,6 @@ class AppTextStyles {
     height: 1.4,
   );
   
-  // Labels
   static const label = TextStyle(
     fontSize: 14,
     fontWeight: FontWeight.w500,

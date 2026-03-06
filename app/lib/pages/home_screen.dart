@@ -14,7 +14,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<Question> questions = [];
+  List<Question> _questions = [];
   bool _isLoading = true;
 
   @override
@@ -22,7 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     JsonService.getQuestions().then((q) {
       setState(() {
-        questions = q;
+        _questions = q;
         _isLoading = false;
       });
     }).catchError((e) {
@@ -43,7 +43,6 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
                   Text(
                     'MISSION',
                     style: TextStyle(
@@ -55,13 +54,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'L\'enquête\ncommence.',
+                    "L'enquête\ncommence.",
                     style: Theme.of(context).textTheme.displayLarge,
                   ),
 
                   const SizedBox(height: 32),
 
-                  // Card contexte
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
@@ -99,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         Text(
                           'Hier soir, le projet a crashé et le code a été corrompu. '
                           'Un développeur est malheureusement décédé (paix à son code)...\n\n'
-                          'Quatre membres de l\'équipe étaient encore connectés après minuit.',
+                          "Quatre membres de l'équipe étaient encore connectés après minuit.",
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 24),
@@ -143,7 +141,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 32),
 
-                  // Bouton
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -154,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) =>
-                                      QrScanScreen(questions: questions),
+                                      QrScanScreen(questions: _questions),
                                 ),
                               );
                             },
@@ -170,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               mainAxisAlignment:
                                   MainAxisAlignment.center,
                               children: [
-                                Text('COMMENCER L\'ENQUÊTE'),
+                                Text("COMMENCER L'ENQUÊTE"),
                                 SizedBox(width: 10),
                                 Icon(Icons.arrow_forward,
                                     size: 18),
@@ -193,7 +190,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // TIMER GLOBAL
           const TimerOverlay(),
         ],
       ),

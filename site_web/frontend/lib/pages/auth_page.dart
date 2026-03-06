@@ -22,14 +22,14 @@ class _AuthPageState extends State<AuthPage> {
   bool _isLoading = false;
 
   static const String _validLogin = "admin";
-  static const String _validPasswordHash = 
+  static const String _validPasswordHash =
       "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9";
 
   String _hashPassword(String password) {
     return sha256.convert(utf8.encode(password)).toString();
   }
 
-  void _authentifier() async {
+  void _authenticate() async {
     final login = _loginController.text.trim();
     final password = _passwordController.text.trim();
 
@@ -104,7 +104,7 @@ class _AuthPageState extends State<AuthPage> {
                 const SizedBox(height: AppConstants.spacingL),
                 CustomButton(
                   text: 'Se connecter',
-                  onPressed: _authentifier,
+                  onPressed: _authenticate,
                   isLoading: _isLoading,
                   fullWidth: true,
                 ),

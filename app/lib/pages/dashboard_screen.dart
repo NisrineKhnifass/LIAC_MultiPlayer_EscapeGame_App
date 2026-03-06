@@ -14,13 +14,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _teams = [];
   bool _isLoading = true;
   Timer? _refreshTimer;
-  int _totalZones = 10;  // ⬅️ MODIFIÉ : 10 par défaut (correspond au backend)
+  int _totalZones = 10;
 
   @override
   void initState() {
     super.initState();
     _loadTeams();
-    // Refresh auto toutes les 10 secondes
     _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) => _loadTeams());
   }
 
@@ -38,11 +37,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       setState(() {
         _teams = teams;
-        _totalZones = config?['totalZones'] ?? 10;  // ⬅️ MODIFIÉ : récupère depuis backend
+        _totalZones = config?['totalZones'] ?? 10;
         _isLoading = false;
       });
-      
-      print('✅ Dashboard: ${_teams.length} équipes, $_totalZones zones');  // Debug
     } catch (e) {
       print('❌ Erreur chargement dashboard: $e');
       setState(() => _isLoading = false);
@@ -50,25 +47,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Color _getZoneColor(dynamic team) {
-    final statut = team['status'] ?? 'active';  // ⬅️ FIX : 'status' pas 'statut'
-    final zone = team['currentZone'] ?? 0;  // ⬅️ FIX : 'currentZone' pas 'zone'
-    if (statut == 'completed') return AppColors.success;  // ⬅️ FIX : 'completed' pas 'termine'
+    final status = team['status'] ?? 'active';
+    final zone = team['currentZone'] ?? 0;
+    if (status == 'completed') return AppColors.success;
     if (zone > 0) return AppColors.warning;
     return Colors.grey.shade400;
   }
 
-  String _getStatutLabel(dynamic team) {
-    final zone = team['currentZone'] ?? 0;  // ⬅️ FIX
-    final statut = team['status'] ?? 'active';  // ⬅️ FIX
-    if (statut == 'completed') return 'Terminé ✓';  // ⬅️ FIX
-    if (zone >= 0) return 'Zone $zone — En cours';  // ⬅️ FIX : >= 0 (zone 0 est valide)
+  String _getStatusLabel(dynamic team) {
+    final zone = team['currentZone'] ?? 0;
+    final status = team['status'] ?? 'active';
+    if (status == 'completed') return 'Terminé ✓';
+    if (zone >= 0) return 'Zone $zone — En cours';
     return 'En attente';
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('DASHBOARD', style: TextStyle(fontFamily: 'BebasNeue', letterSpacing: 4)),
@@ -92,7 +87,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 )
               : Column(
                   children: [
-                    // Stats globales
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
@@ -116,12 +110,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ),
 
-                    // Carte du parcours (schématique)
                     _buildParcours(),
 
                     const SizedBox(height: 8),
 
-                    // Liste équipes
                     Expanded(
                       child: ListView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -129,7 +121,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         itemBuilder: (context, index) {
                           final team = _teams[index];
                           final color = _getZoneColor(team);
-                          final visitedZones = (team['visitedZones'] as List?)?.length ?? 0;  // ⬅️ FIX
+                          final visitedZones = (team['visitedZones'] as List?)?.length ?? 0;
 
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10),
@@ -144,7 +136,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             child: Row(
                               children: [
-                                // Avatar zone
                                 Container(
                                   width: 48,
                                   height: 48,
@@ -154,7 +145,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                   child: Center(
                                     child: Text(
-                                      '${team['currentZone'] ?? 0}',  // ⬅️ FIX
+                                      '${team['currentZone'] ?? 0}',
                                       style: TextStyle(
                                         color: color,
                                         fontSize: 20,
@@ -165,7 +156,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 14),
-                                // Infos
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,13 +169,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        _getStatutLabel(team),
+                                        _getStatusLabel(team),
                                         style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600),
                                       ),
                                     ],
                                   ),
                                 ),
-                                // Zones visitées badge
                                 Column(
                                   children: [
                                     Container(
@@ -195,7 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         borderRadius: BorderRadius.circular(20),
                                       ),
                                       child: Text(
-                                        '$visitedZones/$_totalZones zones',  // ⬅️ FIX
+                                        '$visitedZones/$_totalZones zones',
                                         style: TextStyle(
                                           color: AppColors.primary,
                                           fontSize: 12,
@@ -259,15 +248,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('PARCOURS', style: TextStyle(fontFamily: 'BebasNeue', letterSpacing: 3, fontSize: 14, color: AppColors.primary)),
-                Text('$_totalZones zones', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),  // ⬅️ AJOUTÉ
+                Text('$_totalZones zones', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
               ],
             ),
             const SizedBox(height: 12),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: List.generate(_totalZones, (i) {  // ⬅️ FIX : utilise _totalZones au lieu de maxZone
-                  final zone = i;  // ⬅️ FIX : zone commence à 0
+                children: List.generate(_totalZones, (i) {
+                  final zone = i;
                   final teamsHere = _teams.where((t) => (t['currentZone'] ?? -1) == zone).length;
                   final teamsPast = _teams.where((t) => (t['visitedZones'] as List?)?.contains(zone) == true).length;
 
@@ -299,7 +288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ],
                         ],
                       ),
-                      if (i < _totalZones - 1)  // ⬅️ FIX
+                      if (i < _totalZones - 1)
                         Container(width: 24, height: 2, color: zoneColor.withOpacity(0.4)),
                     ],
                   );

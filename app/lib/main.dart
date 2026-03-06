@@ -15,7 +15,7 @@ class MyApp extends StatelessWidget {
       title: 'LIAC',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system, // suit le mode du téléphone
+      themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
       home: const SplashScreen(),
     );

@@ -17,9 +17,9 @@ class QuestionsListPage extends StatefulWidget {
 }
 
 class _QuestionsListPageState extends State<QuestionsListPage> {
-  List<Question> questions = [];
-  bool isLoading = true;
-  String? errorMessage;
+  List<Question> _questions = [];
+  bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -29,19 +29,19 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
 
   Future<void> _loadQuestions() async {
     setState(() {
-      isLoading = true;
-      errorMessage = null;
+      _isLoading = true;
+      _errorMessage = null;
     });
     try {
       final loadedQuestions = await JsonService.getQuestions();
       setState(() {
-        questions = loadedQuestions;
-        isLoading = false;
+        _questions = loadedQuestions;
+        _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        errorMessage = 'Erreur: $e';
-        isLoading = false;
+        _errorMessage = 'Erreur: $e';
+        _isLoading = false;
       });
     }
   }
@@ -89,39 +89,39 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Questions (${questions.length})'),
+        title: Text('Questions (${_questions.length})'),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions),
         ],
       ),
-      body: isLoading
+      body: _isLoading
           ? const LoadingIndicator()
-          : errorMessage != null
+          : _errorMessage != null
               ? EmptyState(
                   icon: Icons.error_outline,
                   title: 'Erreur',
-                  subtitle: errorMessage,
+                  subtitle: _errorMessage,
                   action: CustomButton(
                     text: 'Réessayer',
                     onPressed: _loadQuestions,
                   ),
                 )
-              : questions.isEmpty
+              : _questions.isEmpty
                   ? EmptyState(
                       icon: Icons.inbox_outlined,
                       title: 'Aucune question',
                       subtitle: 'Ajoutez des questions depuis "Questions"',
                     )
                   : ListView.builder(
-                      itemCount: questions.length,
+                      itemCount: _questions.length,
                       padding: const EdgeInsets.all(AppConstants.spacingM),
                       itemBuilder: (context, index) {
-                        final q = questions[index];
+                        final q = _questions[index];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
                           child: CustomCard(
                             child: ExpansionTile(
-                              title: Text('${q.id}: ${q.enonce}', style: AppTextStyles.h3),
+                              title: Text('${q.id}: ${q.statement}', style: AppTextStyles.h3),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -140,12 +140,12 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
                                     children: [
                                       Text('Choix', style: AppTextStyles.label),
                                       const SizedBox(height: AppConstants.spacingS),
-                                      ...q.choix.asMap().entries.map((e) => Text(
-                                            '${e.key + 1}. ${e.value}${e.key == q.bonneReponse ? " ✓" : ""}',
+                                      ...q.choices.asMap().entries.map((e) => Text(
+                                            '${e.key + 1}. ${e.value}${e.key == q.correctAnswer ? " ✓" : ""}',
                                             style: AppTextStyles.body,
                                           )),
                                       const SizedBox(height: AppConstants.spacingM),
-                                      Text('Indice: ${q.indice}', style: AppTextStyles.small),
+                                      Text('Indice: ${q.hint}', style: AppTextStyles.small),
                                     ],
                                   ),
                                 ),

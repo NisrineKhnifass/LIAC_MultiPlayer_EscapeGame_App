@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'dart:async';  // ⬅️ NOUVEAU
+import 'dart:async';
 
 class AdminGamePage extends StatefulWidget {
   const AdminGamePage({super.key});
@@ -13,7 +13,7 @@ class AdminGamePage extends StatefulWidget {
 
 class _AdminGamePageState extends State<AdminGamePage> {
   final TextEditingController _zonesController = TextEditingController(text: '10');
-  final TextEditingController _timeoutController = TextEditingController(text: '30');  // ⬅️ NOUVEAU: timeout en minutes
+  final TextEditingController _timeoutController = TextEditingController(text: '30');
   bool _isLoading = false;
   Map<String, dynamic>? _gameStatus;
   Timer? _refreshTimer;
@@ -31,12 +31,11 @@ class _AdminGamePageState extends State<AdminGamePage> {
   @override
   void dispose() {
     _zonesController.dispose();
-    _timeoutController.dispose();  // ⬅️ NOUVEAU
+    _timeoutController.dispose();
     _refreshTimer?.cancel();
     super.dispose();
   }
 
-  // ⬇️ NOUVEAU : Démarre le rafraîchissement automatique
   void _startAutoRefresh() {
     _refreshTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       if (_autoRefresh && mounted) {
@@ -45,22 +44,20 @@ class _AdminGamePageState extends State<AdminGamePage> {
     });
   }
 
-  // ⬇️ NOUVEAU : Toggle auto-refresh
   void _toggleAutoRefresh() {
     setState(() {
       _autoRefresh = !_autoRefresh;
     });
-    
+
     if (_autoRefresh) {
       _loadGameStatus();
     }
   }
 
-  // Charge l'état actuel du jeu
   Future<void> _loadGameStatus() async {
     try {
       final response = await http.get(Uri.parse('$baseUrl/game/status'));
-      
+
       if (response.statusCode == 200 && mounted) {
         setState(() {
           _gameStatus = jsonDecode(response.body);
@@ -71,10 +68,9 @@ class _AdminGamePageState extends State<AdminGamePage> {
     }
   }
 
-  // Démarre une nouvelle session
   Future<void> _startNewSession() async {
     final zones = int.tryParse(_zonesController.text);
-    final timeout = int.tryParse(_timeoutController.text);  // ⬅️ NOUVEAU
+    final timeout = int.tryParse(_timeoutController.text);
 
     if (zones == null || zones < 3) {
       _showError('Le nombre de zones doit être >= 3');
@@ -86,7 +82,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
       return;
     }
 
-    // ⬇️ FORMULE : maxTeams = ⌊2Z/3⌋
     final maxTeams = (2 * zones / 3).floor();
 
     final confirmed = await _showConfirmDialog(
@@ -107,7 +102,7 @@ class _AdminGamePageState extends State<AdminGamePage> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'totalZones': zones,
-          'zoneTimeout': timeout,  // ⬅️ NOUVEAU: en minutes
+          'zoneTimeout': timeout,
         }),
       );
 
@@ -117,7 +112,7 @@ class _AdminGamePageState extends State<AdminGamePage> {
         final responseData = jsonDecode(response.body);
         final config = responseData['config'];
         final maxTeamsFromServer = config['maxTeams'];
-        final timeoutFromServer = (config['zoneTimeout'] as int) ~/ 60000;  // Convertir ms en min
+        final timeoutFromServer = (config['zoneTimeout'] as int) ~/ 60000;
         _showSuccess('Nouvelle session démarrée !\n$zones zones, max $maxTeamsFromServer équipes, timeout ${timeoutFromServer}min');
         await _loadGameStatus();
       } else {
@@ -129,7 +124,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
     }
   }
 
-  // Réinitialise uniquement les zones (garde les équipes)
   Future<void> _resetZones() async {
     final confirmed = await _showConfirmDialog(
       'Réinitialiser les zones ?',
@@ -199,14 +193,12 @@ class _AdminGamePageState extends State<AdminGamePage> {
         centerTitle: true,
         backgroundColor: Colors.deepPurple,
         actions: [
-          // ⬇️ NOUVEAU : Indicateur auto-refresh
           IconButton(
             icon: Icon(_autoRefresh ? Icons.sync : Icons.sync_disabled),
             tooltip: _autoRefresh ? 'Auto-refresh activé' : 'Auto-refresh désactivé',
             onPressed: _toggleAutoRefresh,
             color: _autoRefresh ? Colors.greenAccent : Colors.white70,
           ),
-          // ⬇️ NOUVEAU : Bouton refresh manuel
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Rafraîchir maintenant',
@@ -219,7 +211,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ⬇️ NOUVEAU : Indicateur de rafraîchissement
             if (_autoRefresh)
               Container(
                 padding: const EdgeInsets.all(12),
@@ -241,7 +232,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
                 ),
               ),
 
-            // Carte "Nouvelle session"
             Card(
               elevation: 4,
               child: Padding(
@@ -268,7 +258,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
                       style: TextStyle(color: Colors.grey),
                     ),
                     const SizedBox(height: 20),
-                    // ⬇️ NOUVEAU: Ligne avec 2 champs
                     Row(
                       children: [
                         Expanded(
@@ -338,7 +327,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
 
             const SizedBox(height: 20),
 
-            // Carte "Réinitialiser zones"
             Card(
               elevation: 4,
               child: Padding(
@@ -385,7 +373,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
 
             const SizedBox(height: 20),
 
-            // Carte "État actuel"
             if (_gameStatus != null) _buildStatusCard(),
           ],
         ),
@@ -421,7 +408,6 @@ class _AdminGamePageState extends State<AdminGamePage> {
                     ),
                   ],
                 ),
-                // ⬇️ MODIFIÉ : Indicateur visuel du refresh
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
@@ -467,7 +453,7 @@ class _AdminGamePageState extends State<AdminGamePage> {
                 final index = entry.key;
                 final value = entry.value;
                 final isFree = value == 0;
-                
+
                 return Chip(
                   label: Text(
                     'Z$index: ${isFree ? "Libre" : value}',

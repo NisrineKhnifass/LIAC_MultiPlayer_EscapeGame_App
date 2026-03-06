@@ -8,19 +8,18 @@ import '../widgets/custom_card.dart';
 import '../widgets/loading_indicator.dart';
 import '../theme/constants.dart';
 import '../theme/text_styles.dart';
-import '../theme/colors.dart';
 
-class NiveauQuestionsPage extends StatefulWidget {
-  final int niveau;
+class LevelQuestionsPage extends StatefulWidget {
+  final int level;
   final Color color;
 
-  const NiveauQuestionsPage({super.key, required this.niveau, required this.color});
+  const LevelQuestionsPage({super.key, required this.level, required this.color});
 
   @override
-  State<NiveauQuestionsPage> createState() => _NiveauQuestionsPageState();
+  State<LevelQuestionsPage> createState() => _LevelQuestionsPageState();
 }
 
-class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
+class _LevelQuestionsPageState extends State<LevelQuestionsPage> {
   List<Question> _questions = [];
   bool _isLoading = true;
 
@@ -33,7 +32,7 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
   Future<void> _loadQuestions() async {
     setState(() => _isLoading = true);
     try {
-      final questions = await JsonService.getQuestions(niveau: widget.niveau);
+      final questions = await JsonService.getQuestions(level: widget.level);
       setState(() {
         _questions = questions;
         _isLoading = false;
@@ -44,16 +43,16 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
     }
   }
 
-  Future<void> _ajouterQuestion() async {
+  Future<void> _addQuestion() async {
     final success = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => AddQuestionPage(niveau: widget.niveau)),
+      MaterialPageRoute(builder: (_) => AddQuestionPage(level: widget.level)),
     );
     if (success == true) _loadQuestions();
   }
 
-  Future<void> _supprimerQuestion(String id) async {
-    await JsonService.deleteQuestion(id, niveau: widget.niveau);
+  Future<void> _deleteQuestion(String id) async {
+    await JsonService.deleteQuestion(id, level: widget.level);
     _loadQuestions();
   }
 
@@ -61,7 +60,7 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Questions — Niveau ${widget.niveau}'),
+        title: Text('Questions — Niveau ${widget.level}'),
         backgroundColor: widget.color,
         foregroundColor: Colors.white,
         actions: [
@@ -69,7 +68,7 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _ajouterQuestion,
+        onPressed: _addQuestion,
         backgroundColor: widget.color,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text('Ajouter', style: TextStyle(color: Colors.white)),
@@ -105,7 +104,7 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
                               child: ExpansionTile(
                                 leading: Icon(Icons.help, color: widget.color),
                                 title: Text('Question ${q.id}', style: AppTextStyles.h3),
-                                subtitle: Text(q.enonce, style: AppTextStyles.bodySecondary),
+                                subtitle: Text(q.statement, style: AppTextStyles.bodySecondary),
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.all(AppConstants.spacingM),
@@ -114,12 +113,12 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
                                       children: [
                                         Text('Choix', style: AppTextStyles.label),
                                         const SizedBox(height: AppConstants.spacingS),
-                                        ...q.choix.asMap().entries.map((e) => Text(
-                                              '${e.key + 1}. ${e.value}${e.key == q.bonneReponse ? " ✓" : ""}',
+                                        ...q.choices.asMap().entries.map((e) => Text(
+                                              '${e.key + 1}. ${e.value}${e.key == q.correctAnswer ? " ✓" : ""}',
                                               style: AppTextStyles.body,
                                             )),
                                         const SizedBox(height: AppConstants.spacingM),
-                                        Text('Indice : ${q.indice}', style: AppTextStyles.small),
+                                        Text('Indice : ${q.hint}', style: AppTextStyles.small),
                                         const SizedBox(height: AppConstants.spacingM),
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.end,
@@ -134,7 +133,7 @@ class _NiveauQuestionsPageState extends State<NiveauQuestionsPage> {
                                             CustomButton(
                                               text: 'Supprimer',
                                               icon: Icons.delete,
-                                              onPressed: () => _supprimerQuestion(q.id),
+                                              onPressed: () => _deleteQuestion(q.id),
                                               variant: ButtonVariant.secondary,
                                             ),
                                           ],

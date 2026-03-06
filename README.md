@@ -3,7 +3,9 @@
 ![Status](https://img.shields.io/badge/status-MVP1-success)
 ![Version](https://img.shields.io/badge/version-1.0-blue)
 
-LIAC est un projet innovant développé dans le cadre du **Projet 2A**. Il propose une expérience d'escape game interactive accessible via une application web progressive, enrichie d'un système de gestion administrateur complet.
+## What is LIAC?
+
+LIAC is an interactive QR-code escape game built for a club. Players scan QR codes placed around a physical space to progress through a series of riddles and questions. Each zone unlocks the next after a correct answer, creating a competitive multi-team race through the course. The experience is managed in real time by an administrator through a dedicated web panel.
 
 ---
 
@@ -63,6 +65,57 @@ liac
 ### Architecture
 - **Application du jeu** : accessible depuis le dossier `app/`
 - **Site administrateur** : servi depuis le dossier `site_web/`
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) v18+
+- [Flutter](https://flutter.dev/) 3.x with the `web` target enabled
+
+### Backend
+
+```bash
+cd site_web
+npm install
+npm run dev       # development (nodemon, auto-reload)
+# or
+npm start         # production
+```
+
+The API listens on `http://localhost:3000`.
+
+### Admin panel (Flutter web)
+
+```bash
+cd site_web/frontend
+flutter pub get
+flutter run -d chrome
+```
+
+Or build a static bundle:
+
+```bash
+flutter build web
+# output in site_web/frontend/build/web/
+```
+
+### Player app (Flutter web)
+
+```bash
+cd app
+flutter pub get
+flutter run -d chrome
+```
+
+Or build a static bundle:
+
+```bash
+flutter build web
+# output in app/build/web/
+```
 
 ---
 

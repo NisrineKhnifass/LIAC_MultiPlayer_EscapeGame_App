@@ -13,71 +13,67 @@ import '../theme/constants.dart';
 
 
 class AddQuestionPage extends StatefulWidget {
-  final int niveau;
-  const AddQuestionPage({super.key, this.niveau = 1});
-  
+  final int level;
+  const AddQuestionPage({super.key, this.level = 1});
+
   @override
   State<AddQuestionPage> createState() => _AddQuestionPageState();
 }
 
 class _AddQuestionPageState extends State<AddQuestionPage> {
   final _formKey = GlobalKey<FormState>();
-  final _enonceController = TextEditingController();
-  final _indiceController = TextEditingController();
-  
-  List<TextEditingController> _choixControllers = [
+  final _questionController = TextEditingController();
+  final _hintController = TextEditingController();
+
+  List<TextEditingController> _answerControllers = [
     TextEditingController(),
     TextEditingController(),
     TextEditingController(),
     TextEditingController(),
   ];
-  
-  int _bonneReponse = 0;
-  
-  // Support images + Cloudinary
-  QuestionType _typeQuestion = QuestionType.texte;
-  IndiceType _typeIndice = IndiceType.texte;
-  File? _enonceImage;
-  File? _indiceImage;
-  Uint8List? _enonceImageBytes;
-  Uint8List? _indiceImageBytes;
-  
-  // URLs Cloudinary
-  String? _enonceImageUrl;
-  String? _indiceImageUrl;
-  bool _uploadingEnonceImage = false;
-  bool _uploadingIndiceImage = false;
-  bool _isLoading = false;  // ⬅️ De l'équipe
-  
+
+  int _correctAnswer = 0;
+
+  QuestionType _questionType = QuestionType.text;
+  IndiceType _hintType = IndiceType.text;
+  File? _questionImage;
+  File? _hintImage;
+  Uint8List? _questionImageBytes;
+  Uint8List? _hintImageBytes;
+
+  String? _questionImageUrl;
+  String? _hintImageUrl;
+  bool _uploadingQuestionImage = false;
+  bool _uploadingHintImage = false;
+  bool _isLoading = false;
+
   final ImagePicker _picker = ImagePicker();
-  
-  // Config Cloudinary
+
   final cloudinary = CloudinaryPublic(
-    'dtgbpsuua', 
+    'dtgbpsuua',
     'liac_unsigned',
     cache: false,
   );
 
-  void _ajouterChoix() {
+  void _addChoice() {
     setState(() {
-      _choixControllers.add(TextEditingController());
+      _answerControllers.add(TextEditingController());
     });
   }
 
-  void _supprimerChoix(int index) {
-    if (_choixControllers.length > 2) {
+  void _removeChoice(int index) {
+    if (_answerControllers.length > 2) {
       setState(() {
-        _choixControllers[index].dispose();
-        _choixControllers.removeAt(index);
-        if (_bonneReponse >= _choixControllers.length) {
-          _bonneReponse = _choixControllers.length - 1;
+        _answerControllers[index].dispose();
+        _answerControllers.removeAt(index);
+        if (_correctAnswer >= _answerControllers.length) {
+          _correctAnswer = _answerControllers.length - 1;
         }
       });
     }
   }
 
-  // Upload vers Cloudinary
-  Future<void> _choisirImage(bool pourQuestion) async {
+  Future<void> _pickImage(bool forQuestion) async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
     if (image == null) return;
 
@@ -86,14 +82,12 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       final fileName = image.name;
 
       setState(() {
-        if (pourQuestion) {
-          _uploadingEnonceImage = true;
+        if (forQuestion) {
+          _uploadingQuestionImage = true;
         } else {
-          _uploadingIndiceImage = true;
+          _uploadingHintImage = true;
         }
       });
-
-      print('📤 Upload de $fileName vers Cloudinary...');
 
       final response = await cloudinary.uploadFile(
         CloudinaryFile.fromBytesData(
@@ -104,19 +98,18 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       );
 
       final imageUrl = response.secureUrl;
-      print('✅ Image uploadée: $imageUrl');
 
       setState(() {
-        if (pourQuestion) {
-          _enonceImageBytes = bytes;
-          _enonceImageUrl = imageUrl;
-          _uploadingEnonceImage = false;
-          if (!kIsWeb) _enonceImage = File(image.path);
+        if (forQuestion) {
+          _questionImageBytes = bytes;
+          _questionImageUrl = imageUrl;
+          _uploadingQuestionImage = false;
+          if (!kIsWeb) _questionImage = File(image.path);
         } else {
-          _indiceImageBytes = bytes;
-          _indiceImageUrl = imageUrl;
-          _uploadingIndiceImage = false;
-          if (!kIsWeb) _indiceImage = File(image.path);
+          _hintImageBytes = bytes;
+          _hintImageUrl = imageUrl;
+          _uploadingHintImage = false;
+          if (!kIsWeb) _hintImage = File(image.path);
         }
       });
 
@@ -129,10 +122,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         ),
       );
     } catch (e) {
-      print('❌ Erreur upload Cloudinary: $e');
       setState(() {
-        _uploadingEnonceImage = false;
-        _uploadingIndiceImage = false;
+        _uploadingQuestionImage = false;
+        _uploadingHintImage = false;
       });
 
       if (!mounted) return;
@@ -146,11 +138,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
     }
   }
 
-  void _sauvegarder() async {
-    
+  void _save() async {
     if (_formKey.currentState!.validate()) {
-      // Validation des images
-      if (_typeQuestion == QuestionType.image && _enonceImageUrl == null) {
+      if (_questionType == QuestionType.image && _questionImageUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Veuillez choisir une image pour la question'),
@@ -159,70 +149,70 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
         );
         return;
       }
-      
-      if (_typeQuestion == QuestionType.texteEtImage && 
-          (_enonceController.text.trim().isEmpty || _enonceImageUrl == null)) {
+
+      if (_questionType == QuestionType.textAndImage &&
+          (_questionController.text.trim().isEmpty || _questionImageUrl == null)) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Veuillez fournir le texte ET l\'image de la question'),
+            content: Text("Veuillez fournir le texte ET l'image de la question"),
             backgroundColor: Colors.orange,
           ),
         );
         return;
       }
 
-      if (_typeIndice == IndiceType.image && _indiceImageUrl == null) {
+      if (_hintType == IndiceType.image && _hintImageUrl == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Veuillez choisir une image pour l\'indice'),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
-      
-      if (_typeIndice == IndiceType.texteEtImage && 
-          (_indiceController.text.trim().isEmpty || _indiceImageUrl == null)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Veuillez fournir le texte ET l\'image de l\'indice'),
+            content: Text("Veuillez choisir une image pour l'indice"),
             backgroundColor: Colors.orange,
           ),
         );
         return;
       }
 
-      setState(() => _isLoading = true);  // ⬅️ De l'équipe
+      if (_hintType == IndiceType.textAndImage &&
+          (_hintController.text.trim().isEmpty || _hintImageUrl == null)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Veuillez fournir le texte ET l'image de l'indice"),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      setState(() => _isLoading = true);
 
       final question = Question(
         id: '',
-        typeQuestion: _typeQuestion,
-        enonceTexte: _typeQuestion != QuestionType.image 
-            ? _enonceController.text.trim() 
+        typeQuestion: _questionType,
+        questionText: _questionType != QuestionType.image
+            ? _questionController.text.trim()
             : null,
-        enonceImageUrl: _enonceImageUrl,
-        enonceImage: _enonceImage,
-        choix: _choixControllers.map((c) => c.text.trim()).toList(),
-        bonneReponse: _bonneReponse,
-        typeIndice: _typeIndice,
-        indiceTexte: _typeIndice != IndiceType.image 
-            ? _indiceController.text.trim() 
+        questionImageUrl: _questionImageUrl,
+        questionImage: _questionImage,
+        choices: _answerControllers.map((c) => c.text.trim()).toList(),
+        correctAnswer: _correctAnswer,
+        typeIndice: _hintType,
+        hintText: _hintType != IndiceType.image
+            ? _hintController.text.trim()
             : null,
-        indiceImageUrl: _indiceImageUrl,
-        indiceImage: _indiceImage,
+        hintImageUrl: _hintImageUrl,
+        hintImage: _hintImage,
       );
 
       try {
-        await JsonService.saveQuestion(question, niveau: widget.niveau);
+        await JsonService.saveQuestion(question, level: widget.level);
         if (!mounted) return;
-        
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Question sauvegardée avec succès'),
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.pop(context, true);  // ⬅️ Modifié selon l'équipe
+        Navigator.pop(context, true);
       } catch (e) {
         if (!mounted) return;
         setState(() => _isLoading = false);
@@ -257,8 +247,7 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
       appBar: AppBar(
         title: const Text('Ajouter une question'),
         actions: [
-          // ⬇️ Utilise LoadingIndicator de l'équipe
-          if (_isLoading || _uploadingEnonceImage || _uploadingIndiceImage)
+          if (_isLoading || _uploadingQuestionImage || _uploadingHintImage)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: LoadingIndicator(size: 20),
@@ -266,74 +255,70 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
           else
             IconButton(
               icon: const Icon(Icons.save),
-              onPressed: _sauvegarder,
+              onPressed: _save,
             ),
         ],
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(AppConstants.spacingM),  // ⬅️ Constantes de l'équipe
+          padding: const EdgeInsets.all(AppConstants.spacingM),
           children: [
-            // Type question
             DropdownButtonFormField<QuestionType>(
-              value: _typeQuestion,
+              value: _questionType,
               decoration: const InputDecoration(
                 labelText: 'Type de question',
                 border: OutlineInputBorder(),
               ),
               items: const [
-                DropdownMenuItem(value: QuestionType.texte, child: Text('Texte')),
+                DropdownMenuItem(value: QuestionType.text, child: Text('Texte')),
                 DropdownMenuItem(value: QuestionType.image, child: Text('Image')),
-                DropdownMenuItem(value: QuestionType.texteEtImage, child: Text('Texte + Image')),
+                DropdownMenuItem(value: QuestionType.textAndImage, child: Text('Texte + Image')),
               ],
-              onChanged: (v) => setState(() => _typeQuestion = v!),
+              onChanged: (v) => setState(() => _questionType = v!),
             ),
             const SizedBox(height: AppConstants.spacingL),
-            
-            // Énoncé texte - ⬇️ Utilise CustomTextField de l'équipe
-            if (_typeQuestion != QuestionType.image)
+
+            if (_questionType != QuestionType.image)
               CustomTextField(
-                controller: _enonceController,
+                controller: _questionController,
                 label: 'Énoncé',
                 maxLines: 3,
                 validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
-                enabled: !_isLoading && !_uploadingEnonceImage && !_uploadingIndiceImage,
+                enabled: !_isLoading && !_uploadingQuestionImage && !_uploadingHintImage,
               ),
-            
-            if (_typeQuestion != QuestionType.image)
+
+            if (_questionType != QuestionType.image)
               const SizedBox(height: AppConstants.spacingL),
-            
-            // Image énoncé
-            if (_typeQuestion != QuestionType.texte) ...[
+
+            if (_questionType != QuestionType.text) ...[
               ElevatedButton.icon(
-                onPressed: (_uploadingEnonceImage || _isLoading) ? null : () => _choisirImage(true),
-                icon: _uploadingEnonceImage 
+                onPressed: (_uploadingQuestionImage || _isLoading) ? null : () => _pickImage(true),
+                icon: _uploadingQuestionImage
                     ? const SizedBox(
-                        width: 16, 
-                        height: 16, 
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2)
                       )
                     : const Icon(Icons.image),
-                label: Text(_uploadingEnonceImage
+                label: Text(_uploadingQuestionImage
                     ? 'Upload en cours...'
-                    : _enonceImageUrl == null 
-                        ? 'Ajouter image' 
+                    : _questionImageUrl == null
+                        ? 'Ajouter image'
                         : 'Changer image'),
               ),
               const SizedBox(height: 8),
-              _buildImagePreview(_enonceImageBytes, _enonceImage, 120),
+              _buildImagePreview(_questionImageBytes, _questionImage, 120),
               const SizedBox(height: AppConstants.spacingL),
             ],
-            
-            // Choix - ⬇️ Style de l'équipe
+
             const Text(
               'Choix de réponses',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: AppConstants.spacingM),
-            
-            ..._choixControllers.asMap().entries.map((entry) {
+
+            ..._answerControllers.asMap().entries.map((entry) {
               int index = entry.key;
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
@@ -341,11 +326,10 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                   children: [
                     Radio<int>(
                       value: index,
-                      groupValue: _bonneReponse,
-                      onChanged: _isLoading ? null : (v) => setState(() => _bonneReponse = v!),
+                      groupValue: _correctAnswer,
+                      onChanged: _isLoading ? null : (v) => setState(() => _correctAnswer = v!),
                     ),
                     Expanded(
-                      // ⬇️ CustomTextField de l'équipe
                       child: CustomTextField(
                         controller: entry.value,
                         label: 'Choix ${index + 1}',
@@ -353,74 +337,70 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
                         enabled: !_isLoading,
                       ),
                     ),
-                    if (_choixControllers.length > 2)
+                    if (_answerControllers.length > 2)
                       IconButton(
                         icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: _isLoading ? null : () => _supprimerChoix(index),
+                        onPressed: _isLoading ? null : () => _removeChoice(index),
                       ),
                   ],
                 ),
               );
             }).toList(),
-            
-            // ⬇️ CustomButton de l'équipe
+
             CustomButton(
               text: 'Ajouter un choix',
               icon: Icons.add,
-              onPressed: _isLoading ? null : _ajouterChoix,
+              onPressed: _isLoading ? null : _addChoice,
               variant: ButtonVariant.secondary,
               fullWidth: true,
             ),
             const SizedBox(height: AppConstants.spacingL),
-            
-            // Type indice
+
             DropdownButtonFormField<IndiceType>(
-              value: _typeIndice,
+              value: _hintType,
               decoration: const InputDecoration(
-                labelText: 'Type d\'indice',
+                labelText: "Type d'indice",
                 border: OutlineInputBorder(),
               ),
               items: const [
-                DropdownMenuItem(value: IndiceType.texte, child: Text('Texte')),
+                DropdownMenuItem(value: IndiceType.text, child: Text('Texte')),
                 DropdownMenuItem(value: IndiceType.image, child: Text('Image')),
-                DropdownMenuItem(value: IndiceType.texteEtImage, child: Text('Texte + Image')),
+                DropdownMenuItem(value: IndiceType.textAndImage, child: Text('Texte + Image')),
               ],
-              onChanged: (v) => setState(() => _typeIndice = v!),
+              onChanged: (v) => setState(() => _hintType = v!),
             ),
             const SizedBox(height: AppConstants.spacingL),
-            
-            // Indice texte - ⬇️ CustomTextField de l'équipe
-            if (_typeIndice != IndiceType.image)
+
+            if (_hintType != IndiceType.image)
               CustomTextField(
-                controller: _indiceController,
+                controller: _hintController,
                 label: 'Indice',
                 maxLines: 2,
                 validator: (v) => v?.isEmpty ?? true ? 'Requis' : null,
                 enabled: !_isLoading,
               ),
-            
-            if (_typeIndice != IndiceType.image)
+
+            if (_hintType != IndiceType.image)
               const SizedBox(height: AppConstants.spacingL),
-            
-            // Image indice
-            if (_typeIndice != IndiceType.texte) ...[
+
+            if (_hintType != IndiceType.text) ...[
               ElevatedButton.icon(
-                onPressed: (_uploadingIndiceImage || _isLoading) ? null : () => _choisirImage(false),
-                icon: _uploadingIndiceImage 
+                onPressed: (_uploadingHintImage || _isLoading) ? null : () => _pickImage(false),
+                icon: _uploadingHintImage
                     ? const SizedBox(
-                        width: 16, 
-                        height: 16, 
+                        width: 16,
+                        height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2)
                       )
                     : const Icon(Icons.image),
-                label: Text(_uploadingIndiceImage
+                label: Text(_uploadingHintImage
                     ? 'Upload en cours...'
-                    : _indiceImageUrl == null 
-                        ? 'Ajouter image' 
+                    : _hintImageUrl == null
+                        ? 'Ajouter image'
                         : 'Changer image'),
               ),
               const SizedBox(height: 8),
-              _buildImagePreview(_indiceImageBytes, _indiceImage, 100),
+              _buildImagePreview(_hintImageBytes, _hintImage, 100),
             ],
           ],
         ),
@@ -430,9 +410,9 @@ class _AddQuestionPageState extends State<AddQuestionPage> {
 
   @override
   void dispose() {
-    _enonceController.dispose();
-    _indiceController.dispose();
-    for (var c in _choixControllers) {
+    _questionController.dispose();
+    _hintController.dispose();
+    for (var c in _answerControllers) {
       c.dispose();
     }
     super.dispose();

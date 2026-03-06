@@ -54,7 +54,6 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
     );
 
-
     Future.delayed(const Duration(milliseconds: 300), () {
       _fadeController.forward();
       _scaleController.forward();
@@ -77,10 +76,8 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 600),
         pageBuilder: (_, __, ___) => const TeamsPage(),
-
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),
-
       ),
     );
   }
@@ -91,17 +88,14 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Image de stade
           Image.asset('assets/start.png', fit: BoxFit.cover),
 
-          // 2. Overlay dégradé rouge/sombre — sans glow
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-
                   AppColors.darkBg.withOpacity(0.55),
                   AppColors.primaryDark.withOpacity(0.50),
                   AppColors.darkBg.withOpacity(0.92),
@@ -110,11 +104,8 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
 
-
-          // 3. Lignes décoratives subtiles
           const CustomPaint(painter: _SportLinesPainter()),
 
-          // 4. Contenu
           FadeTransition(
             opacity: _fadeAnimation,
             child: SlideTransition(
@@ -122,8 +113,6 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
-                  // Icône — cercle simple sans glow
                   ScaleTransition(
                     scale: _scaleAnimation,
                     child: Container(
@@ -147,7 +136,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const SizedBox(height: 36),
 
-                  // ESCAPE
                   const Text(
                     'ESCAPE GAME',
                     style: TextStyle(
@@ -161,7 +149,6 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const SizedBox(height: 16),
 
-                  // Sous-titre
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -185,12 +172,10 @@ class _SplashScreenState extends State<SplashScreen>
 
                   const SizedBox(height: 72),
 
-                  // Bouton — sans glow
                   GestureDetector(
                     onTap: _navigateToTeams,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-
                           horizontal: 52, vertical: 18),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
@@ -202,7 +187,6 @@ class _SplashScreenState extends State<SplashScreen>
                           Text(
                             'COMMENCER',
                             style: TextStyle(
-
                               fontFamily: 'BebasNeue',
                               fontSize: 22,
                               color: Colors.white,
@@ -245,7 +229,6 @@ class _SportLinesPainter extends CustomPainter {
         paint,
       );
     }
-
   }
 
   @override

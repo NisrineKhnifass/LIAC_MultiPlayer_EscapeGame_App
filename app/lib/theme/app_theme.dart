@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 
-// ── Palette ───────────────────────────────────────────────────────────────────
-
 class AppColors {
   AppColors._();
 
-  // Accent
-  static const primary = Color(0xFFE53935);       // Rouge vif
-  static const primaryDark = Color(0xFFB71C1C);   // Rouge foncé
-  static const secondary = Color(0xFFFF6D00);     // Orange vif
-  static const accent = Color(0xFFFF8F00);        // Orange chaud
+  static const primary = Color(0xFFE53935);
+  static const primaryDark = Color(0xFFB71C1C);
+  static const secondary = Color(0xFFFF6D00);
+  static const accent = Color(0xFFFF8F00);
 
-  // Light mode
   static const lightBg = Color(0xFFF8F8F8);
   static const lightSurface = Color(0xFFFFFFFF);
   static const lightSurface2 = Color(0xFFF2F2F2);
@@ -19,7 +15,6 @@ class AppColors {
   static const lightTextSub = Color(0xFF6B7280);
   static const lightBorder = Color(0xFFE5E7EB);
 
-  // Dark mode
   static const darkBg = Color(0xFF0D0D0D);
   static const darkSurface = Color(0xFF1A1A1A);
   static const darkSurface2 = Color(0xFF242424);
@@ -27,13 +22,10 @@ class AppColors {
   static const darkTextSub = Color(0xFF9CA3AF);
   static const darkBorder = Color(0xFF2A2A2A);
 
-  // États
   static const success = Color(0xFF10B981);
   static const error = Color(0xFFEF4444);
   static const warning = Color(0xFFF59E0B);
 }
-
-// ── Thèmes ────────────────────────────────────────────────────────────────────
 
 class AppTheme {
   AppTheme._();

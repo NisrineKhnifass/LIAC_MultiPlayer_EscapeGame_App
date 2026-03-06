@@ -11,8 +11,8 @@ import 'qr_scan_screen.dart';
 
 class WaitingScreen extends StatefulWidget {
   final String teamPin;
-  final String waitingReason;  // 'no_available_zone' ou 'timeout'
-  final int? assignedZone;  // Si une zone est assignée après attente
+  final String waitingReason;
+  final int? assignedZone;
 
   const WaitingScreen({
     super.key,
@@ -43,7 +43,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
     _assignedZone = widget.assignedZone;
     _loadQuestions();
 
-    // Animation de pulsation
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
@@ -53,17 +52,14 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
     );
     _pulseController.repeat(reverse: true);
 
-    // Mettre le timer en pause
     GameTimerService().pause();
 
-    // Si c'est un timeout, afficher l'erreur et proposer de continuer
     if (widget.waitingReason == 'timeout') {
       setState(() {
         _isWaiting = false;
         _errorMessage = 'Temps limite dépassé';
       });
     } else {
-      // Polling pour vérifier si une zone se libère
       _startPolling();
     }
   }
@@ -97,7 +93,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
         final currentZone = data['currentZone'];
 
         if (status == 'active' && currentZone != null) {
-          // Une zone s'est libérée !
           _pollTimer?.cancel();
           setState(() {
             _isWaiting = false;
@@ -146,7 +141,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Icône animée
             if (_isWaiting && _errorMessage == null)
               ScaleTransition(
                 scale: _pulseAnimation,
@@ -169,7 +163,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
                 ),
               ),
 
-            // Icône d'erreur (timeout)
             if (_errorMessage != null)
               Container(
                 width: 100,
@@ -189,7 +182,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
                 ),
               ),
 
-            // Icône de succès (zone assignée)
             if (!_isWaiting && _errorMessage == null)
               Container(
                 width: 100,
@@ -211,7 +203,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
 
             const SizedBox(height: 32),
 
-            // Titre
             Text(
               _getTitle(),
               textAlign: TextAlign.center,
@@ -229,7 +220,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
 
             const SizedBox(height: 16),
 
-            // Message
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -270,9 +260,7 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
 
             const SizedBox(height: 32),
 
-            // Boutons
             if (_errorMessage != null) ...[
-              // Cas timeout
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -280,11 +268,10 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.error,
                   ),
-                  child: const Text('RETOUR À L\'ACCUEIL'),
+                  child: const Text("RETOUR À L'ACCUEIL"),
                 ),
               ),
             ] else if (!_isWaiting && _assignedZone != null) ...[
-              // Zone assignée
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(16),
@@ -328,7 +315,6 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
                 ),
               ),
             ] else ...[
-              // En attente
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -360,15 +346,15 @@ class _WaitingScreenState extends State<WaitingScreen> with TickerProviderStateM
 
   String _getMessage() {
     if (_errorMessage != null) {
-      return 'Vous avez dépassé le temps limite dans une zone.\n'
-          'Vous avez perdu ! Merci d\'avoir joué.';
+      return "Vous avez dépassé le temps limite dans une zone.\n"
+          "Vous avez perdu ! Merci d'avoir joué.";
     }
     if (!_isWaiting && _assignedZone != null) {
-      return 'Une zone s\'est libérée !\n\n'
-          'Rendez-vous à la zone $_assignedZone pour scanner le QR code.';
+      return "Une zone s'est libérée !\n\n"
+          "Rendez-vous à la zone $_assignedZone pour scanner le QR code.";
     }
-    return 'Toutes les zones sont actuellement occupées.\n\n'
-        'Dès qu\'une zone se libère, vous serez averti automatiquement.\n\n'
+    return "Toutes les zones sont actuellement occupées.\n\n"
+        "Dès qu'une zone se libère, vous serez averti automatiquement.\n\n"
         '⏱️ Le timer est en pause.';
   }
 }

@@ -1,105 +1,103 @@
 import 'dart:io';
 
-enum QuestionType { texte, image, texteEtImage }
-enum IndiceType { texte, image, texteEtImage }
+enum QuestionType { text, image, textAndImage }
+enum IndiceType { text, image, textAndImage }
 
 class Question {
   final String id;
-  
-  // Question
+
   final QuestionType typeQuestion;
-  final String? enonceTexte;
-  final String? enonceImageUrl; 
-  File? enonceImage; 
-  final List<String> choix;
-  final int bonneReponse;
-  
-  // Indice
+  final String? questionText;
+  final String? questionImageUrl;
+  File? questionImage;
+  final List<String> choices;
+  final int correctAnswer;
+
   final IndiceType typeIndice;
-  final String? indiceTexte;
-  final String? indiceImageUrl;
-  File? indiceImage;
+  final String? hintText;
+  final String? hintImageUrl;
+  File? hintImage;
 
   Question({
     required this.id,
-    this.typeQuestion = QuestionType.texte,
-    this.enonceTexte,
-    this.enonceImageUrl,
-    this.enonceImage,
-    required this.choix,
-    required this.bonneReponse,
-    this.typeIndice = IndiceType.texte,
-    this.indiceTexte,
-    this.indiceImageUrl,
-    this.indiceImage,
+    this.typeQuestion = QuestionType.text,
+    this.questionText,
+    this.questionImageUrl,
+    this.questionImage,
+    required this.choices,
+    required this.correctAnswer,
+    this.typeIndice = IndiceType.text,
+    this.hintText,
+    this.hintImageUrl,
+    this.hintImage,
   });
 
-  // Getters pour compatibilité avec l'ancien code
-  String get enonce => enonceTexte ?? 'Question image';
-  String get indice => indiceTexte ?? 'Indice image';
+  String get statement => questionText ?? 'Question image';
+  String get hint => hintText ?? 'Indice image';
 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'typeQuestion': typeQuestion.index,
-      'enonceTexte': enonceTexte,
-      'enonceImageUrl': enonceImageUrl,
-      'choix': choix,
-      'bonneReponse': bonneReponse,
+      'enonceTexte': questionText,
+      'enonceImageUrl': questionImageUrl,
+      'choix': choices,
+      'bonneReponse': correctAnswer,
       'typeIndice': typeIndice.index,
-      'indiceTexte': indiceTexte,
-      'indiceImageUrl': indiceImageUrl,
+      'indiceTexte': hintText,
+      'indiceImageUrl': hintImageUrl,
     };
   }
 
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: json['id'] as String,
-      typeQuestion: json['typeQuestion'] != null 
+      typeQuestion: json['typeQuestion'] != null
           ? QuestionType.values[json['typeQuestion'] as int]
-          : QuestionType.texte,
-      enonceTexte: json['enonceTexte'] as String?,
-      enonceImageUrl: json['enonceImageUrl'] as String?, 
-      choix: List<String>.from(json['choix'] as List),
-      bonneReponse: json['bonneReponse'] as int,
+          : QuestionType.text,
+      questionText: json['enonceTexte'] as String?,
+      questionImageUrl: json['enonceImageUrl'] as String?,
+      questionImage: null,
+      choices: List<String>.from(json['choix'] as List),
+      correctAnswer: json['bonneReponse'] as int,
       typeIndice: json['typeIndice'] != null
           ? IndiceType.values[json['typeIndice'] as int]
-          : IndiceType.texte,
-      indiceTexte: json['indiceTexte'] as String?,
-      indiceImageUrl: json['indiceImageUrl'] as String?,  // ⬅️ Lit l'URL
+          : IndiceType.text,
+      hintText: json['indiceTexte'] as String?,
+      hintImageUrl: json['indiceImageUrl'] as String?,
     );
   }
 
   Question copyWith({
     String? id,
     QuestionType? typeQuestion,
-    String? enonceTexte,
-    String? enonceImageUrl,
-    File? enonceImage,
-    List<String>? choix,
-    int? bonneReponse,
+    String? questionText,
+    String? questionImageUrl,
+    File? questionImage,
+    List<String>? choices,
+    int? correctAnswer,
     IndiceType? typeIndice,
-    String? indiceTexte,
-    String? indiceImageUrl,
-    File? indiceImage,
+    String? hintText,
+    String? hintImageUrl,
+    File? hintImage,
   }) {
     return Question(
       id: id ?? this.id,
       typeQuestion: typeQuestion ?? this.typeQuestion,
-      enonceTexte: enonceTexte ?? this.enonceTexte,
-      enonceImageUrl: enonceImageUrl ?? this.enonceImageUrl,
-      enonceImage: enonceImage ?? this.enonceImage,
-      choix: choix ?? this.choix,
-      bonneReponse: bonneReponse ?? this.bonneReponse,
+      questionText: questionText ?? this.questionText,
+      questionImageUrl: questionImageUrl ?? this.questionImageUrl,
+      questionImage: questionImage ?? this.questionImage,
+      choices: choices ?? this.choices,
+      correctAnswer: correctAnswer ?? this.correctAnswer,
       typeIndice: typeIndice ?? this.typeIndice,
-      indiceTexte: indiceTexte ?? this.indiceTexte,
-      indiceImageUrl: indiceImageUrl ?? this.indiceImageUrl,
-      indiceImage: indiceImage ?? this.indiceImage,
+      hintText: hintText ?? this.hintText,
+      hintImageUrl: hintImageUrl ?? this.hintImageUrl,
+      hintImage: hintImage ?? this.hintImage,
     );
   }
 
   @override
   String toString() {
-    return 'Question(id: $id, typeQuestion: $typeQuestion, enonceTexte: $enonceTexte, enonceImageUrl: $enonceImageUrl, choix: $choix, bonneReponse: $bonneReponse, typeIndice: $typeIndice, indiceTexte: $indiceTexte, indiceImageUrl: $indiceImageUrl)';
+    return 'Question(id: $id, typeQuestion: $typeQuestion, questionText: $questionText, questionImageUrl: $questionImageUrl, choices: $choices, correctAnswer: $correctAnswer, typeIndice: $typeIndice, hintText: $hintText, hintImageUrl: $hintImageUrl)';
   }
 }

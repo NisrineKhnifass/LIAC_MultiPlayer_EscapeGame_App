@@ -1,31 +1,27 @@
-import 'dart:io';
-
-enum QuestionType { texte, image, texteEtImage }
-enum IndiceType { texte, image, texteEtImage }
+enum QuestionType { text, image, textAndImage }
+enum IndiceType { text, image, textAndImage }
 
 class Question {
   final String id;
-  
-  // Question
+
   final QuestionType typeQuestion;
   final String? text;
-  final String? textImageUrl; 
+  final String? textImageUrl;
   final List<String> choices;
   final int correctIndex;
-  
-  // Indice
+
   final IndiceType typeIndice;
   final String? hint;
-  final String? hintImageUrl;  
+  final String? hintImageUrl;
 
   Question({
     required this.id,
-    this.typeQuestion = QuestionType.texte,
+    this.typeQuestion = QuestionType.text,
     this.text,
     this.textImageUrl,
     required this.choices,
     required this.correctIndex,
-    this.typeIndice = IndiceType.texte,
+    this.typeIndice = IndiceType.text,
     this.hint,
     this.hintImageUrl,
   });
@@ -33,16 +29,16 @@ class Question {
   factory Question.fromJson(Map<String, dynamic> json) {
     return Question(
       id: json['id'] ?? '',
-      typeQuestion: json['typeQuestion'] != null 
+      typeQuestion: json['typeQuestion'] != null
           ? QuestionType.values[json['typeQuestion'] as int]
-          : QuestionType.texte,
+          : QuestionType.text,
       text: json['question'] ?? json['enonce'] ?? json['text'] ?? json['enonceTexte'],
       textImageUrl: json['enonceImageUrl'] ?? json['questionImageUrl'] ?? json['textImageUrl'],
       choices: List<String>.from(json['choices'] ?? json['choix'] ?? []),
       correctIndex: json['correctIndex'] ?? json['bonneReponse'] ?? 0,
       typeIndice: json['typeIndice'] != null
           ? IndiceType.values[json['typeIndice'] as int]
-          : IndiceType.texte,
+          : IndiceType.text,
       hint: json['hint'] ?? json['indice'] ?? json['indiceTexte'],
       hintImageUrl: json['indiceImageUrl'] ?? json['hintImageUrl'],
     );

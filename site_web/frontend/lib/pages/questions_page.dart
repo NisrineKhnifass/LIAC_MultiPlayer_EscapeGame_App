@@ -13,30 +13,30 @@ class QuestionsPage extends StatefulWidget {
 }
 
 class _QuestionsPageState extends State<QuestionsPage> {
-  int _niveauDuJour = 1;
+  int _dailyLevel = 1;
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadNiveauDuJour();
+    _loadDailyLevel();
   }
 
-  Future<void> _loadNiveauDuJour() async {
-    final niveau = await JsonService.getNiveauDuJour();
+  Future<void> _loadDailyLevel() async {
+    final level = await JsonService.getDailyLevel();
     setState(() {
-      _niveauDuJour = niveau;
+      _dailyLevel = level;
       _isLoading = false;
     });
   }
 
-  Future<void> _setNiveauDuJour(int niveau) async {
-    await JsonService.setNiveauDuJour(niveau);
-    setState(() => _niveauDuJour = niveau);
+  Future<void> _setDailyLevel(int level) async {
+    await JsonService.setDailyLevel(level);
+    setState(() => _dailyLevel = level);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('✅ Niveau du jour changé : Niveau $niveau'),
+        content: Text('✅ Niveau du jour changé : Niveau $level'),
         backgroundColor: Colors.green,
       ),
     );
@@ -50,7 +50,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _loadNiveauDuJour,
+            onPressed: _loadDailyLevel,
           ),
         ],
       ),
@@ -61,8 +61,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-
-                  // ───────── NIVEAU DU JOUR ─────────
                   Text('Niveau du jour', style: AppTextStyles.h2),
                   const SizedBox(height: AppConstants.spacingS),
                   Text(
@@ -73,14 +71,14 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
                   Row(
                     children: [
-                      _buildNiveauDuJourCard(
+                      _buildDailyLevelCard(
                         1,
                         AppColors.niveau1,
                         AppColors.niveau1Light,
                         Icons.looks_one,
                       ),
                       const SizedBox(width: AppConstants.spacingM),
-                      _buildNiveauDuJourCard(
+                      _buildDailyLevelCard(
                         2,
                         AppColors.niveau2,
                         AppColors.niveau2Light,
@@ -93,7 +91,6 @@ class _QuestionsPageState extends State<QuestionsPage> {
                   const Divider(),
                   const SizedBox(height: AppConstants.spacingL),
 
-                  // ───────── QUESTIONS PAR NIVEAU ─────────
                   Text('Questions par niveau', style: AppTextStyles.h2),
                   const SizedBox(height: AppConstants.spacingS),
                   Text(
@@ -104,13 +101,13 @@ class _QuestionsPageState extends State<QuestionsPage> {
 
                   Row(
                     children: [
-                      _buildNiveauCard(
+                      _buildLevelCard(
                         1,
                         AppColors.niveau1,
                         AppColors.niveau1Light,
                       ),
                       const SizedBox(width: AppConstants.spacingM),
-                      _buildNiveauCard(
+                      _buildLevelCard(
                         2,
                         AppColors.niveau2,
                         AppColors.niveau2Light,
@@ -123,14 +120,13 @@ class _QuestionsPageState extends State<QuestionsPage> {
     );
   }
 
-  // ───────── CARD NIVEAU DU JOUR ─────────
-  Widget _buildNiveauDuJourCard(
-      int niveau, Color color, Color lightColor, IconData icon) {
-    final isActive = _niveauDuJour == niveau;
+  Widget _buildDailyLevelCard(
+      int level, Color color, Color lightColor, IconData icon) {
+    final isActive = _dailyLevel == level;
 
     return Expanded(
       child: GestureDetector(
-        onTap: () => _setNiveauDuJour(niveau),
+        onTap: () => _setDailyLevel(level),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -166,7 +162,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Niveau $niveau',
+                'Niveau $level',
                 style: AppTextStyles.h3.copyWith(
                   color: isActive ? Colors.white : AppColors.textPrimary,
                 ),
@@ -183,7 +179,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
                 ),
                 child: Text(
                   isActive
-                      ? '✓ Actif aujourd\'hui'
+                      ? "✓ Actif aujourd'hui"
                       : 'Appuyer pour activer',
                   style: AppTextStyles.small.copyWith(
                     color: isActive ? Colors.white : color,
@@ -198,16 +194,14 @@ class _QuestionsPageState extends State<QuestionsPage> {
     );
   }
 
-  // ───────── CARD QUESTIONS PAR NIVEAU ─────────
-  Widget _buildNiveauCard(
-      int niveau, Color color, Color lightColor) {
+  Widget _buildLevelCard(int level, Color color, Color lightColor) {
     return Expanded(
       child: GestureDetector(
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) =>
-                NiveauQuestionsPage(niveau: niveau, color: color),
+                LevelQuestionsPage(level: level, color: color),
           ),
         ),
         child: Container(
@@ -238,7 +232,7 @@ class _QuestionsPageState extends State<QuestionsPage> {
               ),
               const SizedBox(height: AppConstants.spacingM),
               Text(
-                'Niveau $niveau',
+                'Niveau $level',
                 style: AppTextStyles.h3.copyWith(color: color),
               ),
               const SizedBox(height: 4),

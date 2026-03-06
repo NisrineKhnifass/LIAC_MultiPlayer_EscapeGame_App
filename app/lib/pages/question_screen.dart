@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import 'qr_scan_screen.dart';
-import 'waiting_screen.dart';  // ⬅️ NOUVEAU
+import 'waiting_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
@@ -27,25 +27,26 @@ class QuestionScreen extends StatefulWidget {
 }
 
 class _QuestionScreenState extends State<QuestionScreen> {
-  int? selectedIndex;
-  bool validated = false;
-  bool isCorrect = false;
+  int? _selectedIndex;
+  bool _validated = false;
+  bool _isCorrect = false;
 
-  // gestion des zones
-  int? nextZone;
-  bool isGameCompleted = false;
-  String? completionMessage;
+  int? _nextZone;
+  bool _isGameCompleted = false;
+  String? _completionMessage;
+
+  bool _isWaitingForZone = false;
+  String? _waitingMessage;
 
   void _validateAnswer() async {
-    if (selectedIndex == null) return;
+    if (_selectedIndex == null) return;
 
     setState(() {
-      validated = true;
-      isCorrect = selectedIndex == widget.question.correctIndex;
+      _validated = true;
+      _isCorrect = _selectedIndex == widget.question.correctIndex;
     });
 
-    if (!isCorrect) {
-      //  pénalité timer 10s
+    if (!_isCorrect) {
       GameTimerService().addPenalty(10);
 
       showDialog(
@@ -103,8 +104,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     onPressed: () {
                       Navigator.of(context).pop();
                       setState(() {
-                        validated = false;
-                        selectedIndex = null;
+                        _validated = false;
+                        _selectedIndex = null;
                       });
                     },
                     child: const Text('RÉESSAYER'),
@@ -116,7 +117,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
         ),
       );
     } else {
-      //  appel API pour zone suivante
       try {
         final response = await http.patch(
           Uri.parse('http://localhost:3000/teams/${widget.teamPin}/complete-question'),
@@ -127,10 +127,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
           setState(() {
-            nextZone = data['nextZone'];
-            isGameCompleted = data['completed'] ?? false;
-            completionMessage = data['message'];
-            // ⬇️ NOUVEAU: Gérer le cas "waiting"
+            _nextZone = data['nextZone'];
+            _isGameCompleted = data['completed'] ?? false;
+            _completionMessage = data['message'];
             _isWaitingForZone = data['waiting'] ?? false;
             _waitingMessage = data['message'];
           });
@@ -143,10 +142,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     }
   }
 
-  // ⬇️ NOUVEAU: Variable pour le cas "waiting"
-  bool _isWaitingForZone = false;
-  String? _waitingMessage;
-
   void _showHintAndContinue() {
     final zoneIndex = widget.allQuestions.indexOf(widget.question) + 1;
     final indices = widget.allQuestions
@@ -156,14 +151,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
     JsonService.updateProgress(
       pin: widget.teamPin,
       zone: zoneIndex,
-      statut: isGameCompleted ? 'termine' : 'en_cours',
-      indicesRecuperes: indices,
+      status: _isGameCompleted ? 'termine' : 'en_cours',
+      collectedClues: indices,
     );
-    if (isGameCompleted) {
+    if (_isGameCompleted) {
       GameTimerService().stop();
     }
 
-    // ⬇️ NOUVEAU: Rediriger vers WaitingScreen si en attente
     if (_isWaitingForZone) {
       Navigator.pushReplacement(
         context,
@@ -194,7 +188,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   Icon(Icons.check_circle, color: AppColors.success, size: 24),
                   const SizedBox(width: 10),
                   Text(
-                    isGameCompleted ? 'FÉLICITATIONS !' : 'BONNE RÉPONSE !',
+                    _isGameCompleted ? 'FÉLICITATIONS !' : 'BONNE RÉPONSE !',
                     style: TextStyle(
                       fontFamily: 'BebasNeue',
                       fontSize: 20,
@@ -206,8 +200,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Affichage zone suivante
-              if (!isGameCompleted && nextZone != null) ...[
+              if (!_isGameCompleted && _nextZone != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -221,7 +214,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          "➡️ Direction la zone $nextZone",
+                          "➡️ Direction la zone $_nextZone",
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -235,9 +228,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 const SizedBox(height: 16),
               ],
 
-              if (isGameCompleted)
+              if (_isGameCompleted)
                 Text(
-                  'Vous avez terminé l\'Escape Game avec succès ! 🎉',
+                  "Vous avez terminé l'Escape Game avec succès ! 🎉",
                   style: Theme.of(context).textTheme.bodyLarge,
 
                 )
@@ -269,8 +262,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           widget.question.hint!,
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
-                      if (widget.question.typeIndice != IndiceType.texte) ...[
-                        if (widget.question.typeIndice == IndiceType.texteEtImage)
+                      if (widget.question.typeIndice != IndiceType.text) ...[
+                        if (widget.question.typeIndice == IndiceType.textAndImage)
                           const SizedBox(height: 12),
                         if (widget.question.hintImageUrl != null)
                           _buildNetworkImage(widget.question.hintImageUrl!, 150)
@@ -291,7 +284,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.of(context).pop();
-                    if (isGameCompleted) {
+                    if (_isGameCompleted) {
                       Navigator.of(context).popUntil((route) => route.isFirst);
                     } else {
                       Navigator.pushReplacement(
@@ -305,12 +298,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       );
                     }
                   },
-                  child: Text(isGameCompleted
-                      ? 'RETOUR À L\'ACCUEIL'
+                  child: Text(_isGameCompleted
+                      ? "RETOUR À L'ACCUEIL"
                       : 'SCANNER LE PROCHAIN QR CODE'),
                 ),
               ),
-              if (!isGameCompleted) ...[
+              if (!_isGameCompleted) ...[
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
@@ -339,7 +332,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
     );
   }
 
-  // helper pour images réseau
   Widget _buildNetworkImage(String url, double height) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
@@ -382,7 +374,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
   Widget _buildQuestionContent() {
     switch (widget.question.typeQuestion) {
-      case QuestionType.texte:
+      case QuestionType.text:
         return Text(
           widget.question.text ?? '',
           style: const TextStyle(
@@ -400,7 +392,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
         }
         return const Text('Image non disponible');
 
-      case QuestionType.texteEtImage:
+      case QuestionType.textAndImage:
         return Column(
           children: [
             if (widget.question.text != null)
@@ -449,14 +441,13 @@ class _QuestionScreenState extends State<QuestionScreen> {
               MaterialPageRoute(
                 builder: (_) => QrScanScreen(
                   questions: widget.allQuestions,
-                  teamPin: widget.teamPin,  // ⬅️ Conservé
+                  teamPin: widget.teamPin,
                 ),
               ),
             );
           },
         ),
       ),
-      //  Stack avec TimerOverlay
       body: Stack(
         children: [
           Padding(
@@ -464,7 +455,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Card question
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -479,15 +469,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
                 const SizedBox(height: 24),
 
-                // Choix
                 Expanded(
                   child: ListView.separated(
                     itemCount: widget.question.choices.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
-                      final isSelected = selectedIndex == index;
-                      final isValidatedCorrect = validated && isSelected && isCorrect;
-                      final isValidatedWrong = validated && isSelected && !isCorrect;
+                      final isSelected = _selectedIndex == index;
+                      final isValidatedCorrect = _validated && isSelected && _isCorrect;
+                      final isValidatedWrong = _validated && isSelected && !_isCorrect;
 
                       Color borderColor;
                       Color bgColor;
@@ -507,7 +496,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       }
 
                       return GestureDetector(
-                        onTap: validated ? null : () => setState(() => selectedIndex = index),
+                        onTap: _validated ? null : () => setState(() => _selectedIndex = index),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -560,10 +549,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
                 const SizedBox(height: 16),
 
-                // Bouton valider / voir indice
-                if (!validated || !isCorrect)
+                if (!_validated || !_isCorrect)
                   ElevatedButton(
-                    onPressed: selectedIndex == null ? null : _validateAnswer,
+                    onPressed: _selectedIndex == null ? null : _validateAnswer,
                     child: const Text('VALIDER'),
                   )
                 else
@@ -575,7 +563,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('VOIR L\'INDICE'),
+                        Text("VOIR L'INDICE"),
                         SizedBox(width: 8),
                         Icon(Icons.arrow_forward, size: 18),
                       ],

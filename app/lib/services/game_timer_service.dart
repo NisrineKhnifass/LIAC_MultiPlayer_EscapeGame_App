@@ -9,11 +9,11 @@ class GameTimerService extends ChangeNotifier {
   Timer? _timer;
   int _seconds = 0;
   bool _running = false;
-  bool _paused = false;  // ⬅️ NOUVEAU
+  bool _paused = false;
 
   int get seconds => _seconds;
   bool get isRunning => _running;
-  bool get isPaused => _paused;  // ⬅️ NOUVEAU
+  bool get isPaused => _paused;
 
   void start() {
     if (_running) return;
@@ -21,7 +21,7 @@ class GameTimerService extends ChangeNotifier {
     _paused = false;
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!_paused) {  // ⬅️ NOUVEAU: ne compte pas si en pause
+      if (!_paused) {
         _seconds++;
         notifyListeners();
       }
@@ -45,13 +45,11 @@ class GameTimerService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ⬇️ NOUVEAU: Mettre en pause le timer
   void pause() {
     _paused = true;
     notifyListeners();
   }
 
-  // ⬇️ NOUVEAU: Reprendre le timer
   void resume() {
     _paused = false;
     notifyListeners();

@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "teamPin": "1616",
+    "teamName": "Winners",
+    "members": 1,
+    "createdAt": "2026-03-06T13:37:51.768Z",
+    "status": "active",
+    "currentZone": 0,
+    "visitedZones": [
+      0
+    ],
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-06T13:37:51.768Z"
+  }
+]
