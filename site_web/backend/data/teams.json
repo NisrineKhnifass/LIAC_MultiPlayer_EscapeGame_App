@@ -5,11 +5,14 @@
     "members": 1,
     "createdAt": "2026-03-06T13:37:51.768Z",
     "status": "active",
-    "currentZone": 0,
+    "currentZone": 2,
     "visitedZones": [
-      0
+      0,
+      1,
+      2
     ],
     "questionsCompleted": [],
-    "zoneEnteredAt": "2026-03-06T13:37:51.768Z"
+    "zoneEnteredAt": "2026-03-06T15:45:46.035Z",
+    "waitingReason": null
   }
 ]
