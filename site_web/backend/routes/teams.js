@@ -6,7 +6,6 @@ const { readConfig, writeConfig } = require('./config');
 
 const DATA_FILE = path.join(__dirname, '../data/teams.json');
 
-// ⬇️ NOUVEAU : Timeout de zone par défaut (sera remplacé par config)
 const DEFAULT_ZONE_TIMEOUT = 30 * 60 * 1000;  // 30 minutes en ms
 
 async function readTeams() {
@@ -26,13 +25,11 @@ async function writeTeams(teams) {
   console.log('✅ Équipes sauvegardées');
 }
 
-// ⬇️ NOUVEAU : Nettoie les timeouts de zones
 async function cleanupZoneTimeouts() {
   try {
     const teams = await readTeams();
     const config = await readConfig();
     const now = Date.now();
-    // ⬇️ Utilise le timeout de la config ou défaut
     const zoneTimeout = config.zoneTimeout || DEFAULT_ZONE_TIMEOUT;
     let hasChanges = false;
 
@@ -43,10 +40,8 @@ async function cleanupZoneTimeouts() {
         if (timeInZone > zoneTimeout) {
           console.log(`⏰ TIMEOUT: ${team.teamName} expulsée de zone ${team.currentZone} (${Math.floor(timeInZone / 60000)}min)`);
 
-          // Libère la zone
           config.zones[team.currentZone] = 0;
 
-          // Met l'équipe en attente
           team.status = 'waiting';
           team.waitingReason = 'timeout';
           team.currentZone = null;
@@ -67,25 +62,20 @@ async function cleanupZoneTimeouts() {
   }
 }
 
-// ⬇️ NOUVEAU : Trouve la prochaine zone disponible
 function findNextZone(team, zones) {
-  // 1. Cherche zones libres NON visitées
   for (let i = 0; i < zones.length; i++) {
     if (zones[i] === 0 && !team.visitedZones.includes(i)) {
       return i;
     }
   }
   
-  // 2. Si toutes visitées → Jeu terminé
   if (team.visitedZones.length === zones.length) {
-    return null;  // Vraie victoire
+    return null;
   }
   
-  // 3. Toutes les zones non visitées sont occupées → En attente
   return 'waiting';
 }
 
-// ⬇️ NOUVEAU : Traite la file d'attente
 async function processWaitingQueue() {
   try {
     const teams = await readTeams();
@@ -98,7 +88,6 @@ async function processWaitingQueue() {
       const nextZone = findNextZone(team, config.zones);
       
       if (typeof nextZone === 'number') {
-        // Zone disponible !
         config.zones[nextZone] = team.teamPin;
         team.currentZone = nextZone;
         team.visitedZones.push(nextZone);
@@ -120,7 +109,6 @@ async function processWaitingQueue() {
   }
 }
 
-// ⬇️ Démarrage des nettoyages périodiques
 setInterval(cleanupZoneTimeouts, 30 * 1000);  // Toutes les 30 secondes
 setInterval(processWaitingQueue, 10 * 1000);  // Toutes les 10 secondes
 
@@ -386,7 +374,6 @@ router.delete('/:pin', async (req, res) => {
     await writeTeams(teams);
     await writeConfig(config);
     
-    // Traite la file d'attente après suppression
     await processWaitingQueue();
     
     console.log(`🗑️ Équipe supprimée: ${deletedTeam.teamName}`);
@@ -396,6 +383,65 @@ router.delete('/:pin', async (req, res) => {
     console.error('❌ Erreur DELETE /teams/:pin:', error);
     res.status(500).json({ error: error.message });
   }
+});
+
+router.post('/:pin/start', async (req, res) => {
+    const { pin } = req.params;
+    
+    try {
+        const teams = await readTeams();  // Utilise votre fonction async existante
+        const teamIndex = teams.findIndex(t => t.teamPin === pin);
+        
+        if (teamIndex === -1) {
+            return res.status(404).json({ error: 'Équipe non trouvée' });
+        }
+
+        // Ajouter le champ started à l'équipe
+        teams[teamIndex] = {
+            ...teams[teamIndex],  // Garde toutes les données existantes
+            started: true,
+            startedAt: new Date().toISOString()
+        };
+
+        await writeTeams(teams);  // Utilise votre fonction async existante
+        
+        console.log(`✅ Partie démarrée pour ${teams[teamIndex].teamName} (PIN: ${pin})`);
+        
+        res.json({ 
+            success: true, 
+            message: 'Partie démarrée',
+            team: {
+                teamPin: teams[teamIndex].teamPin,
+                teamName: teams[teamIndex].teamName,
+                started: true
+            }
+        });
+        
+    } catch (error) {
+        console.error('❌ Erreur POST /teams/:pin/start:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+router.get('/:pin/started', async (req, res) => {
+    const { pin } = req.params;
+    
+    try {
+        const teams = await readTeams();  // Utilise votre fonction async
+        const team = teams.find(t => t.teamPin === pin);
+        
+        if (!team) {
+            return res.status(404).json({ error: 'Équipe non trouvée' });
+        }
+
+        res.json({ 
+            started: team.started || false,  // false par défaut si le champ n'existe pas
+            pin: pin 
+        });
+        
+    } catch (error) {
+        console.error('❌ Erreur GET /teams/:pin/started:', error);
+        res.status(500).json({ error: error.message });
+    }
 });
 
 module.exports = router;

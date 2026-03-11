@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../theme/app_theme.dart';
 import '../services/team_service.dart';
-import 'home_screen.dart';
+import 'lobby_screen.dart';
 import '../services/game_timer_service.dart';
 
 class TeamsPage extends StatefulWidget {
@@ -19,8 +19,6 @@ class _TeamsPageState extends State<TeamsPage> {
   final TextEditingController _teamNameController = TextEditingController();
   bool _isCreatingTeam = false;
   bool _isJoiningTeam = false;
-  String? _createdPin;
-  String? _teamName;
 
   static const String backendUrl = 'http://localhost:3000/teams';
 
@@ -136,13 +134,23 @@ class _TeamsPageState extends State<TeamsPage> {
       if (response.statusCode == 201 || response.statusCode == 200) {
         final teamData = jsonDecode(response.body);
         TeamService.setCurrentTeam(Team.fromJson(teamData));
-        setState(() {
-          _isCreatingTeam = false;
-          _createdPin = pin;
-          _teamName = name;
-        });
+        
+        setState(() => _isCreatingTeam = false);
         _teamNameController.clear();
+        
         debugPrint('✅ Équipe "$name" créée avec PIN: $pin');
+        
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => TeamLobbyScreen(
+              teamPin: pin,
+              teamName: name,
+              isCreator: true,
+            ),
+          ),
+        );
       } else if (response.statusCode == 409) {
         setState(() => _isCreatingTeam = false);
         _showError('PIN déjà utilisé. Réessayez.');
@@ -192,28 +200,24 @@ class _TeamsPageState extends State<TeamsPage> {
       debugPrint('✅ Équipe rejointe: $teamName (PIN: $pin)');
       _showSuccess('Équipe "$teamName" rejointe !');
 
-      await Future.delayed(const Duration(seconds: 1));
+      await Future.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
+        MaterialPageRoute(
+          builder: (_) => TeamLobbyScreen(
+            teamPin: pin,
+            teamName: teamName,
+            isCreator: false,
+          ),
+        ),
       );
     } catch (e) {
       setState(() => _isJoiningTeam = false);
       _showError('Erreur réseau: impossible de contacter le serveur');
       debugPrint('❌ Erreur rejoindre équipe: $e');
     }
-  }
-
-  void _startGame() {
-    GameTimerService().reset();
-    GameTimerService().start();
-    debugPrint('Démarrage: $_teamName (PIN: $_createdPin)');
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
-    );
   }
 
   void _showError(String message) {
@@ -247,264 +251,170 @@ class _TeamsPageState extends State<TeamsPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: _createdPin == null
-              ? _buildInitialView()
-              : _buildTeamCreatedView(),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInitialView() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'ÉQUIPES',
-          style: TextStyle(
-            color: AppColors.primary,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Rejoignez\nla partie.',
-          style: Theme.of(context).textTheme.displayLarge,
-        ),
-
-        const SizedBox(height: 48),
-
-        _SectionCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(Icons.add, color: AppColors.primary, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'CRÉER UNE ÉQUIPE',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
+              Text(
+                'ÉQUIPES',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 4,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
-                'Générez un code et invitez vos coéquipiers',
-                style: Theme.of(context).textTheme.bodyMedium,
+                'Rejoignez\nla partie.',
+                style: Theme.of(context).textTheme.displayLarge,
               ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isCreatingTeam ? null : _showCreateTeamDialog,
-                  child: _isCreatingTeam
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Text('CRÉER'),
+
+              const SizedBox(height: 48),
+
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.add, color: AppColors.primary, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'CRÉER UNE ÉQUIPE',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Générez un code et invitez vos coéquipiers',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isCreatingTeam ? null : _showCreateTeamDialog,
+                        child: _isCreatingTeam
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Text('CRÉER'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text('ou', style: Theme.of(context).textTheme.bodyMedium),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              _SectionCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.success.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child:
+                              Icon(Icons.login, color: AppColors.success, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'REJOINDRE',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Entrez le code à 4 chiffres de votre équipe',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _pinController,
+                            keyboardType: TextInputType.number,
+                            maxLength: 4,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 12,
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: '0000',
+                              counterText: '',
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        ElevatedButton(
+                          onPressed: _isJoiningTeam ? null : _joinTeam,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.success,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 18, horizontal: 20),
+                          ),
+                          child: _isJoiningTeam
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2, color: Colors.white),
+                                )
+                              : const Icon(Icons.arrow_forward, size: 22),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-
-        const SizedBox(height: 16),
-
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text('ou', style: Theme.of(context).textTheme.bodyMedium),
-            ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-
-        const SizedBox(height: 16),
-
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.success.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child:
-                        Icon(Icons.login, color: AppColors.success, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'REJOINDRE',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Entrez le code à 4 chiffres de votre équipe',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _pinController,
-                      keyboardType: TextInputType.number,
-                      maxLength: 4,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 12,
-                      ),
-                      decoration: const InputDecoration(
-                        hintText: '0000',
-                        counterText: '',
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: _isJoiningTeam ? null : _joinTeam,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.success,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 18, horizontal: 20),
-                    ),
-                    child: _isJoiningTeam
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Icon(Icons.arrow_forward, size: 22),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTeamCreatedView() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'ÉQUIPE CRÉÉE',
-          style: TextStyle(
-            color: AppColors.success,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 4,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          _teamName!,
-          style: Theme.of(context).textTheme.displayLarge,
-        ),
-
-        const SizedBox(height: 40),
-
-        _SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'CODE ÉQUIPE',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: _createdPin!.split('').map((digit) {
-                  return Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                    width: 60,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.primary, width: 1.5),
-                    ),
-                    child: Center(
-                      child: Text(
-                        digit,
-                        style: const TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Icon(Icons.info_outline, color: AppColors.primary, size: 14),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Partagez ce code avec vos coéquipiers',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        const SizedBox(height: 32),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _startGame,
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('COMMENCER LE JEU'),
-                SizedBox(width: 10),
-                Icon(Icons.arrow_forward, size: 18),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
