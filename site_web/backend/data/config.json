@@ -1,12 +1,17 @@
 {
-  "totalZones": 5,
-  "maxTeams": 3,
-  "zoneTimeout": 120000,
+  "totalZones": 10,
+  "maxTeams": 8,
+  "zoneTimeout": 2,
   "zones": [
     0,
     0,
     0,
-    "5261",
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
   ]
 }
