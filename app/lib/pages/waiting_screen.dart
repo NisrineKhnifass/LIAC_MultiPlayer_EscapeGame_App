@@ -5,7 +5,7 @@ import 'dart:convert';
 import '../theme/app_theme.dart';
 import '../services/team_service.dart';
 import '../services/game_timer_service.dart';
-import '../services/JsonService.dart';
+import '../services/json_service.dart';
 import '../models/question.dart';
 import 'qr_scan_screen.dart';
 

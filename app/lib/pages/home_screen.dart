@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
-import '../services/JsonService.dart';
+import '../services/json_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/timer_overlay.dart';
 import 'qr_scan_screen.dart';
