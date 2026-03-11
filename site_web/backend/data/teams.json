@@ -1,18 +1,39 @@
 [
   {
-    "teamPin": "1616",
-    "teamName": "Winners",
+    "teamPin": "9481",
+    "teamName": "khjk",
     "members": 1,
-    "createdAt": "2026-03-06T13:37:51.768Z",
+    "createdAt": "2026-03-11T17:28:59.652Z",
     "status": "active",
-    "currentZone": 2,
+    "currentZone": 1,
     "visitedZones": [
       0,
-      1,
-      2
+      1
     ],
     "questionsCompleted": [],
-    "zoneEnteredAt": "2026-03-06T15:45:46.035Z",
+    "zoneEnteredAt": "2026-03-11T19:26:10.155Z",
+    "started": true,
+    "startedAt": "2026-03-11T17:29:01.582Z",
+    "waitingReason": null
+  },
+  {
+    "teamPin": "4860",
+    "teamName": "zqkjdnkqs",
+    "members": 1,
+    "createdAt": "2026-03-11T17:29:45.035Z",
+    "status": "active",
+    "currentZone": 0,
+    "visitedZones": [
+      1,
+      2,
+      0
+    ],
+    "questionsCompleted": [
+      "Q4"
+    ],
+    "zoneEnteredAt": "2026-03-11T19:26:10.155Z",
+    "started": true,
+    "startedAt": "2026-03-11T17:29:46.761Z",
     "waitingReason": null
   }
 ]
