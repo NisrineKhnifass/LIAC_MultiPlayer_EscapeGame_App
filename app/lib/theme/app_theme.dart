@@ -3,28 +3,37 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  static const primary = Color(0xFFE53935);
-  static const primaryDark = Color(0xFFB71C1C);
-  static const secondary = Color(0xFFFF6D00);
-  static const accent = Color(0xFFFF8F00);
+  // Couleurs principales Vikings
+  static const Color navy        = Color(0xFF0D1B3E);
+  static const Color navyLight   = Color(0xFF142550);
+  static const Color gold        = Color(0xFFF5C518);
+  static const Color goldDark    = Color(0xFFB8860B);
 
-  static const lightBg = Color(0xFFF8F8F8);
-  static const lightSurface = Color(0xFFFFFFFF);
-  static const lightSurface2 = Color(0xFFF2F2F2);
-  static const lightText = Color(0xFF0D0D0D);
-  static const lightTextSub = Color(0xFF6B7280);
-  static const lightBorder = Color(0xFFE5E7EB);
+  // Fond clair
+  static const Color lightBg       = Color(0xFFF0F4FF);
+  static const Color lightSurface  = Color(0xFFFFFFFF);
+  static const Color lightSurface2 = Color(0xFFEEF2FF);
+  static const Color lightText     = Color(0xFF0D1B3E);
+  static const Color lightTextSub  = Color(0xFF8892A4);
+  static const Color lightBorder   = Color(0xFFE2E8F0);
 
-  static const darkBg = Color(0xFF0D0D0D);
-  static const darkSurface = Color(0xFF1A1A1A);
-  static const darkSurface2 = Color(0xFF242424);
-  static const darkText = Color(0xFFF5F5F5);
-  static const darkTextSub = Color(0xFF9CA3AF);
-  static const darkBorder = Color(0xFF2A2A2A);
+  // Fond sombre
+  static const Color darkBg       = Color(0xFF0A0F1E);
+  static const Color darkSurface  = Color(0xFF111827);
+  static const Color darkSurface2 = Color(0xFF1C2333);
+  static const Color darkText     = Color(0xFFF1F3FA);
+  static const Color darkTextSub  = Color(0xFF8892A4);
+  static const Color darkBorder   = Color(0xFF1E2A45);
 
-  static const success = Color(0xFF10B981);
-  static const error = Color(0xFFEF4444);
-  static const warning = Color(0xFFF59E0B);
+  // Sémantique
+  static const Color success  = Color(0xFF10B981);
+  static const Color error    = Color(0xFFEF4444);
+  static const Color warning  = Color(0xFFF59E0B);
+
+  // Alias utilisés dans les pages
+  static const Color primary     = navy;
+  static const Color primaryDark = navyLight;
+  static const Color accent      = gold;
 }
 
 class AppTheme {
@@ -35,41 +44,48 @@ class AppTheme {
         brightness: Brightness.light,
         scaffoldBackgroundColor: AppColors.lightBg,
         colorScheme: const ColorScheme.light(
-          primary: AppColors.primary,
-          secondary: AppColors.secondary,
+          primary: AppColors.navy,
+          secondary: AppColors.gold,
           surface: AppColors.lightSurface,
           error: AppColors.error,
           onPrimary: Colors.white,
-          onSecondary: Colors.white,
+          onSecondary: AppColors.navy,
           onSurface: AppColors.lightText,
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: AppColors.lightSurface,
-          foregroundColor: AppColors.lightText,
+          backgroundColor: AppColors.navy,
+          foregroundColor: Colors.white,
           elevation: 0,
           centerTitle: false,
           titleTextStyle: TextStyle(
-            color: AppColors.lightText,
+            color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.5,
           ),
+          iconTheme: IconThemeData(color: Colors.white),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.gold,
+            foregroundColor: AppColors.navy,
             elevation: 0,
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: const TextStyle(
               fontFamily: 'BebasNeue',
               fontWeight: FontWeight.w800,
               fontSize: 14,
               letterSpacing: 1.5,
             ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.navy,
+            side: const BorderSide(color: AppColors.navy),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
@@ -81,11 +97,10 @@ class AppTheme {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
           ),
           hintStyle: const TextStyle(color: AppColors.lightTextSub),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         cardTheme: CardThemeData(
           color: AppColors.lightSurface,
@@ -136,12 +151,11 @@ class AppTheme {
         brightness: Brightness.dark,
         scaffoldBackgroundColor: AppColors.darkBg,
         colorScheme: const ColorScheme.dark(
-          primary: AppColors.primary,
-          secondary: AppColors.secondary,
+          primary: AppColors.gold,
+          secondary: AppColors.navy,
           surface: AppColors.darkSurface,
           error: AppColors.error,
-          onPrimary: Colors.white,
-          onSecondary: Colors.white,
+          onPrimary: AppColors.navy,
           onSurface: AppColors.darkText,
         ),
         appBarTheme: const AppBarTheme(
@@ -158,18 +172,24 @@ class AppTheme {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.gold,
+            foregroundColor: AppColors.navy,
             elevation: 0,
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             textStyle: const TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 14,
               letterSpacing: 1.5,
             ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.gold,
+            side: const BorderSide(color: AppColors.gold),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
@@ -181,11 +201,10 @@ class AppTheme {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+            borderSide: const BorderSide(color: AppColors.gold, width: 1.5),
           ),
           hintStyle: const TextStyle(color: AppColors.darkTextSub),
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         cardTheme: CardThemeData(
           color: AppColors.darkSurface,

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 import '../models/question.dart';
 import '../services/json_service.dart';
 import '../services/team_service.dart';
+import '../services/constants.dart';
 import '../theme/app_theme.dart';
+import '../widgets/timer_overlay.dart';
 import 'question_screen.dart';
 import 'waiting_screen.dart';
-import '../widgets/timer_overlay.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
@@ -29,8 +30,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
   String? _currentTeamPin;
   bool _isCheckingStatus = false;
 
-  static const String baseUrl = 'http://localhost:3000';
-
   @override
   void initState() {
     super.initState();
@@ -40,7 +39,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
   Future<void> _checkTeamStatus() async {
     if (_isCheckingStatus) return;
-
     final teamPin = await _getTeamPin();
     if (teamPin == null) return;
 
@@ -48,40 +46,33 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/teams/$teamPin'),
+        Uri.parse('${AppConstants.baseUrl}/teams/$teamPin'),
       );
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final status = data['status'];
-        final waitingReason = data['waitingReason'];
-
-        if (status == 'waiting' && waitingReason == 'timeout') {
-          if (mounted) {
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => WaitingScreen(
-                  teamPin: teamPin,
-                  waitingReason: 'timeout',
-                ),
+        if (data['status'] == 'waiting' &&
+            data['waitingReason'] == 'timeout' &&
+            mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => WaitingScreen(
+                teamPin: teamPin,
+                waitingReason: 'timeout',
               ),
-            );
-          }
+            ),
+          );
         }
       }
     } catch (e) {
-      debugPrint('Erreur vérification statut: $e');
+      debugPrint('Erreur vérification statut : $e');
     } finally {
-      if (mounted) {
-        setState(() => _isCheckingStatus = false);
-      }
+      if (mounted) setState(() => _isCheckingStatus = false);
     }
   }
 
   Future<String?> _getTeamPin() async {
     if (_currentTeamPin != null) return _currentTeamPin;
-
     final team = await TeamService.getCurrentTeam();
     if (team != null) {
       _currentTeamPin = team.teamPin;
@@ -112,8 +103,6 @@ class _QrScanScreenState extends State<QrScanScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-
-
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -127,22 +116,13 @@ class _QrScanScreenState extends State<QrScanScreen> {
 
               setState(() => _scanned = true);
 
-              print("QR SCANNÉ = $barcode");
-
               try {
                 final questions = await JsonService.getQuestions();
-
-                final qrId = barcode.trim().replaceAll('QUESTION:', '').trim();
-
-                final question = questions.firstWhere((q) {
-                  return q.id.trim() == qrId;
-                });
-
+                final qrId =
+                    barcode.trim().replaceAll('QUESTION:', '').trim();
+                final question =
+                    questions.firstWhere((q) => q.id.trim() == qrId);
                 final teamPin = await _getTeamPin();
-
-                if (teamPin == null) {
-                  print("⚠️ Attention: Pas de PIN d'équipe trouvé");
-                }
 
                 Navigator.pushReplacement(
                   context,
@@ -155,8 +135,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                   ),
                 );
               } catch (e) {
-                print("ERREUR SCAN = $e");
-
+                debugPrint('Erreur scan QR : $e');
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -164,17 +143,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
                       backgroundColor: AppColors.error,
                       behavior: SnackBarBehavior.floating,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
+                          borderRadius: BorderRadius.circular(10)),
                     ),
                   );
                 }
-
                 setState(() => _scanned = false);
               }
             },
           ),
-
           Container(
             decoration: BoxDecoration(
               gradient: RadialGradient(
@@ -187,19 +163,15 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ),
             ),
           ),
-
           Center(
             child: Container(
               width: 240,
               height: 240,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.primary,
-                  width: 2,
-                ),
+                border: Border.all(color: AppColors.gold, width: 2),
               ),
-              child: Stack(
+              child: const Stack(
                 children: [
                   _Corner(top: true, left: true),
                   _Corner(top: true, left: false),
@@ -209,18 +181,14 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ),
             ),
           ),
-
           Positioned(
             bottom: 60,
             left: 0,
             right: 0,
             child: Column(
               children: [
-                Icon(
-                  Icons.qr_code_scanner,
-                  color: Colors.white.withOpacity(0.6),
-                  size: 28,
-                ),
+                Icon(Icons.qr_code_scanner,
+                    color: Colors.white.withOpacity(0.6), size: 28),
                 const SizedBox(height: 10),
                 Text(
                   'POINTEZ VERS UN QR CODE',
@@ -235,7 +203,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
               ],
             ),
           ),
-           const TimerOverlay(),
+          const TimerOverlay(),
         ],
       ),
     );
@@ -245,6 +213,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
 class _Corner extends StatelessWidget {
   final bool top;
   final bool left;
+
   const _Corner({required this.top, required this.left});
 
   @override
@@ -260,16 +229,16 @@ class _Corner extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             top: top
-                ? BorderSide(color: AppColors.primary, width: 4)
+                ? BorderSide(color: AppColors.gold, width: 4)
                 : BorderSide.none,
             bottom: !top
-                ? BorderSide(color: AppColors.primary, width: 4)
+                ? BorderSide(color: AppColors.gold, width: 4)
                 : BorderSide.none,
             left: left
-                ? BorderSide(color: AppColors.primary, width: 4)
+                ? BorderSide(color: AppColors.gold, width: 4)
                 : BorderSide.none,
             right: !left
-                ? BorderSide(color: AppColors.primary, width: 4)
+                ? BorderSide(color: AppColors.gold, width: 4)
                 : BorderSide.none,
           ),
         ),

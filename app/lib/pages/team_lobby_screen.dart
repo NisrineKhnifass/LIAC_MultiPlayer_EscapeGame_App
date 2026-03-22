@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import '../services/constants.dart';
 import '../theme/app_theme.dart';
 import '../services/game_timer_service.dart';
 import 'home_screen.dart';
@@ -27,9 +28,6 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
   Timer? _syncTimer;
   Timer? _startedTimer;
   bool _isStarting = false;
-  bool _hasStarted = false;
-
-  static const String baseUrl = 'http://localhost:3000';
 
   @override
   void initState() {
@@ -51,6 +49,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
       _checkGameStarted();
     });
   }
+
   void _startSync() {
     _syncTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       _loadTeamData();
@@ -60,77 +59,59 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
   Future<void> _checkGameStarted() async {
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/teams/${widget.teamPin}/started'),
+        Uri.parse('${AppConstants.baseUrl}/teams/${widget.teamPin}/started'),
       );
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final gameStarted = data['started'] ?? false;
-        
-        if (gameStarted && mounted) {
-          print('🚀 Partie démarrée ! (vérification route started)');
+        if (gameStarted && mounted && !widget.isCreator) {
           _syncTimer?.cancel();
           _startedTimer?.cancel();
-          
-          if (!widget.isCreator) {
-            _navigateToGame();
-          }
+          _navigateToGame();
         }
       }
     } catch (e) {
-      print('⚠️ Erreur vérification started: $e');
+      debugPrint('Erreur vérification démarrage: $e');
     }
   }
-
 
   Future<void> _loadTeamData() async {
     try {
       final response = await http.get(
-        Uri.parse('$baseUrl/teams/${widget.teamPin}'),
+        Uri.parse('${AppConstants.baseUrl}/teams/${widget.teamPin}'),
       );
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        
         if (mounted) {
-          setState(() {
-            _memberCount = data['members'] ?? 1;
-          });
+          setState(() => _memberCount = data['members'] ?? 1);
         }
       }
     } catch (e) {
-      print('Erreur sync équipe: $e');
+      debugPrint('Erreur synchronisation équipe: $e');
     }
   }
 
   Future<void> _startGame() async {
     if (_isStarting) return;
-
-    setState(() {
-      _isStarting = true;
-    });
+    setState(() => _isStarting = true);
 
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/teams/${widget.teamPin}/start'),
+        Uri.parse('${AppConstants.baseUrl}/teams/${widget.teamPin}/start'),
         headers: {'Content-Type': 'application/json'},
       );
-
       if (response.statusCode == 200) {
-        
         _syncTimer?.cancel();
         _startedTimer?.cancel();
-
         GameTimerService().reset();
         GameTimerService().start();
-        
         _navigateToGame();
       } else {
-        throw Exception('Erreur démarrage: ${response.body}');
-        }
+        throw Exception('Erreur démarrage : ${response.body}');
+      }
     } catch (e) {
       setState(() => _isStarting = false);
-      _showError('Erreur au démarrage: $e');
+      _showError('Erreur au démarrage : $e');
     }
   }
 
@@ -138,17 +119,14 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => const HomeScreen(),
+        builder: (_) => HomeScreen(teamPin: widget.teamPin),
       ),
     );
   }
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.error,
-      ),
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
     );
   }
 
@@ -173,9 +151,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                   const Spacer(),
                 ],
               ),
-
               const SizedBox(height: 32),
-
               Text(
                 'LOBBY',
                 style: TextStyle(
@@ -190,9 +166,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                 'En attente\ndu démarrage.',
                 style: Theme.of(context).textTheme.displayLarge,
               ),
-
               const SizedBox(height: 40),
-
               Container(
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -213,11 +187,8 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                             color: AppColors.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(
-                            Icons.groups,
-                            color: AppColors.primary,
-                            size: 24,
-                          ),
+                          child: Icon(Icons.groups,
+                              color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -237,70 +208,63 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                               Text(
                                 widget.teamName,
                                 style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w900,
-                                ),
+                                    fontSize: 20, fontWeight: FontWeight.w900),
                               ),
                             ],
                           ),
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 24),
-                    Divider(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    Divider(
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.lightBorder),
                     const SizedBox(height: 24),
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Center(
-                          child: Text(
-                            'CODE ÉQUIPE',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 2,
+                    Center(
+                      child: Text(
+                        'CODE ÉQUIPE',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: widget.teamPin.split('').map((digit) {
+                        return Container(
+                          margin: const EdgeInsets.only(right: 8),
+                          width: 50,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: AppColors.primary, width: 1.5),
+                          ),
+                          child: Center(
+                            child: Text(
+                              digit,
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color: AppColors.primary,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: widget.teamPin.split('').map((digit) {
-                            return Container(
-                              margin: const EdgeInsets.only(right: 8),
-                              width: 50,
-                              height: 60,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  digit,
-                                  style: TextStyle(
-                                    fontSize: 28,
-                                    fontWeight: FontWeight.w900,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
+                        );
+                      }).toList(),
                     ),
-
                     const SizedBox(height: 24),
-                    Divider(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                    Divider(
+                        color: isDark
+                            ? AppColors.darkBorder
+                            : AppColors.lightBorder),
                     const SizedBox(height: 24),
-
                     Row(
                       children: [
                         Container(
@@ -309,11 +273,8 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                             color: AppColors.success.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(
-                            Icons.people,
-                            color: AppColors.success,
-                            size: 20,
-                          ),
+                          child: Icon(Icons.people,
+                              color: AppColors.success, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Column(
@@ -345,9 +306,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 32),
-
               if (widget.isCreator) ...[
                 SizedBox(
                   width: double.infinity,
@@ -362,15 +321,13 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                             height: 20,
                             width: 20,
                             child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
+                                strokeWidth: 2, color: Colors.white),
                           )
                         : const Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                'DÉMARRER L\'ENQUÊTE',
+                                "DÉMARRER L'ENQUÊTE",
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w800,
@@ -386,7 +343,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                 const SizedBox(height: 12),
                 Center(
                   child: Text(
-                    'Vous êtes le chef d\'équipe',
+                    "Vous êtes le chef d'équipe",
                     style: TextStyle(
                       color: AppColors.primary,
                       fontSize: 12,
@@ -403,15 +360,14 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, size: 18, color: AppColors.primary),
+                      Icon(Icons.info_outline,
+                          size: 18, color: AppColors.primary),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Partagez le code ${widget.teamPin} avec vos coéquipiers',
                           style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.primary,
-                          ),
+                              fontSize: 13, color: AppColors.primary),
                         ),
                       ),
                     ],
@@ -424,8 +380,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                     color: AppColors.primary.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.2),
-                    ),
+                        color: AppColors.primary.withOpacity(0.2)),
                   ),
                   child: Column(
                     children: [
@@ -433,13 +388,11 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
                         width: 40,
                         height: 40,
                         child: CircularProgressIndicator(
-                          strokeWidth: 3,
-                          color: AppColors.primary,
-                        ),
+                            strokeWidth: 3, color: AppColors.primary),
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'En attente du chef d\'équipe...',
+                        "En attente du chef d'équipe...",
                         style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 16,

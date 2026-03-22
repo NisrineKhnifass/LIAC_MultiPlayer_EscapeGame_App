@@ -24,33 +24,27 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     );
-
     _scaleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-
     _slideController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
 
-    _fadeAnimation = CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeIn,
-    );
-
+    _fadeAnimation =
+        CurvedAnimation(parent: _fadeController, curve: Curves.easeIn);
     _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _scaleController, curve: Curves.elasticOut),
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
       CurvedAnimation(parent: _slideController, curve: Curves.easeOut),
     );
 
@@ -89,23 +83,20 @@ class _SplashScreenState extends State<SplashScreen>
         fit: StackFit.expand,
         children: [
           Image.asset('assets/start.png', fit: BoxFit.cover),
-
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.darkBg.withOpacity(0.55),
-                  AppColors.primaryDark.withOpacity(0.50),
-                  AppColors.darkBg.withOpacity(0.92),
+                  AppColors.navy.withOpacity(0.55),
+                  AppColors.navy.withOpacity(0.50),
+                  AppColors.navy.withOpacity(0.92),
                 ],
               ),
             ),
           ),
-
           const CustomPaint(painter: _SportLinesPainter()),
-
           FadeTransition(
             opacity: _fadeAnimation,
             child: SlideTransition(
@@ -122,8 +113,8 @@ class _SplashScreenState extends State<SplashScreen>
                         shape: BoxShape.circle,
                         color: Colors.white.withOpacity(0.08),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.5),
-                          width: 1.5,
+                          color: AppColors.gold,
+                          width: 2,
                         ),
                       ),
                       child: const Icon(
@@ -133,9 +124,7 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 36),
-
                   const Text(
                     'ESCAPE GAME',
                     style: TextStyle(
@@ -146,42 +135,38 @@ class _SplashScreenState extends State<SplashScreen>
                       height: 1,
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
                         width: 3,
                         height: 16,
-                        color: AppColors.primary,
+                        color: AppColors.gold,
                       ),
                       const SizedBox(width: 10),
-                      Text(
+                      const Text(
                         'ENQUÊTE DE TERRAIN',
                         style: TextStyle(
                           fontFamily: 'BebasNeue',
                           fontSize: 16,
-                          color: AppColors.lightBg,
+                          color: Colors.white70,
                           letterSpacing: 4,
                         ),
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 72),
-
                   GestureDetector(
                     onTap: _navigateToTeams,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 52, vertical: 18),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: AppColors.gold,
                         borderRadius: BorderRadius.circular(50),
                       ),
-                      child: Row(
+                      child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -189,13 +174,13 @@ class _SplashScreenState extends State<SplashScreen>
                             style: TextStyle(
                               fontFamily: 'BebasNeue',
                               fontSize: 22,
-                              color: Colors.white,
+                              color: AppColors.navy,
                               letterSpacing: 4,
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          const Icon(Icons.arrow_forward_ios,
-                              color: Colors.white, size: 16),
+                          SizedBox(width: 12),
+                          Icon(Icons.arrow_forward_ios,
+                              color: AppColors.navy, size: 16),
                         ],
                       ),
                     ),
@@ -209,7 +194,6 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
-
 
 class _SportLinesPainter extends CustomPainter {
   const _SportLinesPainter();

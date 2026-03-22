@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../models/question.dart';
-import 'qr_scan_screen.dart';
-import 'waiting_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../theme/app_theme.dart';
-import '../services/game_timer_service.dart';
-import '../widgets/timer_overlay.dart';
+import '../models/question.dart';
+import '../services/constants.dart';
 import '../services/json_service.dart';
+import '../services/game_timer_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/timer_overlay.dart';
+import 'qr_scan_screen.dart';
+import 'waiting_screen.dart';
 import 'dashboard_screen.dart';
 
 class QuestionScreen extends StatefulWidget {
@@ -34,8 +35,6 @@ class _QuestionScreenState extends State<QuestionScreen> {
   bool _isGameCompleted = false;
   bool _isWaitingForZone = false;
 
-  static const String _baseUrl = 'http://localhost:3000';
-
   void _validateAnswer() async {
     if (_selectedIndex == null) return;
 
@@ -58,33 +57,72 @@ class _QuestionScreenState extends State<QuestionScreen> {
       context: context,
       builder: (_) => Dialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.cancel, color: AppColors.error, size: 24),
-                const SizedBox(width: 10),
-                Text('WRONG ANSWER',
+              Row(
+                children: [
+                  Icon(Icons.cancel, color: AppColors.error, size: 24),
+                  const SizedBox(width: 10),
+                  Text(
+                    'MAUVAISE RÉPONSE',
                     style: TextStyle(
-                        fontFamily: 'BebasNeue', fontSize: 20, color: AppColors.error, letterSpacing: 2)),
-              ]),
+                      fontFamily: 'BebasNeue',
+                      fontSize: 20,
+                      color: AppColors.error,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-              Text('The correct answer was:', style: Theme.of(context).textTheme.bodyMedium),
+              Text('La bonne réponse était :',
+                  style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.success.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.success.withOpacity(0.3)),
+                  border: Border.all(
+                      color: AppColors.success.withOpacity(0.3)),
                 ),
-                child: Text(widget.question.choices[widget.question.correctIndex],
-                    style: TextStyle(
-                        color: AppColors.success, fontWeight: FontWeight.w700, fontSize: 15)),
+                child: Text(
+                  widget.question.choices[widget.question.correctIndex],
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.error.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.timer_outlined,
+                        size: 14, color: AppColors.error),
+                    const SizedBox(width: 6),
+                    Text(
+                      '+10 secondes de pénalité',
+                      style: TextStyle(
+                          color: AppColors.error,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -97,7 +135,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       _selectedIndex = null;
                     });
                   },
-                  child: const Text('RETRY'),
+                  child: const Text('RÉESSAYER'),
                 ),
               ),
             ],
@@ -110,7 +148,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
   Future<void> _submitAnswer() async {
     try {
       final response = await http.patch(
-        Uri.parse("$_baseUrl/teams/${widget.teamPin}/complete-question"),
+        Uri.parse(
+            '${AppConstants.baseUrl}/teams/${widget.teamPin}/complete-question'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'questionId': widget.question.id,
@@ -126,13 +165,17 @@ class _QuestionScreenState extends State<QuestionScreen> {
         });
       }
     } catch (e) {
-      debugPrint('API error: $e');
+      debugPrint('Erreur API : $e');
     }
   }
 
   void _showResultDialog() {
-    final zoneIndex = widget.allQuestions.indexOf(widget.question) + 1;
-    final collectedIds = widget.allQuestions.sublist(0, zoneIndex).map((q) => q.id).toList();
+    final zoneIndex =
+        widget.allQuestions.indexOf(widget.question) + 1;
+    final collectedIds = widget.allQuestions
+        .sublist(0, zoneIndex)
+        .map((q) => q.id)
+        .toList();
     final finalTimer = GameTimerService().seconds;
 
     JsonService.updateProgress(
@@ -149,8 +192,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) =>
-              WaitingScreen(teamPin: widget.teamPin, waitingReason: 'no_available_zone'),
+          builder: (_) => WaitingScreen(
+            teamPin: widget.teamPin,
+            waitingReason: 'no_available_zone',
+          ),
         ),
       );
       return;
@@ -161,83 +206,101 @@ class _QuestionScreenState extends State<QuestionScreen> {
       barrierDismissible: false,
       builder: (_) => Dialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.check_circle, color: AppColors.success, size: 24),
-                const SizedBox(width: 10),
-                Text(
-                  _isGameCompleted ? 'CONGRATULATIONS!' : 'CORRECT!',
-                  style: TextStyle(
+              Row(
+                children: [
+                  Icon(Icons.check_circle,
+                      color: AppColors.success, size: 24),
+                  const SizedBox(width: 10),
+                  Text(
+                    _isGameCompleted
+                        ? 'FÉLICITATIONS !'
+                        : 'BONNE RÉPONSE !',
+                    style: TextStyle(
                       fontFamily: 'BebasNeue',
                       fontSize: 20,
                       color: AppColors.success,
-                      letterSpacing: 2),
-                ),
-              ]),
+                      letterSpacing: 2,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
-
               if (_isGameCompleted) ...[
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                    border: Border.all(
+                        color: AppColors.primary.withOpacity(0.3)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.timer, color: AppColors.primary, size: 20),
+                      Icon(Icons.timer,
+                          color: AppColors.primary, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        "Final time: ${_formatTimer(finalTimer)}",
+                        "Temps final : ${_formatTimer(finalTimer)}",
                         style: TextStyle(
-                            fontFamily: 'BebasNeue',
-                            fontSize: 22,
-                            color: AppColors.primary,
-                            letterSpacing: 2),
+                          fontFamily: 'BebasNeue',
+                          fontSize: 22,
+                          color: AppColors.primary,
+                          letterSpacing: 2,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text("You completed the Escape Game! 🎉",
-                    style: Theme.of(context).textTheme.bodyLarge),
+                Text(
+                  "Vous avez terminé l'Escape Game ! 🎉",
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
               ],
-
               if (!_isGameCompleted && _nextZone != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.1),
+                    color: AppColors.gold.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.primary),
+                    border: Border.all(color: AppColors.gold),
                   ),
-                  child: Row(children: [
-                    Icon(Icons.navigation, color: AppColors.primary),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text("➡️ Head to zone $_nextZone",
+                  child: Row(
+                    children: [
+                      Icon(Icons.navigation, color: AppColors.goldDark),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          "➡️ Rendez-vous en zone $_nextZone",
                           style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary)),
-                    ),
-                  ]),
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.goldDark,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
-                Text('CLUE',
-                    style: TextStyle(
-                        fontFamily: 'BebasNeue',
-                        fontSize: 14,
-                        color: AppColors.primary,
-                        letterSpacing: 3)),
+                Text(
+                  'INDICE',
+                  style: TextStyle(
+                    fontFamily: 'BebasNeue',
+                    fontSize: 14,
+                    color: AppColors.primary,
+                    letterSpacing: 3,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
@@ -245,7 +308,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.primary.withOpacity(0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.primary.withOpacity(0.25)),
+                    border: Border.all(
+                        color: AppColors.primary.withOpacity(0.25)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,20 +319,23 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         Text(widget.question.hint!,
                             style: Theme.of(context).textTheme.bodyLarge),
                       if (widget.question.typeIndice != IndiceType.text) ...[
-                        if (widget.question.typeIndice == IndiceType.textAndImage)
+                        if (widget.question.typeIndice ==
+                            IndiceType.textAndImage)
                           const SizedBox(height: 12),
                         if (widget.question.hintImageUrl != null)
-                          _buildNetworkImage(widget.question.hintImageUrl!, 150)
+                          _buildNetworkImage(
+                              widget.question.hintImageUrl!, 150)
                         else
                           const SizedBox(
-                              height: 150,
-                              child: Center(child: Text('Image unavailable'))),
+                            height: 150,
+                            child: Center(
+                                child: Text('Image non disponible')),
+                          ),
                       ],
                     ],
                   ),
                 ),
               ],
-
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -276,20 +343,25 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   onPressed: () {
                     Navigator.of(context).pop();
                     if (_isGameCompleted) {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      Navigator.of(context)
+                          .popUntil((route) => route.isFirst);
                     } else {
                       Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => QrScanScreen(
-                                questions: widget.allQuestions, teamPin: widget.teamPin),
-                          ));
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => QrScanScreen(
+                            questions: widget.allQuestions,
+                            teamPin: widget.teamPin,
+                          ),
+                        ),
+                      );
                     }
                   },
-                  child: Text(_isGameCompleted ? "BACK TO HOME" : 'SCAN NEXT QR CODE'),
+                  child: Text(_isGameCompleted
+                      ? "RETOUR À L'ACCUEIL"
+                      : 'SCANNER LE PROCHAIN QR CODE'),
                 ),
               ),
-
               if (!_isGameCompleted) ...[
                 const SizedBox(height: 12),
                 SizedBox(
@@ -297,12 +369,14 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       Navigator.of(context).pop();
-                      Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const DashboardScreen()));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const DashboardScreen()),
+                      );
                     },
                     icon: const Icon(Icons.dashboard_outlined),
-                    label: const Text('VIEW DASHBOARD'),
-                    style: OutlinedButton.styleFrom(side: BorderSide(color: AppColors.primary)),
+                    label: const Text('VOIR LE CLASSEMENT'),
                   ),
                 ),
               ],
@@ -329,19 +403,26 @@ class _QuestionScreenState extends State<QuestionScreen> {
         loadingBuilder: (context, child, loadingProgress) {
           if (loadingProgress == null) return child;
           return SizedBox(
-              height: height,
-              child: Center(child: CircularProgressIndicator(color: AppColors.primary)));
+            height: height,
+            child: Center(
+                child: CircularProgressIndicator(color: AppColors.primary)),
+          );
         },
         errorBuilder: (context, error, stackTrace) => Container(
           height: height,
           decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(12)),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.broken_image, color: AppColors.error, size: 40),
-            const SizedBox(height: 8),
-            Text('Failed to load image', style: TextStyle(color: AppColors.error, fontSize: 13)),
-          ]),
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.broken_image, color: AppColors.error, size: 40),
+              const SizedBox(height: 8),
+              Text('Erreur de chargement',
+                  style: TextStyle(color: AppColors.error, fontSize: 13)),
+            ],
+          ),
         ),
       ),
     );
@@ -350,31 +431,45 @@ class _QuestionScreenState extends State<QuestionScreen> {
   Widget _buildQuestionContent() {
     switch (widget.question.typeQuestion) {
       case QuestionType.text:
-        return Text(widget.question.text ?? '',
-            style: const TextStyle(
-                fontFamily: 'BebasNeue', fontSize: 24, letterSpacing: 1, height: 1.3),
-            textAlign: TextAlign.center);
+        return Text(
+          widget.question.text ?? '',
+          style: const TextStyle(
+              fontFamily: 'BebasNeue',
+              fontSize: 24,
+              letterSpacing: 1,
+              height: 1.3),
+          textAlign: TextAlign.center,
+        );
       case QuestionType.image:
         return widget.question.textImageUrl != null
             ? _buildNetworkImage(widget.question.textImageUrl!, 200)
-            : const Text('Image unavailable');
+            : const Text('Image non disponible');
       case QuestionType.textAndImage:
-        return Column(children: [
-          if (widget.question.text != null)
-            Text(widget.question.text!,
+        return Column(
+          children: [
+            if (widget.question.text != null)
+              Text(
+                widget.question.text!,
                 style: const TextStyle(
-                    fontFamily: 'BebasNeue', fontSize: 24, letterSpacing: 1, height: 1.3),
-                textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          widget.question.textImageUrl != null
-              ? _buildNetworkImage(widget.question.textImageUrl!, 200)
-              : Container(
-                  height: 200,
-                  decoration: BoxDecoration(
+                    fontFamily: 'BebasNeue',
+                    fontSize: 24,
+                    letterSpacing: 1,
+                    height: 1.3),
+                textAlign: TextAlign.center,
+              ),
+            const SizedBox(height: 16),
+            widget.question.textImageUrl != null
+                ? _buildNetworkImage(widget.question.textImageUrl!, 200)
+                : Container(
+                    height: 200,
+                    decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
-                      borderRadius: BorderRadius.circular(12)),
-                  child: const Center(child: Text('Image unavailable'))),
-        ]);
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Center(child: Text('Image non disponible')),
+                  ),
+          ],
+        );
     }
   }
 
@@ -384,14 +479,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ENIGMA', style: TextStyle(fontFamily: 'BebasNeue', letterSpacing: 4)),
+        title: const Text('ÉNIGME',
+            style: TextStyle(fontFamily: 'BebasNeue', letterSpacing: 4)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, size: 20),
           onPressed: () => Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-                builder: (_) =>
-                    QrScanScreen(questions: widget.allQuestions, teamPin: widget.teamPin)),
+              builder: (_) => QrScanScreen(
+                questions: widget.allQuestions,
+                teamPin: widget.teamPin,
+              ),
+            ),
           ),
         ),
       ),
@@ -408,7 +507,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                        color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+                      color: isDark
+                          ? AppColors.darkBorder
+                          : AppColors.lightBorder,
+                    ),
                   ),
                   child: _buildQuestionContent(),
                 ),
@@ -419,8 +521,10 @@ class _QuestionScreenState extends State<QuestionScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final isSelected = _selectedIndex == index;
-                      final isCorrectChoice = _validated && isSelected && _isCorrect;
-                      final isWrongChoice = _validated && isSelected && !_isCorrect;
+                      final isCorrectChoice =
+                          _validated && isSelected && _isCorrect;
+                      final isWrongChoice =
+                          _validated && isSelected && !_isCorrect;
 
                       final borderColor = isCorrectChoice
                           ? AppColors.success
@@ -428,7 +532,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
                               ? AppColors.error
                               : isSelected
                                   ? AppColors.primary
-                                  : (isDark ? AppColors.darkBorder : AppColors.lightBorder);
+                                  : (isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.lightBorder);
 
                       final bgColor = isCorrectChoice
                           ? AppColors.success.withOpacity(0.08)
@@ -447,42 +553,55 @@ class _QuestionScreenState extends State<QuestionScreen> {
                           : Colors.transparent;
 
                       return GestureDetector(
-                        onTap: _validated ? null : () => setState(() => _selectedIndex = index),
+                        onTap: _validated
+                            ? null
+                            : () =>
+                                setState(() => _selectedIndex = index),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
                             color: bgColor,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: borderColor, width: 1.5),
+                            border:
+                                Border.all(color: borderColor, width: 1.5),
                           ),
-                          child: Row(children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: dotColor,
-                                border: Border.all(
-                                    color: isSelected ? Colors.transparent : borderColor,
-                                    width: 1.5),
+                          child: Row(
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 20,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: dotColor,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? Colors.transparent
+                                        : borderColor,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: isSelected
+                                    ? const Icon(Icons.check,
+                                        size: 12, color: Colors.white)
+                                    : null,
                               ),
-                              child: isSelected
-                                  ? const Icon(Icons.check, size: 12, color: Colors.white)
-                                  : null,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(widget.question.choices[index],
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  widget.question.choices[index],
                                   style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w400)),
-                            ),
-                          ]),
+                                    fontSize: 15,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       );
                     },
@@ -491,18 +610,23 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 const SizedBox(height: 16),
                 if (!_validated || !_isCorrect)
                   ElevatedButton(
-                    onPressed: _selectedIndex == null ? null : _validateAnswer,
-                    child: const Text('VALIDATE'),
+                    onPressed:
+                        _selectedIndex == null ? null : _validateAnswer,
+                    child: const Text('VALIDER'),
                   )
                 else
                   ElevatedButton(
                     onPressed: _showResultDialog,
-                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
-                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text("SEE CLUE"),
-                      SizedBox(width: 8),
-                      Icon(Icons.arrow_forward, size: 18),
-                    ]),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.success),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("VOIR L'INDICE"),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_forward, size: 18),
+                      ],
+                    ),
                   ),
               ],
             ),
