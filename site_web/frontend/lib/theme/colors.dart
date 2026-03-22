@@ -1,30 +1,51 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const primary = Color(0xFF1A1F2E);
-  static const accent = Color(0xFF2D3748);
-  static const highlight = Color(0xFF667EEA);
-  static const highlightDark = Color(0xFF4C63D2);
+  // Brand navy
+  static const Color navy        = Color(0xFF0D1B3E);
+  static const Color navy2       = Color(0xFF142550);
 
-  static const background = Color(0xFFF0F4FF);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceVariant = Color(0xFFEEF2FF);
-  static const cardShadow = Color(0x1A667EEA);
+  // Accent gold
+  static const Color gold        = Color(0xFFF5C518);
+  static const Color goldDark    = Color(0xFFB8860B);
+  static const Color goldLight   = Color(0x26F5C518);
 
-  static const textPrimary = Color(0xFF1A202C);
-  static const textSecondary = Color(0xFF718096);
-  static const textTertiary = Color(0xFFA0AEC0);
+  // Backgrounds
+  static const Color background  = Color(0xFFF0F4FF);
+  static const Color surface     = Color(0xFFFFFFFF);
 
-  static const success = Color(0xFF38A169);
-  static const successLight = Color(0xFFE6FFFA);
-  static const error = Color(0xFFE53E3E);
-  static const warning = Color(0xFFDD6B20);
+  // Semantic
+  static const Color success     = Color(0xFF276749);
+  static const Color successBg   = Color(0xFFF0FFF8);
+  static const Color successBorder = Color(0xFFC6F6D5);
 
-  static const niveau1 = Color(0xFF38A169);
-  static const niveau1Light = Color(0xFFE6FFFA);
-  static const niveau2 = Color(0xFFDD6B20);
-  static const niveau2Light = Color(0xFFFFF5EB);
+  static const Color warning     = Color(0xFF975A16);
+  static const Color warningBg   = Color(0xFFFFFBEB);
+  static const Color warningBorder = Color(0xFFFAD27A);
 
-  static const border = Color(0xFFE2E8F0);
-  static const borderFocus = Color(0xFF667EEA);
+  static const Color error       = Color(0xFFE53E3E);
+  static const Color errorBg     = Color(0xFFFFF5F5);
+
+  static const Color info        = Color(0xFF4C63D2);
+  static const Color infoBg      = Color(0xFFEEF2FF);
+
+  // Levels
+  static const Color level1      = Color(0xFF4C63D2);
+  static const Color level1Bg    = Color(0xFFEEF2FF);
+  static const Color level2      = Color(0xFF975A16);
+  static const Color level2Bg    = Color(0xFFFFFBEB);
+
+  // Text
+  static const Color textPrimary   = Color(0xFF1A202C);
+  static const Color textSecondary = Color(0xFF8892A4);
+  static const Color textMuted     = Color(0xFFB0BAC9);
+
+  // Border
+  static const Color border      = Color(0xFFE2E8F0);
+  static const Color borderFocus = Color(0xFF4C63D2);
+
+  // On navy
+  static const Color onNavy      = Color(0xFFFFFFFF);
+  static const Color onNavyMuted = Color(0x99FFFFFF);
+  static const Color onNavyDim   = Color(0x33FFFFFF);
 }

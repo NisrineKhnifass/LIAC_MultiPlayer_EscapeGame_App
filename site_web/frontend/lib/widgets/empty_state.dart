@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
-import '../theme/constants.dart';
 import '../theme/text_styles.dart';
+import '../theme/constants.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -25,24 +25,12 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 64,
-              color: AppColors.textTertiary,
-            ),
-            const SizedBox(height: AppConstants.spacingL),
-            Text(
-              title,
-              style: AppTextStyles.h3,
-              textAlign: TextAlign.center,
-            ),
+            Icon(icon, size: 52, color: AppColors.textMuted),
+            const SizedBox(height: AppConstants.spacingM),
+            Text(title, style: AppTextStyles.h3, textAlign: TextAlign.center),
             if (subtitle != null) ...[
               const SizedBox(height: AppConstants.spacingS),
-              Text(
-                subtitle!,
-                style: AppTextStyles.bodySecondary,
-                textAlign: TextAlign.center,
-              ),
+              Text(subtitle!, style: AppTextStyles.bodySecondary, textAlign: TextAlign.center),
             ],
             if (action != null) ...[
               const SizedBox(height: AppConstants.spacingL),

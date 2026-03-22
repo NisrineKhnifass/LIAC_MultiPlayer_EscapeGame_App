@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../models/question.dart';
 import '../services/json_service.dart';
-import '../widgets/custom_card.dart';
+import '../widgets/app_card.dart';
+import '../widgets/app_button.dart';
+import '../widgets/app_scaffold.dart';
 import '../widgets/loading_indicator.dart';
 import '../widgets/empty_state.dart';
-import '../widgets/custom_button.dart';
 import '../theme/constants.dart';
 import '../theme/text_styles.dart';
 import '../theme/colors.dart';
@@ -33,53 +34,53 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
       _errorMessage = null;
     });
     try {
-      final loadedQuestions = await JsonService.getQuestions();
+      final loaded = await JsonService.getQuestions();
       setState(() {
-        _questions = loadedQuestions;
+        _questions = loaded;
         _isLoading = false;
       });
     } catch (e) {
       setState(() {
-        _errorMessage = 'Erreur: $e';
+        _errorMessage = 'Erreur : $e';
         _isLoading = false;
       });
     }
   }
 
   Future<void> _deleteQuestion(String id) async {
-    final confirm = await showDialog<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Confirmer'),
-        content: Text('Supprimer $id ?'),
+        title: Text('Confirmer', style: AppTextStyles.h3),
+        content: Text('Supprimer la question $id ?', style: AppTextStyles.bodySecondary),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
             child: const Text('Annuler'),
           ),
-          TextButton(
+          AppButton(
+            text: 'Supprimer',
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppColors.error),
-            child: const Text('Supprimer'),
+            variant: AppButtonVariant.danger,
           ),
         ],
       ),
     );
 
-    if (confirm != true) return;
+    if (confirmed != true) return;
 
     try {
       await JsonService.deleteQuestion(id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$id supprimée')),
+          SnackBar(content: Text('Question $id supprimée')),
         );
       }
       _loadQuestions();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: $e')),
+          SnackBar(content: Text('Erreur : $e')),
         );
       }
     }
@@ -87,13 +88,11 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Questions (${_questions.length})'),
-        actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions),
-        ],
-      ),
+    return AppScaffold(
+      title: 'Questions (${_questions.length})',
+      actions: [
+        IconButton(icon: const Icon(Icons.refresh), onPressed: _loadQuestions),
+      ],
       body: _isLoading
           ? const LoadingIndicator()
           : _errorMessage != null
@@ -101,36 +100,46 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
                   icon: Icons.error_outline,
                   title: 'Erreur',
                   subtitle: _errorMessage,
-                  action: CustomButton(
+                  action: AppButton(
                     text: 'Réessayer',
                     onPressed: _loadQuestions,
+                    variant: AppButtonVariant.outline,
                   ),
                 )
               : _questions.isEmpty
-                  ? EmptyState(
+                  ? const EmptyState(
                       icon: Icons.inbox_outlined,
                       title: 'Aucune question',
-                      subtitle: 'Ajoutez des questions depuis "Questions"',
+                      subtitle: 'Ajoutez des questions depuis la section Questions.',
                     )
                   : ListView.builder(
-                      itemCount: _questions.length,
                       padding: const EdgeInsets.all(AppConstants.spacingM),
+                      itemCount: _questions.length,
                       itemBuilder: (context, index) {
-                        final q = _questions[index];
+                        final question = _questions[index];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: AppConstants.spacingM),
-                          child: CustomCard(
+                          child: AppCard(
                             child: ExpansionTile(
-                              title: Text('${q.id}: ${q.statement}', style: AppTextStyles.h3),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.expand_more),
-                                  IconButton(
-                                    icon: Icon(Icons.delete, color: AppColors.error),
-                                    onPressed: () => _deleteQuestion(q.id),
-                                  ),
-                                ],
+                              leading: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: AppColors.level1Bg,
+                                  borderRadius: BorderRadius.circular(AppConstants.radiusS),
+                                ),
+                                child: const Icon(Icons.help_outline, color: AppColors.level1, size: 16),
+                              ),
+                              title: Text(question.id, style: AppTextStyles.label),
+                              subtitle: Text(
+                                question.statement,
+                                style: AppTextStyles.caption,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                                onPressed: () => _deleteQuestion(question.id),
                               ),
                               children: [
                                 Padding(
@@ -138,14 +147,52 @@ class _QuestionsListPageState extends State<QuestionsListPage> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text('Choix', style: AppTextStyles.label),
+                                      const Divider(),
                                       const SizedBox(height: AppConstants.spacingS),
-                                      ...q.choices.asMap().entries.map((e) => Text(
-                                            '${e.key + 1}. ${e.value}${e.key == q.correctAnswer ? " ✓" : ""}',
-                                            style: AppTextStyles.body,
-                                          )),
+                                      Text('Choix', style: AppTextStyles.labelSmall),
+                                      const SizedBox(height: AppConstants.spacingS),
+                                      ...question.choices.asMap().entries.map((e) {
+                                        final isCorrect = e.key == question.correctAnswer;
+                                        return Padding(
+                                          padding: const EdgeInsets.only(bottom: 4),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                isCorrect ? Icons.check_circle : Icons.circle_outlined,
+                                                size: 14,
+                                                color: isCorrect ? AppColors.success : AppColors.textMuted,
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Expanded(
+                                                child: Text(
+                                                  e.value,
+                                                  style: AppTextStyles.body.copyWith(
+                                                    color: isCorrect ? AppColors.success : AppColors.textPrimary,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
                                       const SizedBox(height: AppConstants.spacingM),
-                                      Text('Indice: ${q.hint}', style: AppTextStyles.small),
+                                      Container(
+                                        padding: const EdgeInsets.all(AppConstants.spacingS),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.goldLight,
+                                          borderRadius: BorderRadius.circular(AppConstants.radiusS),
+                                          border: Border.all(color: AppColors.gold.withOpacity(0.3)),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.lightbulb_outline, size: 14, color: AppColors.goldDark),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(question.hint, style: AppTextStyles.caption),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),

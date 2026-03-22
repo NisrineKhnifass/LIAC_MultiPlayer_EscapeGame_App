@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
-import 'pages/home_page.dart';
 import 'pages/auth_page.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const App());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class App extends StatelessWidget {
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme : AppTheme.minimal,
       title: 'Escape Game Admin',
+      theme: AppTheme.light,
       debugShowCheckedModeBanner: false,
       home: const AuthPage(),
-
     );
   }
 }

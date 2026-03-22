@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/json_service.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/loading_indicator.dart';
 import '../theme/constants.dart';
 import '../theme/text_styles.dart';
 import '../theme/colors.dart';
@@ -33,86 +35,70 @@ class _QuestionsPageState extends State<QuestionsPage> {
   Future<void> _setDailyLevel(int level) async {
     await JsonService.setDailyLevel(level);
     setState(() => _dailyLevel = level);
-
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('✅ Niveau du jour changé : Niveau $level'),
-        backgroundColor: Colors.green,
-      ),
+      SnackBar(content: Text('Niveau du jour : Niveau $level')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gestion des questions'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadDailyLevel,
-          ),
-        ],
-      ),
+    return AppScaffold(
+      title: 'Questions',
+      actions: [
+        IconButton(icon: const Icon(Icons.refresh), onPressed: _loadDailyLevel),
+      ],
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingIndicator()
           : SingleChildScrollView(
               padding: const EdgeInsets.all(AppConstants.spacingL),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Niveau du jour', style: AppTextStyles.h2),
-                  const SizedBox(height: AppConstants.spacingS),
-                  Text(
-                    "Choisissez le niveau actif pour les joueurs aujourd'hui.",
-                    style: AppTextStyles.bodySecondary,
+                  _buildSection(
+                    icon: Icons.today_outlined,
+                    iconColor: AppColors.level1,
+                    iconBg: AppColors.level1Bg,
+                    title: 'Niveau du jour',
+                    subtitle: "Niveau actif pour les joueurs aujourd'hui.",
+                    child: Row(
+                      children: [
+                        Expanded(child: _LevelToggle(
+                          level: 1,
+                          color: AppColors.level1,
+                          bg: AppColors.level1Bg,
+                          isActive: _dailyLevel == 1,
+                          onTap: () => _setDailyLevel(1),
+                        )),
+                        const SizedBox(width: AppConstants.spacingM),
+                        Expanded(child: _LevelToggle(
+                          level: 2,
+                          color: AppColors.level2,
+                          bg: AppColors.level2Bg,
+                          isActive: _dailyLevel == 2,
+                          onTap: () => _setDailyLevel(2),
+                        )),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppConstants.spacingM),
-
-                  Row(
-                    children: [
-                      _buildDailyLevelCard(
-                        1,
-                        AppColors.niveau1,
-                        AppColors.niveau1Light,
-                        Icons.looks_one,
-                      ),
-                      const SizedBox(width: AppConstants.spacingM),
-                      _buildDailyLevelCard(
-                        2,
-                        AppColors.niveau2,
-                        AppColors.niveau2Light,
-                        Icons.looks_two,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: AppConstants.spacingXL),
-                  const Divider(),
                   const SizedBox(height: AppConstants.spacingL),
-
-                  Text('Questions par niveau', style: AppTextStyles.h2),
-                  const SizedBox(height: AppConstants.spacingS),
-                  Text(
-                    'Gérez les questions de chaque niveau.',
-                    style: AppTextStyles.bodySecondary,
-                  ),
-                  const SizedBox(height: AppConstants.spacingM),
-
-                  Row(
-                    children: [
-                      _buildLevelCard(
-                        1,
-                        AppColors.niveau1,
-                        AppColors.niveau1Light,
-                      ),
-                      const SizedBox(width: AppConstants.spacingM),
-                      _buildLevelCard(
-                        2,
-                        AppColors.niveau2,
-                        AppColors.niveau2Light,
-                      ),
-                    ],
+                  _buildSection(
+                    icon: Icons.quiz_outlined,
+                    iconColor: AppColors.success,
+                    iconBg: AppColors.successBg,
+                    title: 'Gérer les questions',
+                    subtitle: 'Consultez et modifiez les questions de chaque niveau.',
+                    child: Row(
+                      children: [
+                        Expanded(child: _LevelCard(
+                          level: 1, color: AppColors.level1, bg: AppColors.level1Bg,
+                        )),
+                        const SizedBox(width: AppConstants.spacingM),
+                        Expanded(child: _LevelCard(
+                          level: 2, color: AppColors.level2, bg: AppColors.level2Bg,
+                        )),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -120,139 +106,150 @@ class _QuestionsPageState extends State<QuestionsPage> {
     );
   }
 
-  Widget _buildDailyLevelCard(
-      int level, Color color, Color lightColor, IconData icon) {
-    final isActive = _dailyLevel == level;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => _setDailyLevel(level),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-          decoration: BoxDecoration(
-            color: isActive ? color : AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isActive ? color : AppColors.border,
-              width: isActive ? 2 : 1,
-            ),
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: color.withOpacity(0.25),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    )
-                  ]
-                : [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-          ),
-          child: Column(
+  Widget _buildSection({
+    required IconData icon,
+    required Color iconColor,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    required Widget child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(AppConstants.spacingL),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppConstants.radiusL),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 2))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Icon(
-                isActive ? Icons.check_circle_rounded : icon,
-                color: isActive ? Colors.white : color,
-                size: 36,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Niveau $level',
-                style: AppTextStyles.h3.copyWith(
-                  color: isActive ? Colors.white : AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  color: isActive
-                      ? Colors.white.withOpacity(0.2)
-                      : lightColor,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  isActive
-                      ? "✓ Actif aujourd'hui"
-                      : 'Appuyer pour activer',
-                  style: AppTextStyles.small.copyWith(
-                    color: isActive ? Colors.white : color,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(AppConstants.radiusS)),
+                child: Icon(icon, color: iconColor, size: 16),
+              ),
+              const SizedBox(width: AppConstants.spacingS),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTextStyles.h3),
+                  Text(subtitle, style: AppTextStyles.caption),
+                ],
               ),
             ],
           ),
+          const SizedBox(height: AppConstants.spacingM),
+          const Divider(),
+          const SizedBox(height: AppConstants.spacingM),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _LevelToggle extends StatelessWidget {
+  final int level;
+  final Color color;
+  final Color bg;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _LevelToggle({
+    required this.level,
+    required this.color,
+    required this.bg,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(AppConstants.spacingM),
+        decoration: BoxDecoration(
+          color: isActive ? AppColors.goldLight : AppColors.background,
+          borderRadius: BorderRadius.circular(AppConstants.radiusM),
+          border: Border.all(
+            color: isActive ? AppColors.gold.withOpacity(0.5) : AppColors.border,
+            width: isActive ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              isActive ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+              color: isActive ? AppColors.goldDark : AppColors.textMuted,
+              size: 28,
+            ),
+            const SizedBox(height: AppConstants.spacingS),
+            Text('Niveau $level', style: AppTextStyles.h3.copyWith(
+              color: isActive ? AppColors.navy : AppColors.textPrimary,
+            )),
+            const SizedBox(height: 4),
+            Text(
+              isActive ? "✓ Actif aujourd'hui" : 'Appuyer pour activer',
+              style: AppTextStyles.caption.copyWith(
+                color: isActive ? AppColors.goldDark : AppColors.textMuted,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildLevelCard(int level, Color color, Color lightColor) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                LevelQuestionsPage(level: level, color: color),
-          ),
+class _LevelCard extends StatelessWidget {
+  final int level;
+  final Color color;
+  final Color bg;
+
+  const _LevelCard({required this.level, required this.color, required this.bg});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => LevelQuestionsPage(level: level, color: color)),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(AppConstants.spacingM),
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(AppConstants.radiusM),
+          border: Border.all(color: AppColors.border),
         ),
-        child: Container(
-          padding: const EdgeInsets.all(AppConstants.spacingL),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: lightColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(Icons.quiz_outlined,
-                    color: color, size: 24),
-              ),
-              const SizedBox(height: AppConstants.spacingM),
-              Text(
-                'Niveau $level',
-                style: AppTextStyles.h3.copyWith(color: color),
-              ),
-              const SizedBox(height: 4),
-              Text('Voir & gérer',
-                  style: AppTextStyles.small),
-              const SizedBox(height: AppConstants.spacingM),
-              Row(
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppConstants.radiusS)),
+              child: Icon(Icons.quiz_outlined, color: color, size: 18),
+            ),
+            const SizedBox(width: AppConstants.spacingM),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Ouvrir',
-                    style: AppTextStyles.labelSmall
-                        .copyWith(color: color),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.arrow_forward_ios,
-                      color: color, size: 12),
+                  Text('Niveau $level', style: AppTextStyles.label.copyWith(color: color)),
+                  Text('Voir & gérer', style: AppTextStyles.caption),
                 ],
               ),
-            ],
-          ),
+            ),
+            Icon(Icons.arrow_forward_ios, color: color, size: 12),
+          ],
         ),
       ),
     );
