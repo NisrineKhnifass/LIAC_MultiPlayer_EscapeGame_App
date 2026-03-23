@@ -119,7 +119,7 @@ class _TeamLobbyScreenState extends State<TeamLobbyScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) => HomeScreen(teamPin: widget.teamPin),
+        builder: (_) => const HomeScreen(),
       ),
     );
   }

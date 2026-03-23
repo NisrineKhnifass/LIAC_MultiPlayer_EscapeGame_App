@@ -10,7 +10,6 @@ class TeamService {
 
   static Team? get currentTeam => _currentTeam;
 
-  // Sauvegarde l'équipe en mémoire ET persiste le PIN localement
   static Future<void> setCurrentTeam(Team team) async {
     _currentTeam = team;
     try {
@@ -19,10 +18,8 @@ class TeamService {
     } catch (_) {}
   }
 
-  // Récupère l'équipe depuis la mémoire, ou recharge depuis le backend si besoin
   static Future<Team?> getCurrentTeam() async {
     if (_currentTeam != null) return _currentTeam;
-    // Essaie de récupérer le PIN persisté
     try {
       final prefs = await SharedPreferences.getInstance();
       final pin   = prefs.getString(_pinKey);
@@ -68,6 +65,7 @@ class Team {
   final List<int> visitedZones;
   final List<String> questionsCompleted;
   final bool abandoned;
+  final bool gameStarted;
 
   Team({
     required this.teamPin,
@@ -79,6 +77,7 @@ class Team {
     required this.visitedZones,
     required this.questionsCompleted,
     this.abandoned = false,
+    this.gameStarted = false,
   });
 
   factory Team.fromJson(Map<String, dynamic> json) {
@@ -92,6 +91,7 @@ class Team {
       visitedZones:       List<int>.from(json['visitedZones'] ?? []),
       questionsCompleted: List<String>.from(json['questionsCompleted'] ?? []),
       abandoned:          json['abandoned'] ?? false,
+      gameStarted:        json['gameStarted'] ?? false,
     );
   }
 
@@ -105,5 +105,6 @@ class Team {
     'visitedZones':       visitedZones,
     'questionsCompleted': questionsCompleted,
     'abandoned':          abandoned,
+    'gameStarted':        gameStarted,
   };
 }
