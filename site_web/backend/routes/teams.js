@@ -99,9 +99,6 @@ async function processWaitingQueue() {
 setInterval(cleanupZoneTimeouts, 30 * 1000);
 setInterval(processWaitingQueue, 10 * 1000);
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /teams
-// ─────────────────────────────────────────────────────────────────────────────
 router.get('/', async (req, res) => {
   try {
     const teams = await readTeams();
@@ -112,9 +109,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /teams/:pin
-// ─────────────────────────────────────────────────────────────────────────────
 router.get('/:pin', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -128,9 +122,6 @@ router.get('/:pin', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /teams - Créer une nouvelle équipe
-// ─────────────────────────────────────────────────────────────────────────────
 router.post('/', async (req, res) => {
   try {
     const { teamPin, teamName } = req.body;
@@ -161,8 +152,9 @@ router.post('/', async (req, res) => {
         status: 'waiting', waitingReason: 'no_available_zone',
         currentZone: null, visitedZones: [], questionsCompleted: [],
         zoneEnteredAt: null,
-        timerSeconds: null,   // ← pas encore commencé
+        timerSeconds: null,
         finishedAt: null,
+        started: false,
       };
       teams.push(newTeam);
       await writeTeams(teams);
@@ -177,8 +169,9 @@ router.post('/', async (req, res) => {
       visitedZones: [startZone],
       questionsCompleted: [],
       zoneEnteredAt: new Date().toISOString(),
-      timerSeconds: null,   // ← sera mis à jour par /progress
+      timerSeconds: null,
       finishedAt: null,
+      started: false,
     };
 
     config.zones[startZone] = teamPin;
@@ -195,10 +188,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PATCH /teams/:pin/progress  ← NOUVELLE ROUTE (manquait dans ton backend !)
-// Reçoit { zone, statut, indicesRecuperes, timerSeconds } depuis Flutter
-// ─────────────────────────────────────────────────────────────────────────────
 router.patch('/:pin/progress', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -213,21 +202,16 @@ router.patch('/:pin/progress', async (req, res) => {
 
     const team = teams[teamIndex];
 
-    // Met à jour les champs envoyés par Flutter
-    if (zone !== undefined)             team.currentZone        = zone;
-    if (statut !== undefined)           team.status             = statut;
-    if (indicesRecuperes !== undefined) team.indicesRecuperes   = indicesRecuperes;
+    if (zone !== undefined) team.currentZone = zone;
+    if (statut !== undefined) team.status = statut;
+    if (indicesRecuperes !== undefined) team.indicesRecuperes = indicesRecuperes;
 
-    // ✅ Sauvegarde du timer — toujours garder le plus grand (progression)
     if (timerSeconds !== undefined && timerSeconds !== null) {
-      // On ne remplace que si le nouveau timer est plus grand
-      // (évite qu'un refresh tardif écrase la vraie valeur finale)
       if (!team.timerSeconds || timerSeconds > team.timerSeconds) {
         team.timerSeconds = timerSeconds;
       }
     }
 
-    // Si la partie vient de se terminer, on enregistre l'heure de fin
     if (statut === 'completed' && !team.finishedAt) {
       team.finishedAt = new Date().toISOString();
       console.log(`🏁 ${team.teamName} a terminé en ${timerSeconds}s`);
@@ -244,13 +228,10 @@ router.patch('/:pin/progress', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PATCH /teams/:pin/complete-question
-// ─────────────────────────────────────────────────────────────────────────────
 router.patch('/:pin/complete-question', async (req, res) => {
   try {
     const { pin } = req.params;
-    const { questionId, timerSeconds } = req.body;  // ← timerSeconds ajouté
+    const { questionId, timerSeconds } = req.body;
 
     const teams = await readTeams();
     const config = await readConfig();
@@ -266,7 +247,6 @@ router.patch('/:pin/complete-question', async (req, res) => {
       team.questionsCompleted.push(questionId);
     }
 
-    // ✅ Sauvegarde du timer à chaque question complétée
     if (timerSeconds !== undefined && timerSeconds !== null) {
       if (!team.timerSeconds || timerSeconds > team.timerSeconds) {
         team.timerSeconds = timerSeconds;
@@ -280,7 +260,6 @@ router.patch('/:pin/complete-question', async (req, res) => {
     const nextZone = findNextZone(team, config.zones);
 
     if (nextZone === null) {
-      // ✅ Partie terminée : on fixe le timer final
       team.status = 'completed';
       team.currentZone = null;
       team.zoneEnteredAt = null;
@@ -323,9 +302,6 @@ router.patch('/:pin/complete-question', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PATCH /teams/:pin/join
-// ─────────────────────────────────────────────────────────────────────────────
 router.patch('/:pin/join', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -341,9 +317,6 @@ router.patch('/:pin/join', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// DELETE /teams/:pin
-// ─────────────────────────────────────────────────────────────────────────────
 router.delete('/:pin', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -368,9 +341,6 @@ router.delete('/:pin', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// POST /teams/:pin/start
-// ─────────────────────────────────────────────────────────────────────────────
 router.post('/:pin/start', async (req, res) => {
   try {
     const { pin } = req.params;
@@ -385,6 +355,7 @@ router.post('/:pin/start', async (req, res) => {
     };
 
     await writeTeams(teams);
+    console.log(`🎮 ${teams[teamIndex].teamName} a démarré le jeu`);
     res.json({ success: true, message: 'Partie démarrée', team: teams[teamIndex] });
   } catch (error) {
     console.error('❌ Erreur POST /teams/:pin/start:', error);
@@ -392,9 +363,6 @@ router.post('/:pin/start', async (req, res) => {
   }
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET /teams/:pin/started
-// ─────────────────────────────────────────────────────────────────────────────
 router.get('/:pin/started', async (req, res) => {
   try {
     const { pin } = req.params;

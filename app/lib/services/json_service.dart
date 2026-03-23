@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String _baseUrl = 'http://localhost:3000';
+  static const String _baseUrl = 'https://backend-green-grass-3790.fly.dev';
 
   static Future<void> updateProgress({
     required String pin,

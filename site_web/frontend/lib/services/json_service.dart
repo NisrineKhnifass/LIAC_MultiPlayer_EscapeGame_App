@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String baseUrl = 'http://localhost:3000';
+  static const String baseUrl = 'https://backend-green-grass-3790.fly.dev';
   static const String url = '$baseUrl/questions';
 
   static Future<int> getDailyLevel() async {

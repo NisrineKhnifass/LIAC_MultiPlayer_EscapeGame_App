@@ -25,7 +25,7 @@ class _AdminGamePageState extends State<AdminGamePage> {
   Map<String, dynamic>? _gameStatus;
   Timer? _refreshTimer;
 
-  static const _baseUrl = 'http://localhost:3000';
+  static const _baseUrl = 'https://backend-green-grass-3790.fly.dev';
 
   @override
   void initState() {
