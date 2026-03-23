@@ -13,6 +13,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _teams = [];
+  List<dynamic> _zonesConfig = []; // zones[i] = teamPin qui l'occupe, ou 0 si libre
   bool _isLoading = true;
   Timer? _refreshTimer;
   Timer? _liveTimer;
@@ -45,10 +46,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final gameStatus = await JsonService.getGameStatus();
       final config = gameStatus['config'] as Map<String, dynamic>?;
       setState(() {
-        // Le backend filtre déjà les abandonnés, mais on double-filtre côté client
-        _teams = teams.where((t) => t['status'] != 'abandoned').toList();
+        _teams      = teams.where((t) => t['status'] != 'abandoned').toList();
         _totalZones = config?['totalZones'] ?? 10;
-        _isLoading = false;
+        _zonesConfig = (config?['zones'] as List?) ?? [];
+        _isLoading  = false;
       });
     } catch (e) {
       debugPrint('Erreur chargement dashboard: $e');
@@ -285,7 +286,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   ],
                                 ),
                               ),
-                              _buildTeamPath(team),
+                              _buildTeamPath(team, _zonesConfig),
                               const SizedBox(height: 14),
                             ],
                           );
@@ -326,18 +327,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildTeamPath(dynamic team) {
-    final currentZone = (team['currentZone'] as num?)?.toInt() ?? -1;
-    final isCompleted = (team['status'] ?? '') == 'completed';
-    final isAbandoned = (team['status'] ?? '') == 'abandoned';
+  Widget _buildTeamPath(dynamic team, List<dynamic> zonesConfig) {
+    final teamPin     = team['teamPin'] as String?;
+    final currentZone = (team['currentZone'] as num?)?.toInt();
+    final status      = (team['status'] ?? '') as String;
+    final isCompleted = status == 'completed';
+    final isWaiting   = status == 'waiting';
 
-    // visitedZones contient la zone courante — on l'exclut si l'équipe est encore active
-    final rawVisited =
-        (team['visitedZones'] as List?)?.map((z) => z as int).toSet() ??
-            <int>{};
-    final completedZones = isCompleted || isAbandoned
-        ? rawVisited
-        : rawVisited.difference({currentZone});
+    // zonesCompleted = zones dont la question a été répondue (source de vérité)
+    final finishedZones = (team['zonesCompleted'] as List?)
+            ?.map((z) => (z as num).toInt())
+            .toSet() ??
+        <int>{};
 
     return Padding(
       padding: const EdgeInsets.only(left: 4, right: 4, bottom: 2),
@@ -345,19 +346,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: List.generate(_totalZones, (i) {
-            final isDone    = completedZones.contains(i);
-            final isCurrent = !isCompleted && !isAbandoned && i == currentZone;
+            final isDone    = finishedZones.contains(i);
+            final isCurrent = !isCompleted && !isWaiting && currentZone != null && i == currentZone;
 
-            Color zoneColor;
+            // Zone occupée par une AUTRE équipe
+            final zoneOccupant = i < zonesConfig.length ? zonesConfig[i] : 0;
+            final isOccupiedByOther = zoneOccupant != 0
+                && zoneOccupant.toString() != teamPin
+                && !isDone
+                && !isCurrent;
+
+            Color fill;
+            Color border;
+            Color text;
             String? label;
 
             if (isDone) {
-              zoneColor = AppColors.success;
+              // Vert = terminée par cette équipe
+              fill   = const Color(0xFFDCFCE7);
+              border = AppColors.success;
+              text   = AppColors.success;
             } else if (isCurrent) {
-              zoneColor = AppColors.warning;
-              label = 'Occupée';
+              // Orange = en cours pour cette équipe
+              fill   = const Color(0xFFFFF7ED);
+              border = AppColors.warning;
+              text   = AppColors.warning;
+              label  = 'En cours';
+            } else if (isOccupiedByOther) {
+              // Rouge = occupée par une autre équipe
+              fill   = const Color(0xFFFEF2F2);
+              border = AppColors.error;
+              text   = AppColors.error;
+              label  = 'Occupée';
             } else {
-              zoneColor = Colors.grey.shade300;
+              // Gris = libre, pas encore visitée
+              fill   = Colors.grey.shade100;
+              border = Colors.grey.shade300;
+              text   = Colors.grey.shade400;
             }
 
             return Row(
@@ -368,15 +393,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: zoneColor.withOpacity(0.15),
+                        color: fill,
                         shape: BoxShape.circle,
-                        border: Border.all(color: zoneColor, width: 1.5),
+                        border: Border.all(color: border, width: 1.5),
                       ),
                       child: Center(
                         child: Text(
                           '$i',
                           style: TextStyle(
-                            color: zoneColor,
+                            color: text,
                             fontWeight: FontWeight.w900,
                             fontFamily: 'BebasNeue',
                             fontSize: 15,
@@ -390,7 +415,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         label,
                         style: TextStyle(
                             fontSize: 9,
-                            color: zoneColor,
+                            color: text,
                             fontWeight: FontWeight.w700),
                       ),
                     ],
@@ -398,7 +423,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 if (i < _totalZones - 1)
                   Container(
-                      width: 16, height: 1.5, color: zoneColor.withOpacity(0.35)),
+                      width: 16, height: 1.5, color: border.withOpacity(0.4)),
               ],
             );
           }),
