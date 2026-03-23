@@ -140,7 +140,7 @@ flutter pub get
 flutter run -d chrome
 ```
 
-Identifiants : `admin` / `admin`
+Identifiants : `admin` / `admin123`
 
 Aller dans **Gestion du jeu → Démarrer nouvelle session** pour initialiser les zones avant de jouer.
 
