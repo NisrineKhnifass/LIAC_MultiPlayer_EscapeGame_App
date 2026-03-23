@@ -5,11 +5,13 @@ import 'dart:convert';
 import '../models/question.dart';
 import '../services/json_service.dart';
 import '../services/team_service.dart';
+import '../services/game_timer_service.dart';
 import '../services/constants.dart';
 import '../theme/app_theme.dart';
 import '../widgets/timer_overlay.dart';
 import 'question_screen.dart';
 import 'waiting_screen.dart';
+import 'teams_page.dart';
 
 class QrScanScreen extends StatefulWidget {
   final List<Question> questions;
@@ -71,6 +73,41 @@ class _QrScanScreenState extends State<QrScanScreen> {
     }
   }
 
+  void _showQuitDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Quitter la partie ?'),
+        content: const Text('Votre progression sera perdue.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              GameTimerService().stop();
+              GameTimerService().reset();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const TeamsPage(),
+                ),
+                (route) => route.isFirst,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Quitter'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<String?> _getTeamPin() async {
     if (_currentTeamPin != null) return _currentTeamPin;
     final team = await TeamService.getCurrentTeam();
@@ -102,6 +139,12 @@ class _QrScanScreenState extends State<QrScanScreen> {
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.exit_to_app, color: Colors.white, size: 22),
+            onPressed: _showQuitDialog,
+          ),
+        ],
       ),
       body: Stack(
         fit: StackFit.expand,

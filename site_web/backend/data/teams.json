@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "teamPin": "2781",
+    "teamName": "eeeee",
+    "members": 1,
+    "createdAt": "2026-03-23T18:51:32.942Z",
+    "status": "active",
+    "currentZone": 0,
+    "visitedZones": [
+      0
+    ],
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-23T18:51:32.942Z",
+    "timerSeconds": null,
+    "finishedAt": null,
+    "started": true,
+    "startedAt": "2026-03-23T18:51:35.314Z"
+  },
+  {
+    "teamPin": "8336",
+    "teamName": "vvvvv",
+    "members": 1,
+    "createdAt": "2026-03-23T18:52:38.447Z",
+    "status": "active",
+    "currentZone": 1,
+    "visitedZones": [
+      1
+    ],
+    "questionsCompleted": [],
+    "zoneEnteredAt": "2026-03-23T18:52:38.447Z",
+    "timerSeconds": null,
+    "finishedAt": null,
+    "started": true,
+    "startedAt": "2026-03-23T18:52:40.380Z"
+  }
+]

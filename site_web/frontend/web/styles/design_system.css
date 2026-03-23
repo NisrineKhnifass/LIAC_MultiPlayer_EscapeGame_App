@@ -1,0 +1,488 @@
+/* ==========================================================
+   LIAC – Design System
+   Mirrors app/lib/theme/app_theme.dart exactly.
+   ========================================================== */
+
+/* ----------------------------------------------------------
+   @font-face
+   ---------------------------------------------------------- */
+@font-face {
+  font-family: 'BebasNeue';
+  src: url('../fonts/BebasNeue-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ----------------------------------------------------------
+   CSS custom properties (design tokens)
+   ---------------------------------------------------------- */
+:root {
+  /* Brand */
+  --color-primary:       #C0392B;
+  --color-primary-dark:  #922B21;
+  --color-secondary:     #FF6D00;
+  --color-accent:        #FF8F00;
+
+  /* Light-mode surfaces & text (default) */
+  --color-bg:            #F8F8F8;
+  --color-surface:       #FFFFFF;
+  --color-surface-2:     #F2F2F2;
+  --color-text:          #0D0D0D;
+  --color-text-sub:      #6B7280;
+  --color-border:        #E5E7EB;
+
+  /* Dark-mode surfaces & text */
+  --color-dark-bg:       #0D0D0D;
+  --color-dark-surface:  #1A1A1A;
+  --color-dark-surface-2:#242424;
+  --color-dark-text:     #F5F5F5;
+  --color-dark-text-sub: #9CA3AF;
+  --color-dark-border:   #2A2A2A;
+
+  /* State colors */
+  --color-success:       #10B981;
+  --color-error:         #EF4444;
+  --color-warning:       #F59E0B;
+
+  /* Border radius
+     Source: borderRadius values found across all widgets */
+  --radius-sm:    6px;   /* badge, tag containers              */
+  --radius-md:    10px;  /* snackbar, PIN digit boxes           */
+  --radius-lg:    12px;  /* buttons, inputs, cards-inner, imgs  */
+  --radius-xl:    16px;  /* section cards, dialogs, containers  */
+  --radius-pill:  50px;  /* splash CTA pill button              */
+
+  /* Spacing
+     Source: EdgeInsets values used across all screens */
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-3:   12px;
+  --space-4:   16px;
+  --space-5:   20px;
+  --space-6:   24px;
+  --space-8:   32px;
+  --space-10:  40px;
+  --space-12:  48px;
+  --space-18:  72px;
+
+  /* Typography
+     Source: AppTheme.light.textTheme + hardcoded TextStyle blocks */
+  --font-display:   'BebasNeue', sans-serif;
+  --font-body:      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                    Helvetica, Arial, sans-serif;
+
+  --text-hero:         72px;   /* splash: ESCAPE GAME title            */
+  --text-display-lg:   40px;   /* displayLarge  – w900, ls -1          */
+  --text-display-md:   28px;   /* displayMedium – w900                 */
+  --text-title-lg:     18px;   /* titleLarge / AppBar title – w800     */
+  --text-body-lg:      15px;   /* bodyLarge                            */
+  --text-body-md:      13px;   /* bodyMedium                           */
+  --text-label-lg:     12px;   /* labelLarge – w700, ls 2              */
+  --text-btn:          14px;   /* ElevatedButton – BebasNeue w800 ls1.5*/
+  --text-tag:          11px;   /* MISSION / ÉQUIPES labels – w700 ls 4 */
+
+  /* AppBar */
+  --app-bar-bg:      var(--color-surface);
+  --app-bar-fg:      var(--color-text);
+  --app-bar-height:  56px;
+
+  /* Button padding (ElevatedButton default) */
+  --btn-padding-v:   16px;
+  --btn-padding-h:   24px;
+
+  /* Input */
+  --input-padding-v: 14px;
+  --input-padding-h: 16px;
+  --input-fill:      var(--color-surface-2);
+  --input-radius:    var(--radius-lg);
+  --input-border-focus: 1.5px solid var(--color-primary);
+}
+
+/* Dark-mode overrides via prefers-color-scheme */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg:       var(--color-dark-bg);
+    --color-surface:  var(--color-dark-surface);
+    --color-surface-2:var(--color-dark-surface-2);
+    --color-text:     var(--color-dark-text);
+    --color-text-sub: var(--color-dark-text-sub);
+    --color-border:   var(--color-dark-border);
+    --app-bar-bg:     var(--color-dark-bg);
+    --app-bar-fg:     var(--color-dark-text);
+    --input-fill:     var(--color-dark-surface-2);
+  }
+}
+
+/* ----------------------------------------------------------
+   Base reset & typography
+   ---------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body-lg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* TextTheme equivalents */
+.text-hero {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  color: #FFFFFF;
+  letter-spacing: 10px;
+  line-height: 1;
+}
+
+.text-display-lg {
+  font-size: var(--text-display-lg);
+  font-weight: 900;
+  color: var(--color-text);
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.text-display-md {
+  font-size: var(--text-display-md);
+  font-weight: 900;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.text-title-lg {
+  font-size: var(--text-title-lg);
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.text-body-lg {
+  font-size: var(--text-body-lg);
+  font-weight: 400;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.text-body-md {
+  font-size: var(--text-body-md);
+  font-weight: 400;
+  color: var(--color-text-sub);
+  line-height: 1.5;
+}
+
+.text-label-lg {
+  font-size: var(--text-label-lg);
+  font-weight: 700;
+  color: var(--color-text-sub);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Section / eyebrow label  (e.g. "MISSION", "ÉQUIPES") */
+.text-tag {
+  font-family: var(--font-body);
+  font-size: var(--text-tag);
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* BebasNeue display label (e.g. dialog titles) */
+.text-bebas {
+  font-family: var(--font-display);
+  letter-spacing: 2px;
+}
+
+/* ----------------------------------------------------------
+   .app-bar  — mirrors AppBarTheme (elevation 0, no shadow)
+   ---------------------------------------------------------- */
+.app-bar {
+  display: flex;
+  align-items: center;
+  height: var(--app-bar-height);
+  padding: 0 var(--space-4);
+  background-color: var(--app-bar-bg);
+  color: var(--app-bar-fg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-bar__title {
+  font-size: var(--text-title-lg);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--app-bar-fg);
+}
+
+/* ----------------------------------------------------------
+   .card  — mirrors CardThemeData (elevation 0, radius 16, border)
+   ---------------------------------------------------------- */
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  padding: var(--space-5);
+}
+
+/* ----------------------------------------------------------
+   Buttons  — mirror ElevatedButton / OutlinedButton themes
+   ---------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-btn);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-lg);
+  padding: var(--btn-padding-v) var(--btn-padding-h);
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Primary — AppColors.primary (#E53935), white text */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.btn-primary:not(:disabled):hover {
+  background-color: var(--color-primary-dark);
+}
+
+/* Success — AppColors.success (#10B981), white text */
+.btn-success {
+  background-color: var(--color-success);
+  color: #FFFFFF;
+}
+
+.btn-success:not(:disabled):hover {
+  filter: brightness(0.9);
+}
+
+/* Outlined — transparent, border primary, primary text */
+.btn-outlined {
+  background-color: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.btn-outlined:not(:disabled):hover {
+  background-color: rgba(229, 57, 53, 0.06);
+}
+
+/* Pill — radius 50, used on splash "COMMENCER" CTA */
+.btn-pill {
+  border-radius: var(--radius-pill);
+}
+
+/* Full-width helper */
+.btn-block {
+  width: 100%;
+}
+
+/* ----------------------------------------------------------
+   .badge / .tag  — mirrors small Container badges in widgets
+   ---------------------------------------------------------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.badge-primary {
+  background-color: rgba(229, 57, 53, 0.10);
+  color: var(--color-primary);
+}
+
+.badge-success {
+  background-color: rgba(16, 185, 129, 0.10);
+  color: var(--color-success);
+}
+
+.badge-warning {
+  background-color: rgba(245, 158, 11, 0.10);
+  color: var(--color-warning);
+}
+
+/* ----------------------------------------------------------
+   .input  — mirrors InputDecorationTheme
+   ---------------------------------------------------------- */
+.input {
+  width: 100%;
+  background-color: var(--input-fill);
+  border: none;
+  border-radius: var(--input-radius);
+  padding: var(--input-padding-v) var(--input-padding-h);
+  font-size: var(--text-body-lg);
+  color: var(--color-text);
+  outline: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.input::placeholder {
+  color: var(--color-text-sub);
+}
+
+.input:focus {
+  box-shadow: var(--input-border-focus) 0 0 0 1.5px inset;
+}
+
+/* ----------------------------------------------------------
+   .hero-panel  — mirrors SplashScreen layout
+   Full-screen background image + dark gradient overlay
+   ---------------------------------------------------------- */
+.hero-panel {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--color-dark-bg);
+}
+
+.hero-panel__bg {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+/* Gradient overlay: darkBg 55% → primaryDark 50% → darkBg 92%
+   Mirrors the LinearGradient in SplashScreen */
+.hero-panel__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(13, 13, 13, 0.55),
+    rgba(183, 28, 28, 0.50),
+    rgba(13, 13, 13, 0.92)
+  );
+  z-index: 1;
+}
+
+/* Diagonal sport lines (CustomPaint _SportLinesPainter equivalent) */
+.hero-panel__lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-image: repeating-linear-gradient(
+    75deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1.2px,
+    transparent 1.2px,
+    transparent 10%
+  );
+}
+
+.hero-panel__content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+}
+
+/* Icon circle: white 8% bg, white 50% border, 96×96px */
+.hero-panel__icon {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 46px;
+}
+
+/* Subtitle row: 3px red bar + text */
+.hero-panel__subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-panel__subtitle-bar {
+  width: 3px;
+  height: 16px;
+  background-color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.hero-panel__subtitle-text {
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #F8F8F8;
+  letter-spacing: 4px;
+}
+
+/* ----------------------------------------------------------
+   Loading spinner  — used while Flutter bootstraps
+   ---------------------------------------------------------- */
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ----------------------------------------------------------
+   Utility helpers
+   ---------------------------------------------------------- */
+.text-primary   { color: var(--color-primary) !important; }
+.text-success   { color: var(--color-success) !important; }
+.text-error     { color: var(--color-error)   !important; }
+.text-sub       { color: var(--color-text-sub) !important; }
+
+.bg-surface     { background-color: var(--color-surface); }
+.bg-primary     { background-color: var(--color-primary); color: #FFF; }
+.bg-success     { background-color: var(--color-success); color: #FFF; }
+
+.rounded-sm  { border-radius: var(--radius-sm); }
+.rounded-md  { border-radius: var(--radius-md); }
+.rounded-lg  { border-radius: var(--radius-lg); }
+.rounded-xl  { border-radius: var(--radius-xl); }
+.rounded-pill{ border-radius: var(--radius-pill); }
+
+.border      { border: 1px solid var(--color-border); }
+.divider     { border: none; border-top: 1px solid var(--color-border); }

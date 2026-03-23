@@ -9,12 +9,13 @@ import '../theme/app_theme.dart';
 import '../widgets/timer_overlay.dart';
 import 'qr_scan_screen.dart';
 import 'dashboard_screen.dart';
-import 'splash_screen.dart';
+import 'teams_page.dart';
 
 class HomeScreen extends StatefulWidget {
   final String? teamPin;
+  final bool isGuest;
 
-  const HomeScreen({super.key, this.teamPin});
+  const HomeScreen({super.key, this.teamPin, this.isGuest = false});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -104,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const SplashScreen()),
+      MaterialPageRoute(builder: (_) => const TeamsPage()),
       (route) => false,
     );
   }

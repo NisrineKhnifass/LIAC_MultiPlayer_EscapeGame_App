@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'pages/splash_screen.dart';
+import 'pages/auth_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -17,7 +17,7 @@ class App extends StatelessWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       debugShowCheckedModeBanner: false,
-      home: const SplashScreen(),
+      home: const AuthScreen(),
     );
   }
 }

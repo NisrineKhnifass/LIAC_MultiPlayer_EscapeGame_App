@@ -15,8 +15,32 @@ class GameTimerService extends ChangeNotifier {
   bool get isRunning => _running;
   bool get isPaused => _paused;
 
-  void start() {
+  void start([int? maxDurationSecs]) {
     if (_running) return;
+    _running = true;
+    _paused = false;
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!_paused) {
+        _seconds++;
+        notifyListeners();
+      }
+    });
+
+    notifyListeners();
+  }
+
+  /// Démarre le timer en se synchronisant avec [startedAt] (ISO 8601).
+  /// [durationSecs] est la durée max (non utilisée comme countdown ici).
+  void startSynced(String startedAt, int durationSecs) {
+    if (_running) return;
+    try {
+      final start = DateTime.parse(startedAt);
+      final elapsed = DateTime.now().difference(start).inSeconds;
+      _seconds = elapsed.clamp(0, durationSecs);
+    } catch (_) {
+      _seconds = 0;
+    }
     _running = true;
     _paused = false;
 

@@ -10,6 +10,7 @@ import '../widgets/timer_overlay.dart';
 import 'qr_scan_screen.dart';
 import 'waiting_screen.dart';
 import 'dashboard_screen.dart';
+import 'teams_page.dart';
 
 class QuestionScreen extends StatefulWidget {
   final Question question;
@@ -34,6 +35,41 @@ class _QuestionScreenState extends State<QuestionScreen> {
   int? _nextZone;
   bool _isGameCompleted = false;
   bool _isWaitingForZone = false;
+
+  void _showQuitDialog() {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Quitter la partie ?'),
+        content: const Text('Votre progression sera perdue.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Annuler'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              GameTimerService().stop();
+              GameTimerService().reset();
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const TeamsPage(),
+                ),
+                (route) => route.isFirst,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Quitter'),
+          ),
+        ],
+      ),
+    );
+  }
 
   void _validateAnswer() async {
     if (_selectedIndex == null) return;
@@ -495,6 +531,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ),
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.exit_to_app, size: 22),
+            onPressed: _showQuitDialog,
+          ),
+        ],
       ),
       body: Stack(
         children: [

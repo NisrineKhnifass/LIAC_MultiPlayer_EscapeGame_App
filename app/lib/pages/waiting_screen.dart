@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:http/http.dart' as http;
+import '../models/question.dart';
 import '../services/constants.dart';
 import '../services/game_timer_service.dart';
-import 'package:http/http.dart' as http;
 import '../services/json_service.dart';
 import '../services/team_service.dart';
-import '../services/constants.dart';
-import '../models/question.dart';
 import '../theme/app_theme.dart';
 import 'qr_scan_screen.dart';
+import 'teams_page.dart';
 
 class WaitingScreen extends StatefulWidget {
   final String teamPin;
@@ -125,15 +124,22 @@ class _WaitingScreenState extends State<WaitingScreen>
     if (team != null) {
       try {
         await http.post(
-          Uri.parse('\${AppConstants.baseUrl}/teams/\${team.teamPin}/abandon'),
+          Uri.parse('${AppConstants.baseUrl}/teams/${team.teamPin}/abandon'),
           headers: {'Content-Type': 'application/json'},
         );
       } catch (e) {
-        debugPrint('Erreur abandon : \$e');
+        debugPrint('Erreur abandon : $e');
       }
     }
     await TeamService.logout();
-    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
+    if (!mounted) return;
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const TeamsPage(),
+      ),
+      (route) => route.isFirst,
+    );
   }
 
   String _getTitle() {
