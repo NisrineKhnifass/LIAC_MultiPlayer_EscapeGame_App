@@ -119,7 +119,8 @@ class _WaitingScreenState extends State<WaitingScreen>
   }
 
   Future<void> _returnToHome() async {
-    // Appelle /abandon pour libérer la zone et retirer l'équipe du dashboard
+    GameTimerService().stop();
+    GameTimerService().reset();
     final team = await TeamService.getCurrentTeam();
     if (team != null) {
       try {
@@ -131,8 +132,7 @@ class _WaitingScreenState extends State<WaitingScreen>
         debugPrint('Erreur abandon : \$e');
       }
     }
-    GameTimerService().stop();
-    TeamService.logout();
+    await TeamService.logout();
     if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
@@ -152,8 +152,8 @@ class _WaitingScreenState extends State<WaitingScreen>
           "Rendez-vous à la zone $_assignedZone pour scanner le QR code.";
     }
     return "Toutes les zones sont actuellement occupées.\n\n"
-        "Dès qu'une zone se libère, vous serez averti automatiquement.\n\n"
-        '⏱️ Le chrono est en pause.';
+        "Votre chrono est mis en pause.\n\n"
+        "Dès qu'une zone se libère, vous y serez automatiquement assigné.";
   }
 
   @override

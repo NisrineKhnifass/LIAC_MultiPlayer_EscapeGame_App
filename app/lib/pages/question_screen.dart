@@ -189,6 +189,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
     if (_isGameCompleted) GameTimerService().stop();
 
     if (_isWaitingForZone) {
+      // Timer en pause pendant l'attente
+      GameTimerService().pause();
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
