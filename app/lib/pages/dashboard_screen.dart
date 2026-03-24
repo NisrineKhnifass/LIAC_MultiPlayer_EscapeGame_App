@@ -13,7 +13,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _teams = [];
-  List<dynamic> _zonesConfig = []; // zones[i] = teamPin qui l'occupe, ou 0 si libre
+  List<dynamic> _zonesConfig = [];
   bool _isLoading = true;
   Timer? _refreshTimer;
   Timer? _liveTimer;
@@ -325,120 +325,109 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-Widget _buildTeamPath(dynamic team, List<dynamic> zonesConfig) {
-  final teamPin = team['teamPin'] as String?;
-  final currentZone = (team['currentZone'] as num?)?.toInt();
-  final status = (team['status'] ?? '') as String;
-  final isCompleted = status == 'completed';
-  final isWaiting = status == 'waiting';
+  Widget _buildTeamPath(dynamic team, List<dynamic> zonesConfig) {
+    final teamPin = team['teamPin'] as String?;
+    final currentZone = (team['currentZone'] as num?)?.toInt();
+    final status = (team['status'] ?? '') as String;
+    final isCompleted = status == 'completed';
+    final isWaiting = status == 'waiting';
 
-  // zones COMPLÉTÉES (où l'équipe a déjà répondu et validé)
-  final completedZones = (team['visitedZones'] as List?)
-          ?.map((z) => (z as num).toInt())
-          .toSet() ??
-      <int>{};
+    final visitedZones = (team['visitedZones'] as List?)
+            ?.map((z) => (z as num).toInt())
+            .toSet() ??
+        <int>{};
 
-  return Padding(
-    padding: const EdgeInsets.only(left: 4, right: 4, bottom: 2),
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: List.generate(_totalZones, (i) {
-          final isDone = completedZones.contains(i) && (currentZone != i);
-          
-          final isCurrent = !isCompleted && !isWaiting && currentZone != null && i == currentZone ;
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, right: 4, bottom: 2),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: List.generate(_totalZones, (i) {
+            final isCurrent = !isCompleted && !isWaiting && currentZone == i;
+            final isDone = visitedZones.contains(i) && !isCurrent;
 
-          int zoneOccupant = 0;
-          bool isOccupiedByOther = false;
-          
-          if (i < zonesConfig.length) {
-            final occupant = zonesConfig[i];
-            final occupantInt = occupant is int ? occupant : int.tryParse(occupant.toString()) ?? 0;
-            if (occupantInt != 0 && occupantInt.toString() != teamPin) {
-              final occupyingTeam = _teams.firstWhere(
-                (t) => t['teamPin'].toString() == occupantInt.toString(),
-                orElse: () => null,
-              );
-              if (occupyingTeam != null && occupyingTeam['status'] != 'completed') {
-                zoneOccupant = occupant;
+            bool isOccupiedByOther = false;
+            if (i < zonesConfig.length) {
+              final occupant = zonesConfig[i];
+              final occupantStr = occupant.toString();
+              if (occupantStr != '0' && occupantStr != teamPin && !isDone && !isCurrent) {
                 isOccupiedByOther = true;
               }
             }
-          }
 
-          Color fill;
-          Color border;
-          Color text;
-          String? label;
+            Color fill;
+            Color border;
+            Color text;
+            String? label;
 
-          if (isCurrent) {
-            fill = const Color(0xFFFFF7ED);
-            border = AppColors.warning;
-            text = AppColors.warning;
-            label = 'En cours';
-          } else if (isDone) {
-            fill = const Color(0xFFDCFCE7);
-            border = AppColors.success;
-            text = AppColors.success;
-            label = 'Terminée';
-          } else if (isOccupiedByOther) {
-            fill = const Color(0xFFFEF2F2);
-            border = AppColors.error;
-            text = AppColors.error;
-            label = 'Occupée';
-          } else {
-            fill = Colors.grey.shade100;
-            border = Colors.grey.shade300;
-            text = Colors.grey.shade400;
-            label = null;
-          }
+            if (isCurrent) {
+              fill = const Color(0xFFFFF7ED);
+              border = AppColors.warning;
+              text = AppColors.warning;
+              label = 'En cours';
+            } else if (isDone) {
+              fill = const Color(0xFFDCFCE7);
+              border = AppColors.success;
+              text = AppColors.success;
+              label = 'Terminée';
+            } else if (isOccupiedByOther) {
+              fill = const Color(0xFFFEF2F2);
+              border = AppColors.error;
+              text = AppColors.error;
+              label = 'Occupée';
+            } else {
+              fill = Colors.grey.shade100;
+              border = Colors.grey.shade300;
+              text = Colors.grey.shade400;
+              label = null;
+            }
 
-          return Row(
-            children: [
-              Column(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: border, width: 1.5),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '$i',
-                        style: TextStyle(
-                          color: text,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'BebasNeue',
-                          fontSize: 15,
+            return Row(
+              children: [
+                Column(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: fill,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: border, width: 1.5),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$i',
+                          style: TextStyle(
+                            color: text,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'BebasNeue',
+                            fontSize: 15,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (label != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      style: TextStyle(
-                          fontSize: 9,
-                          color: text,
-                          fontWeight: FontWeight.w700),
-                    ),
+                    if (label != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        style: TextStyle(
+                            fontSize: 9,
+                            color: text,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-              if (i < _totalZones - 1)
-                Container(
-                    width: 16, height: 1.5, color: border.withOpacity(0.4)),
-            ],
-          );
-        }),
+                ),
+                if (i < _totalZones - 1)
+                  Container(
+                      width: 16, height: 1.5, color: border.withOpacity(0.4)),
+              ],
+            );
+          }),
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildStatCard(String label, String value, IconData icon, Color color) {
     return Expanded(
