@@ -335,7 +335,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isWaiting   = status == 'waiting';
 
     // zonesCompleted = zones dont la question a été répondue (source de vérité)
-    final finishedZones = (team['zonesCompleted'] as List?)
+    final finishedZones = (team['visitedZones'] as List?)
             ?.map((z) => (z as num).toInt())
             .toSet() ??
         <int>{};
@@ -362,24 +362,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
             String? label;
 
             if (isDone) {
-              // Vert = terminée par cette équipe
               fill   = const Color(0xFFDCFCE7);
               border = AppColors.success;
               text   = AppColors.success;
+              label  = 'Terminée';
             } else if (isCurrent) {
-              // Orange = en cours pour cette équipe
               fill   = const Color(0xFFFFF7ED);
               border = AppColors.warning;
               text   = AppColors.warning;
               label  = 'En cours';
             } else if (isOccupiedByOther) {
-              // Rouge = occupée par une autre équipe
               fill   = const Color(0xFFFEF2F2);
               border = AppColors.error;
               text   = AppColors.error;
               label  = 'Occupée';
             } else {
-              // Gris = libre, pas encore visitée
               fill   = Colors.grey.shade100;
               border = Colors.grey.shade300;
               text   = Colors.grey.shade400;
