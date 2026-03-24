@@ -39,7 +39,7 @@ Le projet se compose de deux interfaces :
 - Lobby d'attente : le chef d'équipe démarre la partie quand tout le monde est prêt
 - Zone de départ affichée dès le lancement
 - Scan de QR codes et réponse à l'énigme associée
-- Mauvaise réponse : pénalité de **+30 secondes** et possibilité de réessayer
+- Mauvaise réponse : pénalité de **+10 secondes** et possibilité de réessayer
 - Bonne réponse : indice visuel pour localiser le prochain QR code
 - Attribution dynamique des zones — deux équipes ne peuvent jamais être dans la même zone
 - File d'attente automatique avec chrono en pause si toutes les zones sont occupées
