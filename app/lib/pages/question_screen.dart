@@ -300,7 +300,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "Vous avez terminé l'Escape Game ! 🎉",
+                  "Vous avez terminé l'Escape Game. Le voleur de ballon d'or est Kylian Mbappé !",
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               ],
