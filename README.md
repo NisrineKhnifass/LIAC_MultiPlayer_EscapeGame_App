@@ -14,14 +14,6 @@ Le projet se compose de deux interfaces :
 
 ---
 
-## Plateformes disponibles
-
-| Interface | Description | Lien |
-|-----------|-------------|------|
-| **Application joueur** | Interface de jeu pour les participants | [https://liac-00fb92.gitlab.io/](https://liac-00fb92.gitlab.io/) |
-| **Panneau administrateur** | Gestion et configuration du parcours | [https://liac-00fb92.gitlab.io/site_web/](https://liac-00fb92.gitlab.io/site_web/) |
-
----
 
 ## Fonctionnalités
 
