@@ -353,9 +353,10 @@ Widget _buildTeamPath(dynamic team, List<dynamic> zonesConfig) {
           
           if (i < zonesConfig.length) {
             final occupant = zonesConfig[i];
-            if (occupant != 0 && occupant.toString() != teamPin) {
+            final occupantInt = occupant is int ? occupant : int.tryParse(occupant.toString()) ?? 0;
+            if (occupantInt != 0 && occupantInt.toString() != teamPin) {
               final occupyingTeam = _teams.firstWhere(
-                (t) => t['teamPin'].toString() == occupant.toString(),
+                (t) => t['teamPin'].toString() == occupantInt.toString(),
                 orElse: () => null,
               );
               if (occupyingTeam != null && occupyingTeam['status'] != 'completed') {
