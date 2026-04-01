@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'constants.dart';
@@ -22,7 +21,7 @@ class TeamService {
     if (_currentTeam != null) return _currentTeam;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final pin   = prefs.getString(_pinKey);
+      final pin = prefs.getString(_pinKey);
       if (pin != null) {
         final team = await getTeamByPin(pin);
         return team;
@@ -62,10 +61,11 @@ class Team {
   final String createdAt;
   final String status;
   final int? currentZone;
-  final List<int> visitedZones;
+  final List<int> zonesCompleted; // ✅ corrigé : zonesCompleted au lieu de visitedZones
   final List<String> questionsCompleted;
   final bool abandoned;
-  final bool gameStarted;
+  final bool started;
+  final String? startedAt;
 
   Team({
     required this.teamPin,
@@ -74,24 +74,31 @@ class Team {
     required this.createdAt,
     required this.status,
     this.currentZone,
-    required this.visitedZones,
+    required this.zonesCompleted,
     required this.questionsCompleted,
     this.abandoned = false,
-    this.gameStarted = false,
+    this.started = false,
+    this.startedAt,
   });
 
   factory Team.fromJson(Map<String, dynamic> json) {
     return Team(
       teamPin:            json['teamPin'],
       teamName:           json['teamName'],
-      members:            json['members'],
-      createdAt:          json['createdAt'],
-      status:             json['status'],
-      currentZone:        json['currentZone'],
-      visitedZones:       List<int>.from(json['visitedZones'] ?? []),
+      members:            json['members'] ?? 1,
+      createdAt:          json['createdAt'] ?? '',
+      status:             json['status'] ?? 'active',
+      currentZone:        json['currentZone'] != null
+                            ? (json['currentZone'] as num).toInt()
+                            : null,
+      // ✅ lit zonesCompleted ET visitedZones pour compatibilité
+      zonesCompleted:     List<int>.from(
+                            (json['zonesCompleted'] ?? json['visitedZones'] ?? [])
+                            .map((z) => (z as num).toInt())),
       questionsCompleted: List<String>.from(json['questionsCompleted'] ?? []),
       abandoned:          json['abandoned'] ?? false,
-      gameStarted:        json['gameStarted'] ?? false,
+      started:            json['started'] ?? false,
+      startedAt:          json['startedAt'] as String?,
     );
   }
 
@@ -102,9 +109,10 @@ class Team {
     'createdAt':          createdAt,
     'status':             status,
     'currentZone':        currentZone,
-    'visitedZones':       visitedZones,
+    'zonesCompleted':     zonesCompleted,
     'questionsCompleted': questionsCompleted,
     'abandoned':          abandoned,
-    'gameStarted':        gameStarted,
+    'started':            started,
+    'startedAt':          startedAt,
   };
 }
