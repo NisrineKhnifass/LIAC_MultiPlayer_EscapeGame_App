@@ -3,7 +3,10 @@ import 'package:http/http.dart' as http;
 import '../models/question.dart';
 
 class JsonService {
-  static const String _baseUrl = 'https://backend-green-grass-3790.fly.dev';
+  static const bool _isLocal = true; // ← false pour prod
+  static const String _baseUrl = _isLocal
+      ? 'http://localhost:3000'
+      : 'https://backend-green-grass-3790.fly.dev';
 
   static Future<void> updateProgress({
     required String pin,
@@ -52,7 +55,7 @@ class JsonService {
 
   static Future<Question> addQuestion(Question question) async {
     final response = await http.post(
-      Uri.parse(_baseUrl),
+      Uri.parse("$_baseUrl/questions"),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(question.toJsonWithoutId()),
     );
