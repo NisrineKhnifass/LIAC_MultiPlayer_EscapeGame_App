@@ -1,5 +1,5 @@
 class AppConstants {
   AppConstants._();
 
-  static const String baseUrl = 'https://backend-green-grass-3790.fly.dev';
+  static const String baseUrl = 'http://localhost:3000';
 }

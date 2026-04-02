@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import '../services/json_service.dart';
-import '../services/constants.dart';
 import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -25,11 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadTeams();
     _refreshTimer = Timer.periodic(const Duration(seconds: 10), (_) => _loadTeams());
     _liveTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(() {});
-        });
-      }
+      if (mounted) setState(() {});
     });
   }
 
@@ -46,10 +41,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final gameStatus = await JsonService.getGameStatus();
       final config = gameStatus['config'] as Map<String, dynamic>?;
       setState(() {
-        _teams      = teams.where((t) => t['status'] != 'abandoned').toList();
-        _totalZones = config?['totalZones'] ?? 10;
+        _teams       = teams.where((t) => t['status'] != 'abandoned').toList();
+        _totalZones  = config?['totalZones'] ?? 10;
         _zonesConfig = (config?['zones'] as List?) ?? [];
-        _isLoading  = false;
+        _isLoading   = false;
       });
     } catch (e) {
       debugPrint('Erreur chargement dashboard: $e');
@@ -80,18 +75,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         if (s == 'active' || s == 'playing') return 1;
         return 2;
       }
-
       final pA = priority(a['status'] ?? 'active');
       final pB = priority(b['status'] ?? 'active');
       if (pA != pB) return pA.compareTo(pB);
 
-      final statusA = a['status'] ?? '';
-      if (statusA == 'completed') {
+      if ((a['status'] ?? '') == 'completed') {
         final tA = (a['timerSeconds'] as num?)?.toInt() ?? 999999;
         final tB = (b['timerSeconds'] as num?)?.toInt() ?? 999999;
         return tA.compareTo(tB);
       }
-
       final tA = _getDisplayTimer(a) ?? 999999;
       final tB = _getDisplayTimer(b) ?? 999999;
       return tA.compareTo(tB);
@@ -108,19 +100,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Color _teamColor(dynamic team) {
     final status = team['status'] ?? 'active';
-    final zone = team['currentZone'] ?? 0;
     if (status == 'completed') return AppColors.success;
-    if (zone > 0) return AppColors.warning;
-    return Colors.grey.shade400;
+    if (status == 'waiting') return Colors.grey.shade400;
+    return AppColors.warning;
   }
 
   String _statusLabel(dynamic team) {
     final status = team['status'] ?? 'active';
-    final zone = team['currentZone'] ?? 0;
+    final zone = team['currentZone'];
     if (status == 'completed') return 'Terminé ✓';
     if (status == 'waiting') return 'En attente…';
-    if (zone >= 0) return 'Zone $zone — En cours';
-    return 'En attente';
+    if (zone != null) return 'Zone $zone — En cours';
+    return 'En cours';
   }
 
   @override
@@ -146,10 +137,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Icon(Icons.groups_outlined, size: 60, color: Colors.grey.shade400),
                       const SizedBox(height: 16),
-                      Text(
-                        "Aucune équipe active",
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
-                      ),
+                      Text("Aucune équipe active",
+                          style: TextStyle(color: Colors.grey.shade500, fontSize: 16)),
                     ],
                   ),
                 )
@@ -164,7 +153,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(width: 12),
                           _buildStatCard(
                             'En cours',
-                            '${sorted.where((t) => t['status'] != 'completed' && t['status'] != 'waiting').length}',
+                            '${sorted.where((t) => t['status'] == 'active' || t['status'] == 'playing').length}',
                             Icons.play_circle_outline,
                             AppColors.warning,
                           ),
@@ -185,12 +174,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         itemBuilder: (context, index) {
                           final team = sorted[index];
                           final color = _teamColor(team);
-                          final visitedCount =
-                              (team['visitedZones'] as List?)?.length ?? 0;
+                          // Nombre de zones terminées (zonesCompleted ou visitedZones - currentZone)
+                          final _zc = team['zonesCompleted'] as List?;
+                          final _vz = team['visitedZones'] as List?;
+                          final _raw = _zc ?? _vz;
+                          final _cur = (team['currentZone'] as num?)?.toInt();
+                          final doneCount = _raw == null ? 0
+                              : _zc != null
+                                  ? _raw.length
+                                  : _raw.where((z) => (z as num).toInt() != _cur).length;
                           final rank = index + 1;
                           final timer = _getDisplayTimer(team);
-                          final isCompleted =
-                              (team['status'] ?? '') == 'completed';
+                          final isCompleted = (team['status'] ?? '') == 'completed';
                           final timerColor =
                               isCompleted ? AppColors.success : AppColors.primary;
 
@@ -212,8 +207,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             team['teamName'] ?? 'Équipe',
@@ -240,8 +234,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                               horizontal: 10, vertical: 5),
                                           decoration: BoxDecoration(
                                             color: timerColor.withOpacity(0.1),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
+                                            borderRadius: BorderRadius.circular(8),
                                             border: isCompleted
                                                 ? Border.all(
                                                     color: AppColors.success
@@ -274,7 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         ),
                                         const SizedBox(height: 5),
                                         Text(
-                                          '$visitedCount/$_totalZones zones',
+                                          '$doneCount/$_totalZones zones',
                                           style: TextStyle(
                                               color: Colors.grey.shade500,
                                               fontSize: 11),
@@ -326,16 +319,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildTeamPath(dynamic team, List<dynamic> zonesConfig) {
-    final teamPin = team['teamPin'] as String?;
+    final teamPin     = team['teamPin'] as String?;
     final currentZone = (team['currentZone'] as num?)?.toInt();
-    final status = (team['status'] ?? '') as String;
+    final status      = (team['status'] ?? '') as String;
     final isCompleted = status == 'completed';
-    final isWaiting = status == 'waiting';
+    final isWaiting   = status == 'waiting';
 
-    final visitedZones = (team['visitedZones'] as List?)
-            ?.map((z) => (z as num).toInt())
-            .toSet() ??
-        <int>{};
+    // Source de vérité : zonesCompleted si disponible, sinon fallback visitedZones
+    // En excluant la zone courante (encore en cours)
+    final rawCompleted = team['zonesCompleted'] as List?;
+    final rawVisited   = team['visitedZones'] as List?;
+    final rawList      = rawCompleted ?? rawVisited;
+    final allZones = rawList?.map((z) => (z as num).toInt()).toSet() ?? <int>{};
+    // Si on utilise visitedZones, exclure la zone courante (pas encore terminée)
+    final finishedZones = (rawCompleted != null)
+        ? allZones
+        : allZones.difference({if (currentZone != null) currentZone});
 
     return Padding(
       padding: const EdgeInsets.only(left: 4, right: 4, bottom: 2),
@@ -343,17 +342,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: List.generate(_totalZones, (i) {
-            final isCurrent = !isCompleted && !isWaiting && currentZone == i;
-            final isDone = visitedZones.contains(i) && !isCurrent;
+            // Zone en cours : assignée à cette équipe, pas encore terminée
+            final isCurrent = !isCompleted &&
+                !isWaiting &&
+                currentZone != null &&
+                i == currentZone;
 
-            bool isOccupiedByOther = false;
-            if (i < zonesConfig.length) {
-              final occupant = zonesConfig[i];
-              final occupantStr = occupant.toString();
-              if (occupantStr != '0' && occupantStr != teamPin && !isDone && !isCurrent) {
-                isOccupiedByOther = true;
-              }
-            }
+            // Zone terminée : dans zonesCompleted
+            final isDone = isCompleted
+                ? finishedZones.contains(i) || i == currentZone
+                : finishedZones.contains(i);
+
+            // Zone occupée par une autre équipe (depuis config.zones)
+            final bool isOccupiedByOther = () {
+              if (isDone || isCurrent) return false;
+              if (i >= zonesConfig.length) return false;
+              final occupant = zonesConfig[i].toString();
+              return occupant != '0' && occupant != teamPin;
+            }();
 
             Color fill;
             Color border;
@@ -361,25 +367,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
             String? label;
 
             if (isCurrent) {
-              fill = const Color(0xFFFFF7ED);
+              fill   = const Color(0xFFFFF7ED);
               border = AppColors.warning;
-              text = AppColors.warning;
-              label = 'En cours';
+              text   = AppColors.warning;
+              label  = 'En cours';
             } else if (isDone) {
-              fill = const Color(0xFFDCFCE7);
+              fill   = const Color(0xFFDCFCE7);
               border = AppColors.success;
-              text = AppColors.success;
-              label = 'Terminée';
+              text   = AppColors.success;
             } else if (isOccupiedByOther) {
-              fill = const Color(0xFFFEF2F2);
+              fill   = const Color(0xFFFEF2F2);
               border = AppColors.error;
-              text = AppColors.error;
-              label = 'Occupée';
+              text   = AppColors.error;
+              label  = 'Occupée';
             } else {
-              fill = Colors.grey.shade100;
+              fill   = Colors.grey.shade100;
               border = Colors.grey.shade300;
-              text = Colors.grey.shade400;
-              label = null;
+              text   = Colors.grey.shade400;
             }
 
             return Row(
@@ -429,7 +433,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon, Color color) {
+  Widget _buildStatCard(
+      String label, String value, IconData icon, Color color) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -451,7 +456,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 fontFamily: 'BebasNeue',
               ),
             ),
-            Text(label, style: TextStyle(color: color.withOpacity(0.8), fontSize: 11)),
+            Text(label,
+                style:
+                    TextStyle(color: color.withOpacity(0.8), fontSize: 11)),
           ],
         ),
       ),
