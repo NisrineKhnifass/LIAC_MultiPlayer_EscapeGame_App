@@ -26,7 +26,7 @@ class _HomePageState extends State<HomePage> {
   List<dynamic> _zones = [];
   Timer? _refreshTimer;
 
-  static const _baseUrl = 'https://backend-green-grass-3790.fly.dev';
+  static const _baseUrl = 'http://localhost:3000';
 
   @override
   void initState() {
